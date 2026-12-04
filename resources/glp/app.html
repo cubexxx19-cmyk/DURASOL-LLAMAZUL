@@ -38,7 +38,15 @@
 .side-note{margin-top:auto;padding:10px;color:#8994a1;font-size:10px;line-height:1.5}
 .content{min-width:0;min-height:0;position:relative}
 .module{display:none;width:100%;height:calc(100vh - var(--header-height));border:0;background:#f3f5f8}
-.module.active{display:block}
+.module.active{display:block;animation:modIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes modIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.navbtn{transition:background .18s,color .18s,transform .18s}
+.navbtn .ico{display:inline-block;transition:transform .2s}
+.navbtn:hover:not(.active){transform:translateX(3px)}
+.navbtn:hover .ico{transform:scale(1.18)}
+.brand-mascot{transition:transform .3s}
+.brand-mascot:hover{transform:rotate(-4deg) scale(1.04)}
+@media(prefers-reduced-motion:reduce){.module.active,.navbtn,.navbtn .ico,.brand-mascot{animation:none!important;transition:none!important}}
 @media(max-width:1100px){.topbar{grid-template-columns:minmax(215px,250px) minmax(0,1fr);gap:14px;padding:9px 16px}.brand-mascot{width:70px;height:70px;flex-basis:70px}.brand-name{font-size:22px}.header-seal{display:none}.main-heading{font-size:clamp(18px,2.3vw,27px)}}
 @media(max-width:760px){:root{--header-height:98px}.app{grid-template-columns:66px minmax(0,1fr)}.topbar{grid-template-columns:165px minmax(0,1fr);gap:8px;padding:7px 10px}.brand-lockup{gap:8px}.brand-mascot{width:58px;height:58px;flex-basis:58px;border-radius:12px}.brand-name{font-size:18px}.brand-descriptor{font-size:9px;letter-spacing:.09em;margin-top:4px}.brand-subtitle,.topbar-eyebrow,.heading-caption{display:none}.main-heading{font-size:clamp(13px,2.45vw,19px);gap:6px;white-space:normal;flex-wrap:wrap}.sidebar{padding:12px 7px;align-items:center}.side-title,.navbtn .txt,.side-note{display:none}.navbtn{justify-content:center;padding:12px 5px}.navbtn .ico{font-size:19px;width:auto}}
 @media(max-width:420px){:root{--header-height:88px}.topbar{grid-template-columns:125px minmax(0,1fr);padding:6px 8px}.brand-mascot{width:48px;height:48px;flex-basis:48px}.brand-name{font-size:15px}.brand-descriptor{font-size:8px}.main-heading{font-size:12px;gap:4px}.main-heading .heading-dot{font-size:1em}}

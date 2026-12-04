@@ -1,0 +1,13 @@
+/* DURASOL Gestión GLP: movimiento suave en los módulos (no cambia colores ni textos). */
+button,.btn{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .1s,filter .15s}
+button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+input,select,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #2f6f9f22}
+tbody tr{transition:background-color .15s}
+tbody tr:hover{background-color:#f5f8fb}
+.panel,.card,.kpi,.summary-card,.detail-kpi,.client{animation:glpRise .45s cubic-bezier(.2,.8,.2,1) both}
+.card:hover,.summary-card:hover,.detail-kpi:hover{box-shadow:0 6px 16px #142b4612}
+.card,.summary-card,.detail-kpi{transition:box-shadow .2s}
+@keyframes glpRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{*{animation:none!important}}
