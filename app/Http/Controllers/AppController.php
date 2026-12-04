@@ -38,8 +38,8 @@ class AppController extends Controller
             .'<script src="'.e($this->syncScriptUrl()).'"></script>';
 
         $html = str_replace(
-            ['{{GLP_HEAD}}', '{{ASSET_LOGO}}'],
-            [$head, e(asset('img/durasol-logo.webp'))],
+            ['{{GLP_HEAD}}', '{{ASSET_LOGO}}', '{{USER_NAME}}', '{{LOGOUT_URL}}'],
+            [$head, e(asset('img/durasol-logo.webp')), e($request->user()?->name ?? ''), e(route('logout'))],
             $html,
         );
 
@@ -57,16 +57,24 @@ class AppController extends Controller
             .'<script src="'.e($this->syncScriptUrl()).'"></script>';
 
         $html = preg_replace('/<head>/i', '<head>'.$inject, $html, 1);
+        $html = preg_replace('/<html\\b/i', '<html data-modulo="'.$modulo.'"', $html, 1);
+        $html = preg_replace('#</head>#i', '<link rel="stylesheet" href="'.e($this->assetUrl('css/glp-modulos.css')).'"></head>', $html, 1);
 
         return $this->noStore($html);
     }
 
     private function syncScriptUrl(): string
     {
-        $file = public_path('js/glp-sync.js');
+        return $this->assetUrl('js/glp-sync.js');
+    }
+
+    /** URL de un archivo de public/ con versión, para que el navegador no use uno viejo. */
+    private function assetUrl(string $path): string
+    {
+        $file = public_path($path);
         $version = is_file($file) ? filemtime($file) : '1';
 
-        return asset('js/glp-sync.js').'?v='.$version;
+        return asset($path).'?v='.$version;
     }
 
     private function json(mixed $value): string

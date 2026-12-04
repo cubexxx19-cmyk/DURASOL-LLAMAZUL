@@ -1,0 +1,125 @@
+/*
+ * DURASOL Gestión GLP: estilo común de los módulos (solo apariencia).
+ * Se carga después del estilo propio de cada módulo. :where(:root) no suma
+ * prioridad: reemplaza las reglas generales y respeta las específicas.
+ */
+:root{
+  --g-ink:#1f2933;
+  --g-ink-2:#3e4c59;
+  --g-muted:#66727f;
+  --g-line:#d8dde3;
+  --g-line-2:#e8ebef;
+  --g-bg:#f2f3f5;
+  --g-surface:#fff;
+  --g-head:#f6f7f8;
+  --g-navy:#1b3a5c;
+  --g-navy-2:#24496f;
+  --g-red:#b3261e;
+  --g-font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+
+/* Base */
+:where(:root) body{background:var(--g-bg);color:var(--g-ink);font-family:var(--g-font);font-size:13px;padding:20px 24px}
+:where(:root) h1{font-size:19px;font-weight:600;color:var(--g-ink);margin:0 0 2px;letter-spacing:0}
+:root[data-modulo=respaldo] body>h2{font-size:19px;font-weight:600;color:var(--g-ink);margin:0 0 2px}
+:where(:root) .sub,:where(:root) .head .muted,:root[data-modulo=respaldo] body>.desc{color:var(--g-muted);font-size:12px;margin-bottom:16px;line-height:1.5}
+:where(:root) body>header,:where(:root) .top{margin-bottom:0}
+
+/* Bloques */
+:where(:root) .panel{background:var(--g-surface);border:1px solid var(--g-line);border-radius:4px;box-shadow:none;padding:16px;margin-bottom:14px}
+:where(:root) .panel .panel{border-color:var(--g-line-2);padding:14px 0 0;border-width:1px 0 0;border-radius:0;margin-bottom:6px}
+:where(:root) .panel h2,:where(:root) .section-head h2{font-size:14px;font-weight:600;color:var(--g-ink)}
+
+/* Barras de título: de cintas de color a encabezados sobrios */
+:where(:root) .bar,:where(:root) .titlebar{background:none!important;color:var(--g-ink)!important;border:0;border-bottom:1px solid var(--g-line);border-radius:0;
+  text-align:left;font-size:12px;font-weight:600;letter-spacing:.03em;padding:0 0 9px;margin:0 0 14px}
+:where(:root) .titlebar h2{color:var(--g-ink)!important;font-size:14px;letter-spacing:0}
+:where(:root) .titlebar .muted{color:var(--g-muted)!important}
+:where(:root) .dbtitle{min-width:0}
+
+/* Formularios */
+:where(:root) label,:where(:root) .field label,:where(:root) .control label{font-size:11px;font-weight:600;color:var(--g-ink-2);letter-spacing:0}
+:where(:root) input,:where(:root) select,:where(:root) textarea{font-family:var(--g-font);font-size:13px;color:var(--g-ink);border:1px solid #c5ccd4;border-radius:3px;background:#fff}
+:where(:root) input:focus,:where(:root) select:focus,:where(:root) textarea:focus{outline:0;border-color:var(--g-navy-2);box-shadow:0 0 0 2px #24496f22}
+:where(:root) input[type=checkbox],:where(:root) input[type=radio]{accent-color:var(--g-navy)}
+:where(:root) input[type=file]{font-size:12px}
+
+/* Botones */
+:where(:root) button,:where(:root) .btn{font-family:var(--g-font);font-size:12px;font-weight:600;border-radius:3px;border:1px solid #c5ccd4;background:#fff;color:var(--g-ink);box-shadow:none;filter:none;letter-spacing:0}
+:where(:root) button:hover:not(:disabled),:where(:root) .btn:hover:not(:disabled){background:#f4f5f7;filter:none}
+:where(:root) button.primary,:where(:root) .btn.primary,:where(:root) .form button,:where(:root) .btn.blue{background:var(--g-navy);border-color:var(--g-navy);color:#fff}
+:where(:root) button.primary:hover:not(:disabled),:where(:root) .btn.primary:hover:not(:disabled),:where(:root) .form button:hover:not(:disabled),:where(:root) .btn.blue:hover:not(:disabled){background:var(--g-navy-2);border-color:var(--g-navy-2)}
+:where(:root) .btn.secondary,:where(:root) .btn.soft,:where(:root) button.muted,:where(:root) button.restore,:where(:root) button.warn{background:#fff;border-color:#c5ccd4;color:var(--g-ink)}
+:where(:root) .btn.orange{background:#fff;border-color:#c5ccd4;color:var(--g-ink)}
+:where(:root) button.danger,:where(:root) .danger{background:#fff;color:var(--g-red);border-color:#e3b9b6}
+:where(:root) button:disabled{opacity:.5}
+
+/* Pestañas: subrayado en lugar de botones rellenos */
+:where(:root) .tabs,
+:root[data-modulo=creditos] .toolbar:has(#pastTab),
+:root[data-modulo=balones] .toolbar:has(#tabOpening){display:flex;gap:0;border-bottom:1px solid var(--g-line);padding:0;margin:0 0 16px}
+:where(:root) .tabs button,
+:where(:root) #pastTab,:where(:root) #newTab,:where(:root) #detailTab,:where(:root) #driversTab,
+:where(:root) #tabOpening,:where(:root) #tabCurrent{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--g-muted);
+  padding:9px 16px 8px;margin-bottom:-1px;font-size:13px;font-weight:600}
+:where(:root) .tabs button:hover:not(:disabled),
+:where(:root) #pastTab:hover,:where(:root) #newTab:hover,:where(:root) #detailTab:hover,:where(:root) #driversTab:hover,
+:where(:root) #tabOpening:hover,:where(:root) #tabCurrent:hover{background:none;color:var(--g-ink)}
+:where(:root) .tabs button.primary,
+:where(:root) #pastTab.primary,:where(:root) #newTab.primary,:where(:root) #detailTab.primary,:where(:root) #driversTab.primary,
+:where(:root) #tabOpening.primary,:where(:root) #tabCurrent.primary{background:none;color:var(--g-navy);border-bottom-color:var(--g-navy)}
+:root[data-modulo=creditos] .panel:has(#pastTab),
+:root[data-modulo=balones] .panel:has(#tabOpening){padding:4px 16px 0!important}
+:root[data-modulo=creditos] .panel:has(#pastTab) .bar{display:none}
+:root[data-modulo=creditos] .toolbar:has(#pastTab),
+:root[data-modulo=balones] .toolbar:has(#tabOpening){margin:0!important;border:0}
+
+/* Tablas */
+:where(:root) table{font-size:12px}
+:where(:root) th,:where(:root) .compact-table th{background:var(--g-head);color:var(--g-ink-2);font-size:11px;font-weight:600;letter-spacing:.02em;border-color:var(--g-line)}
+:where(:root) td{color:var(--g-ink);border-color:var(--g-line-2)}
+:where(:root) tbody tr:hover{background:#fafbfc}
+:where(:root) tfoot td{background:#eef0f3;color:var(--g-ink);font-weight:700;border-color:var(--g-line)}
+:where(:root) .empty,:where(:root) .report-empty{color:var(--g-muted)}
+
+/* Indicadores */
+:where(:root) .kpi,:where(:root) .card,:where(:root) .summary-card,:where(:root) .detail-kpi,:where(:root) .metric,:where(:root) .mini{background:#fff;border:1px solid var(--g-line);border-radius:3px}
+:where(:root) .metric,:where(:root) .mini{background:var(--g-head);border-color:var(--g-line-2)}
+:where(:root) .kpi span,:where(:root) .card span,:where(:root) .summary-card span,:where(:root) .detail-kpi span,:where(:root) .metric span,:where(:root) .mini span,:where(:root) .metric small{color:var(--g-muted);font-weight:600;letter-spacing:.02em}
+:where(:root) .kpi strong,:where(:root) .card b,:where(:root) .summary-card b,:where(:root) .detail-kpi b,:where(:root) .metric b,:where(:root) .mini strong{color:var(--g-ink);font-weight:600}
+:where(:root) .summary-card.favor,:where(:root) .summary-card.real{background:#fff}
+:where(:root) .cashline{background:#fff;border:1px solid var(--g-line);border-left:3px solid var(--g-navy);border-radius:3px}
+:where(:root) .cashline strong{color:var(--g-ink)}
+
+/* Avisos y notas */
+:where(:root) .hint,:where(:root) .report-hint,:where(:root) .detail-note,:where(:root) .period,:where(:root) .detail-person,:where(:root) .formline{background:var(--g-head);border:1px solid var(--g-line-2);border-radius:3px}
+:where(:root) .status{border-radius:3px}
+:where(:root) .chip{border-radius:3px}
+:where(:root) .badge{border-radius:3px;letter-spacing:0}
+:where(:root) .toast{border-radius:3px;background:var(--g-ink)}
+:where(:root) .modalbox,:where(:root) .modal{border-radius:4px}
+:where(:root) .suggestions,:where(:root) .autocomplete-list{border-radius:3px;box-shadow:0 6px 16px #0000001f}
+:where(:root) .progress>span{background:var(--g-navy)}
+:where(:root) .code{color:var(--g-navy)}
+:where(:root) .pill{border-radius:3px}
+
+/* Clientes: se quita la cabecera interna repetida */
+:root[data-modulo=clientes] body>header{display:none}
+:root[data-modulo=clientes] main{max-width:none;margin:0;padding:0}
+:root[data-modulo=clientes] .head{margin-bottom:16px}
+:root[data-modulo=clientes] .paneltop.titlebar{display:flex}
+
+/* Respaldo */
+:root[data-modulo=respaldo] body{padding:20px 24px}
+:root[data-modulo=respaldo] .status{background:var(--g-head);color:var(--g-ink-2);border:1px solid var(--g-line-2)}
+
+@media(max-width:720px){
+  :where(:root) body{padding:10px}
+  :where(:root) .tabs button,:where(:root) #pastTab,:where(:root) #newTab,:where(:root) #detailTab,:where(:root) #driversTab,:where(:root) #tabOpening,:where(:root) #tabCurrent{padding:9px 10px 8px;flex:1}
+}
+@media print{
+  :where(:root) body{padding:0;background:#fff}
+}
+
+/* Resumen: la nota de fecha es texto, no recuadro */
+:root[data-modulo=resumen] .hint{background:none;border:0;padding:0}
