@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Créditos y cobranzas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f5f8;color:#142b46;font-family:Arial,sans-serif;font-size:12px}
+h1{font-size:20px;margin:0 0 4px} .sub{color:#64748b;font-size:11px;margin-bottom:14px}
+.panel{background:#fff;border:1px solid #d5deea;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 2px 5px #00000008}
+.bar{background:#203d27;color:#fff;text-align:center;font-weight:700;padding:9px;border-radius:4px;margin-bottom:12px;font-size:12px}
+.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:4px;color:#475569;font-size:10px;font-weight:700}
+input,select{border:1px solid #cbd5e1;border-radius:4px;padding:7px 8px;font:inherit;color:#142b46;min-width:0;background:#fff}
+input[type=number]{width:100%;font-variant-numeric:tabular-nums}
+button{border:1px solid #cbd5e1;border-radius:5px;padding:8px 12px;background:#fff;color:#142b46;font-weight:700;font-size:11px;cursor:pointer}
+button.primary{background:#203d27;border-color:#203d27;color:white}button:hover{filter:brightness(.97)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.card{background:#f8fafc;border:1px solid #d5deea;border-radius:5px;padding:10px}
+.card span{display:block;color:#64748b;font-size:10px;margin-bottom:5px}.card b{font-size:16px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:800px}
+th{background:#eaf0f5;text-align:left;font-size:10px;padding:8px;border:1px solid #d5deea}
+td{padding:6px;border:1px solid #d5deea;font-size:11px;vertical-align:middle}
+td input{width:100%;min-width:78px;padding:6px}
+tfoot td{background:#1d2f68;color:white;font-weight:700}
+.balance{font-weight:800}.negative{color:#b42318}.muted{color:#64748b}
+.small{font-size:10px;color:#64748b;line-height:1.5;margin-top:8px}
+.history{max-height:260px;overflow:auto}
+@media(max-width:700px){body{padding:9px}.cards{grid-template-columns:1fr}.panel{padding:10px}}
+
+.summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.summary-card{background:#f8fafc;border:1px solid #d5deea;border-radius:7px;padding:13px 14px;min-width:0}
+.summary-card span{display:block;color:#52647a;font-size:10px;font-weight:700;letter-spacing:.25px;margin-bottom:7px}
+.summary-card b{display:block;color:#172b4d;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.summary-card.favor{background:#f0fdf4;border-color:#b7dfc2}
+.summary-card.favor b{color:#18794e}
+.summary-card.real{background:#e8f3e9;border-color:#a8cdaa}
+.summary-card.real b{color:#203d27}
+@media(max-width:900px){.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary-card b{font-size:15px}}
+
+.detail-toolbar{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.detail-toolbar label{min-width:260px;flex:1}
+.detail-search-label{display:flex;flex-direction:column;gap:5px}
+.autocomplete-wrap{position:relative;width:100%}
+.autocomplete-wrap input{width:100%;min-height:38px;padding:9px 11px;font-size:12px}
+.autocomplete-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:290px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:7px;box-shadow:0 10px 25px #142b4626;padding:4px}
+.autocomplete-list[hidden]{display:none}
+.autocomplete-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:5px;text-align:left;background:#fff;color:#142b46;font:inherit;cursor:pointer}
+.autocomplete-option:hover,.autocomplete-option.active{background:#edf3f8}
+.autocomplete-option strong{display:block;font-size:12px}
+.autocomplete-option small{display:block;margin-top:3px;color:#64748b;font-size:10px;font-weight:400}
+.autocomplete-code{flex:0 0 auto;color:#52647a;font-size:10px;font-weight:700}
+.autocomplete-empty{padding:11px;color:#64748b;font-size:11px}
+.detail-person{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f1f5f9;border:1px solid #d5deea;border-radius:6px;padding:10px 12px;margin-bottom:10px}
+.detail-person b{font-size:14px;color:#172b4d}
+.detail-person span{color:#64748b;font-size:10px}
+.detail-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.detail-kpi{background:#f8fafc;border:1px solid #d5deea;border-radius:6px;padding:11px;min-width:0}
+.detail-kpi span{display:block;color:#64748b;font-size:10px;font-weight:700;margin-bottom:5px}
+.detail-kpi b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail-subtitle{font-weight:700;color:#193b60;margin:0 0 8px}
+.detail-note{padding:9px 11px;border:1px solid #d5deea;background:#f8fafc;border-radius:6px;color:#52647a;font-size:10px;line-height:1.5;margin-top:10px}
+.detail-table{min-width:720px}
+.detail-table tfoot td{background:#eaf0f5;color:#142b46}
+button.warn{background:#fff;border-color:#cbd5e1;color:#334155}
+@media(max-width:760px){.detail-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-kpi b{font-size:15px}.detail-toolbar label{min-width:100%;}}
+
+.print-only{display:none}
+@media print{
+ @page{size:A4 landscape;margin:10mm}
+ html,body{background:#fff!important;color:#111!important}
+ body{padding:0!important;font-size:9px!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body>header,body>#pastView,body>#newView,body>#detailView{display:none!important}
+ #driversView{display:block!important;width:100%!important}
+ #driversView .toolbar{display:none!important}
+ #driversView section:first-child .tablewrap{display:none!important}
+ #driversView .panel{box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 8px!important;break-inside:avoid}
+ #driversView .bar{background:#e9edf2!important;color:#142b46!important;border:1px solid #cbd5e1!important;font-size:10px!important;padding:7px!important}
+ #driverPrintMeta{display:block!important;margin:0 0 9px!important;font-size:9px!important;color:#334155!important}
+ #driversView .tablewrap{overflow:visible!important}
+ #driversView table{width:100%!important;min-width:0!important;border-collapse:collapse!important}
+ #driversView th,#driversView td{font-size:8px!important;padding:5px 6px!important;border:1px solid #cbd5e1!important;white-space:normal!important}
+ #driversView th{background:#eaf0f5!important;color:#142b46!important}
+ #driversView tfoot td{background:#edf2f7!important;color:#142b46!important}
+ #driversView tr{break-inside:avoid;page-break-inside:avoid}
+}
+
+</style></head><body>
+<header><h1>Créditos y cobranzas</h1><div class="sub">Controla las deudas por cliente o cuenta unificada. Los clientes con el mismo CONOCIDO COMO comparten un saldo consolidado, conservando sus movimientos individuales.</div></header>
+<section class="panel">
+ <div class="bar">CONTROL DE CRÉDITOS</div>
+ <div class="toolbar" style="margin-bottom:0">
+  <button id="pastTab" class="primary" type="button">Crédito pasado</button>
+  <button id="newTab" type="button">Crédito nuevo</button>
+  <button id="detailTab" type="button">Detallado</button> <button id="driversTab" type="button">Choferes</button>
+ </div>
+</section>
+<div id="pastView">
+ <section class="panel">
+  <div class="bar">CARGAR CRÉDITO PASADO</div>
+  <div class="toolbar">
+   <button id="template" type="button">Descargar formato Excel</button>
+   <label>Subir archivo Excel (.xlsx) o CSV de créditos pasados<input id="openingFile" type="file" accept=".xlsx,.xls,.csv,.txt"></label>
+   <button class="primary" id="importOpening" type="button">Cargar créditos pasados</button>
+   <button id="clearOpeningForm" type="button">Limpiar</button>
+   <button id="deleteAllOpening" type="button" style="border:1px solid #ef4444;color:#b91c1c;background:#fff">Borrar todos los créditos pasados</button>
+  </div>
+  <div class="small">Usa tu archivo de siempre con solo dos columnas: <b>CLIENTE</b> y <b>PENDIENTE POR COBRAR</b>. En CLIENTE escribe el nombre exacto del cliente o el valor que tenga en CONOCIDO COMO. Si el nombre identifica un solo punto de venta, la deuda queda en ese cliente y se suma a su cuenta unificada. Si escribes el nombre común (alias), la deuda se registra una sola vez para toda esa cuenta, sin duplicarse entre locales. No necesitas códigos ni columnas adicionales. Si el mismo nombre aparece en varios puntos de venta, se agrupará automáticamente cuando todos compartan el mismo CONOCIDO COMO; si no, el sistema indicará que falta definir un alias común. Importe positivo = debe; importe negativo = saldo a favor. Usa Limpiar para quitar el archivo seleccionado; Borrar todos los créditos pasados elimina únicamente los saldos iniciales cargados.</div>
+  <div id="importStatus" class="small"></div>
+ </section>
+ <section class="panel">
+  <div class="bar">CRÉDITO PASADO POR CLIENTE</div>
+  <div class="tablewrap"><table>
+   <thead><tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>CLIENTE</th><th>CRÉDITO TOTAL</th><th>ACCIÓN</th></tr></thead>
+   <tbody id="pastRows"></tbody>
+   <tfoot><tr><td colspan="3">TOTAL</td><td id="pastTotal">—</td><td></td></tr></tfoot>
+  </table></div>
+ </section>
+</div>
+<div id="newView" style="display:none">
+ <section class="panel">
+  <div class="bar">RESUMEN GENERAL DE CRÉDITOS</div>
+  <div class="summary-grid">
+   <div class="summary-card"><span>TOTAL CRÉDITO</span><b id="dashCredit">—</b></div>
+   <div class="summary-card"><span>ABONOS A DEUDA</span><b id="dashPayments">—</b></div>
+   <div class="summary-card"><span>SALDO PENDIENTE</span><b id="dashPending">—</b></div>
+   <div class="summary-card favor"><span>SALDO A FAVOR</span><b id="dashFavor">—</b></div>
+   <div class="summary-card real"><span>DEUDA REAL</span><b id="dashReal">—</b></div>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="bar">ESTADO DE CRÉDITOS A LA FECHA</div>
+  <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+   <label>Desde<input id="periodStart" type="date"></label>
+   <label>Hasta<input id="periodEnd" type="date"></label>
+   <label style="flex:1;min-width:230px">Buscar cliente
+    <input id="statusSearch" type="search" placeholder="Nombre, código o responsable..." autocomplete="off" style="width:100%">
+   </label>
+   <button id="clearStatusSearch" type="button">Limpiar</button>
+   <button class="primary" id="refresh" type="button">Consultar estado</button>
+  </div>
+  <div id="periodInfo" class="small">Se mostrará el saldo inicial y todos los movimientos guardados en las liquidaciones del periodo.</div>
+ </section>
+ <section class="panel">
+  <div class="bar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+   <span>SALDO Y MOVIMIENTOS POR CLIENTE</span>
+   <button id="exportMonthlyCreditBalances" type="button" style="background:#fff;color:#203d27;border:1px solid #cbd5e1;padding:7px 11px;border-radius:5px">Descargar saldos para nuevo mes</button>
+  </div>
+  <div class="tablewrap"><table>
+   <thead><tr><th>N°</th><th>RESPONSABLE</th><th>CLIENTE</th><th>CRÉDITO PASADO</th><th>CRÉDITO NUEVO</th><th>COBRANZA</th><th>BONIFICACIÓN</th><th>FLETE</th><th>YAPE / DEPÓSITO</th><th>FISE</th><th>SALDO ACTUAL</th></tr></thead>
+   <tbody id="statusRows"></tbody>
+   <tfoot><tr><td colspan="3">TOTALES</td><td id="sumPast">—</td><td id="sumNew">—</td><td id="sumCob">—</td><td id="sumBon">—</td><td id="sumFreight">—</td><td id="sumOther">—</td><td id="sumFise">—</td><td id="sumBalance">—</td></tr></tfoot>
+  </table></div>
+  <div class="small">Saldo actual = crédito pasado + crédito nuevo − cobranza − bonificación − flete. La cobranza, bonificación y flete registrados en Liquidación diaria se aplican automáticamente al mismo cliente y actualizan su saldo anterior. Yape/Plin, depósitos y FISE son medios de pago: se descuentan una sola vez al calcular el efectivo y no reducen de nuevo el crédito anterior. Las columnas de movimientos muestran el rango elegido; el saldo se acumula hasta la fecha final.</div>
+ </section>
+</div>
+<div id="detailView" style="display:none">
+ <section class="panel">
+  <div class="bar">DETALLE COMPLETO DE DEUDA POR CLIENTE</div>
+  <div class="detail-toolbar">
+   <label class="detail-search-label" for="detailClientSearch">CLIENTE, ALIAS O CÓDIGO
+    <div class="autocomplete-wrap" id="detailAutocomplete">
+     <input id="detailClientSearch" type="search" placeholder="Escribe el nombre, alias o código de cualquier cliente..." autocomplete="off" aria-autocomplete="list" aria-controls="detailSuggestions" aria-expanded="false">
+     <div id="detailSuggestions" class="autocomplete-list" role="listbox" hidden></div>
+    </div>
+   </label>
+   <button id="clearDetail" class="warn" type="button">Limpiar</button>
+  </div>
+  <div id="detailEmpty" class="small">Selecciona el nombre del cliente. Se mostrará su deuda inicial, productos comprados, precios, pagos y ajustes de todas sus liquidaciones guardadas.</div>
+  <div id="detailResult" style="display:none">
+   <div class="detail-person" id="detailPerson"></div>
+   <div class="detail-kpis">
+    <div class="detail-kpi"><span>DEUDA INICIAL</span><b id="detailOpening">—</b></div>
+    <div class="detail-kpi"><span>COMPRAS ACUMULADAS</span><b id="detailSales">—</b></div>
+    <div class="detail-kpi"><span>CRÉDITO NUEVO GENERADO</span><b id="detailCredit">—</b></div>
+    <div class="detail-kpi"><span>DEUDA TOTAL ACTUAL</span><b id="detailBalance">—</b></div>
+   </div>
+   <section class="panel">
+    <div class="detail-subtitle">CLIENTES ASOCIADOS A ESTA CUENTA DE CRÉDITO</div>
+    <div class="small" style="margin:0 0 8px">La deuda total se consolida por el valor de CONOCIDO COMO. Cada cliente conserva su propio código, zona, responsable y movimientos.</div>
+    <div class="tablewrap"><table class="detail-table"><thead><tr><th>CÓDIGO</th><th>CLIENTE</th><th>ZONA</th><th>RESPONSABLE</th><th>CRÉDITO PASADO</th><th>CRÉDITO NUEVO</th><th>COBRANZA</th><th>AJUSTES</th><th>SALDO</th></tr></thead><tbody id="detailMemberRows"></tbody><tfoot><tr><td colspan="4">TOTAL CUENTA</td><td id="detailMemberPast">—</td><td id="detailMemberCredit">—</td><td id="detailMemberCob">—</td><td id="detailMemberAdjust">—</td><td id="detailMemberBalance">—</td></tr></tfoot></table></div>
+   </section>
+   <section class="panel">
+    <div class="detail-subtitle">PRODUCTOS QUE COMPRÓ</div>
+    <div class="tablewrap"><table class="detail-table">
+     <thead><tr><th>FECHA</th><th>CÓDIGO</th><th>CLIENTE</th><th>ZONA</th><th>PRODUCTO</th><th>CANTIDAD / BALONES</th><th>PRECIO UNITARIO</th><th>TOTAL</th></tr></thead>
+     <tbody id="detailProducts"></tbody>
+     <tfoot><tr><td colspan="7">TOTAL DE PRODUCTOS</td><td id="detailProductsTotal">—</td></tr></tfoot>
+    </table></div>
+   </section>
+   <section class="panel">
+    <div class="detail-subtitle">CÓMO PAGÓ Y QUÉ AJUSTES SE REGISTRARON</div>
+    <div class="tablewrap"><table class="detail-table">
+     <thead><tr><th>FECHA</th><th>CÓDIGO</th><th>CLIENTE</th><th>ZONA</th><th>VENTA</th><th>EFECTIVO</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE</th><th>CRÉDITO NUEVO</th><th>COBRANZA</th><th>BONIFICACIÓN</th><th>FLETE</th></tr></thead>
+     <tbody id="detailMovements"></tbody>
+     <tfoot><tr><td colspan="4">TOTALES</td><td id="detailPaySale">—</td><td id="detailPayCash">—</td><td id="detailPayYape">—</td><td id="detailPayDeposit">—</td><td id="detailPayFise">—</td><td id="detailPayCredit">—</td><td id="detailPayCob">—</td><td id="detailPayBon">—</td><td id="detailPayFreight">—</td></tr></tfoot>
+    </table></div>
+    <div class="detail-note" id="detailFormula"></div>
+   </section>
+  </div>
+ </section>
+</div>
+
+<div id="driversView" style="display:none"><section class="panel"><div class="bar">DEUDA GENERAL POR RESPONSABLE / CHOFER</div><div class="toolbar"><label style="flex:1;min-width:220px">Buscar chofer o cliente<input id="driverDebtSearch" type="search" placeholder="Nombre del chofer o cliente"></label><label style="min-width:220px">Filtrar chofer<select id="driverDebtSelect"><option value="">Todos los responsables</option></select></label><button id="clearDriverDebt" type="button" title="Quitar la búsqueda y mostrar todos los responsables">Limpiar</button><button class="primary" id="refreshDriverDebt" type="button">Actualizar</button><button class="primary" id="exportDriverDebt" type="button">Imprimir / Guardar PDF</button></div><div class="small" id="driverDebtSummary"></div><div class="print-only" id="driverPrintMeta"></div><div class="tablewrap"><table><thead><tr><th>RESPONSABLE / CHOFER</th><th>CLIENTES</th><th>DEUDA TOTAL</th><th>A FAVOR</th></tr></thead><tbody id="driverDebtRows"></tbody><tfoot><tr><td>TOTAL GENERAL</td><td id="driverDebtCount">—</td><td id="driverDebtTotal">—</td><td id="driverDebtFavor">—</td></tr></tfoot></table></div></section><section class="panel"><div class="bar" id="driverDebtDetailTitle">CLIENTES DEL RESPONSABLE</div><div class="tablewrap"><table><thead><tr><th>RESPONSABLE</th><th>CÓDIGO</th><th>CLIENTE</th><th>ZONA</th><th>CRÉDITO PASADO</th><th>CRÉDITO NUEVO</th><th>COBRANZA</th><th>BONIFICACIÓN</th><th>FLETE</th><th>SALDO PENDIENTE</th></tr></thead><tbody id="driverDebtClientRows"></tbody><tfoot><tr><td colspan="4">TOTAL</td><td id="driverDebtSumOpening">—</td><td id="driverDebtSumCredit">—</td><td id="driverDebtSumCob">—</td><td id="driverDebtSumBon">—</td><td id="driverDebtSumFreight">—</td><td id="driverDebtSumBalance">—</td></tr></tfoot></table></div></section></div><script>
+
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const money=n=>Math.abs(Number(n)||0)<0.005?'—':'S/ '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+const normCode=v=>String(v??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+let clients=[],openings=[],detailItems=[],selectedDetailId="",suggestionItems=[],activeSuggestionIndex=-1;
+let xlsxLoadPromise=null;
+function ensureXlsx(){
+ if(window.XLSX)return Promise.resolve(true);
+ if(!xlsxLoadPromise)xlsxLoadPromise=new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';tag.onload=()=>resolve(true);tag.onerror=()=>{xlsxLoadPromise=null;reject(new Error('No se pudo cargar el lector Excel. Verifica tu conexión o utiliza CSV.'));};document.head.appendChild(tag);
+ });
+ return xlsxLoadPromise;
+}
+
+let clientsByCode=new Map(),clientsByName=new Map(),driverDebtCache=null,activeCreditView="past";
+function rebuildClientIndexes(){
+ clientsByCode=new Map();clientsByName=new Map();
+ clients.forEach(c=>{const code=normCode(c.code);if(code&&!clientsByCode.has(code))clientsByCode.set(code,c);const name=norm(c.name);if(name){if(!clientsByName.has(name))clientsByName.set(name,[]);clientsByName.get(name).push(c);}});
+}
+function paymentsOf(liq){
+ if(Array.isArray(liq.clientPayments)&&liq.clientPayments.length)return liq.clientPayments;
+ const seen=new Map();
+ (Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{const key=normCode(r.code);if(!key||seen.has(key))return;seen.set(key,{...r});});
+ return [...seen.values()];
+}
+function fiseValue(p){return Number(p.fise)||((+p.fise20||0)*20+(+p.fise43||0)*43+(+p.fise63||0)*63);}
+function identityKey(responsible,name,zone=''){return [norm(responsible),norm(zone),norm(name)].join('|');}
+function creditAlias(client){
+ const value=String(client?.alias??client?.knownAs??client?.known_as??'').trim();
+ const key=norm(value);
+ return (!key||['—','-','N/A','NA','NINGUNO'].includes(key))?'':value;
+}
+function creditAccountKey(client){
+ const alias=creditAlias(client);
+ if(alias)return 'alias:'+norm(alias);
+ const code=normCode(client?.code);
+ if(code)return 'code:'+code;
+ return 'name:'+identityKey(client?.responsible,client?.name,client?.zone||'');
+}
+function creditAccountKeyForRecord(code,responsible,name,zone='',accountAlias=''){
+ const explicitAlias=norm(accountAlias);
+ if(explicitAlias)return 'alias:'+explicitAlias;
+ const client=findClient(code,responsible,name,zone);
+ if(client)return creditAccountKey(client);
+ const rawCode=normCode(code);
+ return rawCode?'code:'+rawCode:'name:'+identityKey(responsible,name,zone);
+}
+function openingAccountKey(opening){
+ if(opening?.accountAlias)return 'alias:'+norm(opening.accountAlias);
+ return creditAccountKeyForRecord(opening?.code,opening?.responsible,opening?.client,opening?.zone);
+}
+function clientsForCreditAlias(alias){
+ const key=norm(alias);
+ return key?clients.filter(c=>norm(creditAlias(c))===key):[];
+}
+function creditAliasPrefixMatches(value){
+ const query=norm(value),found=new Map();
+ if(!query)return [];
+ clients.forEach(c=>{
+  const label=creditAlias(c),key=norm(label);
+  if(key&&(query.startsWith(key+' ')||key.startsWith(query+' ')))found.set(key,label);
+ });
+ return [...found.values()];
+}
+function creditAliasFirstTokenMatches(value){
+ const first=norm(value).split(/\s+/).filter(Boolean)[0]||'';
+ if(first.length<3)return [];
+ const found=new Map();
+ clients.forEach(c=>{
+  const label=creditAlias(c),key=norm(label),aliasFirst=key.split(/\s+/).filter(Boolean)[0]||'';
+  if(key&&aliasFirst===first)found.set(key,label);
+ });
+ return [...found.values()];
+}
+function creditNameRelatedToAlias(clientName,aliasValue){
+ return creditNameMatchesAlias(clientName,aliasValue);
+}
+function creditNameMatchesAlias(clientName,aliasValue){
+ const query=norm(clientName),alias=norm(aliasValue);
+ return !!(query&&alias&&(query===alias||query.startsWith(alias+' ')));
+}
+function accountMemberLabel(member){
+ return `${member.name||'Cliente'}${member.zone?' · '+member.zone:''}${member.code?' · Cód. '+member.code:''}`;
+}
+function findClient(code,responsible,name,zone=''){
+ const key=normCode(code);
+ if(key){
+  // El código identifica al cliente de forma estable. Si se reasigna una zona,
+  // las liquidaciones históricas pueden conservar al chofer anterior; para
+  // la deuda vigente debe prevalecer el responsable actual de la base.
+  const found=clientsByCode.get(key)||null;
+  if(found)return found;
+ }
+ if(name){
+  const candidates=clientsByName.get(norm(name))||[];
+  let match=null,count=0;
+  for(const c of candidates){
+   if((!responsible||norm(c.responsible)===norm(responsible))&&(!zone||norm(c.zone)===norm(zone))){match=c;count++;if(count>1)break;}
+  }
+  if(count===1)return match;
+ }
+ return null;
+}
+function aggregateKey(code,responsible,name,zone=''){
+ const c=findClient(code,responsible,name,zone);
+ const actual=normCode(c?.code||code);
+ return actual?'code:'+actual:'name:'+identityKey(responsible,name,zone);
+}
+function localISO(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);}
+function load(){
+ const c=read('glp_clients_v3',[]),o=read('glp_opening_balances_v1',[]);
+ clients=Array.isArray(c)?c:[];openings=Array.isArray(o)?o:[];
+ rebuildClientIndexes();driverDebtCache=null;
+ // Actualiza únicamente la pestaña visible. Las demás se renderizan al abrirlas.
+ if(activeCreditView==='past')renderPast();
+ else if(activeCreditView==='new')renderStatus();
+ else if(activeCreditView==='detail'){renderDetailClients();renderDetailed();}
+ else renderDriverDebt();
+}
+function renderPast(){
+ const groups=new Map();
+ openings.forEach(o=>{
+  const c=findClient(o.code,o.responsible,o.client,o.zone)||clients.find(x=>identityKey(x.responsible,x.name,x.zone)===identityKey(o.responsible,o.client,o.zone));
+  const key=openingAccountKey(o);
+  const alias=o.accountAlias||creditAlias(c),label=alias||(c?.name||o.client||'—');
+  if(!groups.has(key))groups.set(key,{key,label,amount:0,members:new Map(),responsibles:new Set(),codes:new Set()});
+  const g=groups.get(key);g.amount=round2(g.amount+(Number(o.amount)||0));
+  if(o.accountAlias){
+   clientsForCreditAlias(o.accountAlias).forEach(member=>{
+    const memberId=detailIdentity(member.code,member.responsible,member.name,member.zone);
+    g.members.set(memberId,{code:String(member.code||''),name:String(member.name||'Cliente'),zone:String(member.zone||''),responsible:String(member.responsible||'')});
+    if(member.responsible)g.responsibles.add(member.responsible);
+    if(member.code)g.codes.add(String(member.code));
+   });
+  }else if(c||o.client){
+   const memberId=detailIdentity(o.code||c?.code,o.responsible||c?.responsible,o.client||c?.name,o.zone||c?.zone);
+   g.members.set(memberId,{code:String(c?.code||o.code||''),name:String(c?.name||o.client||'Cliente'),zone:String(c?.zone||o.zone||''),responsible:String(c?.responsible||o.responsible||'')});
+  }
+  const resp=String(o.accountAlias?'':(c?.responsible||o.responsible||'')).trim();if(resp)g.responsibles.add(resp);
+  const code=String(o.accountAlias?'':(c?.code||o.code||'')).trim();if(code)g.codes.add(code);
+ });
+ const list=[...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,'es',{sensitivity:'base'}));
+ $('pastRows').innerHTML=list.map(g=>{
+  const members=[...g.members.values()];
+  const code=g.codes.size===1?[...g.codes][0]:(g.codes.size>1?`${g.codes.size} códigos`:'—');
+  const responsible=g.responsibles.size===1?[...g.responsibles][0]:(g.responsibles.size>1?'Varios':'—');
+  const sub=members.length>1?`<small style="display:block;color:#64748b;margin-top:3px">${members.length} clientes asociados</small>`:'';
+  return `<tr><td>${esc(code)}</td><td>${esc(responsible)}</td><td><b>${esc(g.label)}</b>${sub}</td><td>${money(g.amount)}</td><td><button type="button" class="deleteOpeningRow" data-account="${esc(encodeURIComponent(g.key))}" style="border:1px solid #fecaca;color:#b91c1c;background:#fff;border-radius:5px;padding:3px 9px">Eliminar cuenta</button></td></tr>`;
+ }).join('')||'<tr><td colspan="5">Todavía no se cargaron créditos pasados.</td></tr>';
+ $('pastTotal').textContent=money(list.reduce((s,x)=>s+x.amount,0));
+ [...$('pastRows').querySelectorAll('.deleteOpeningRow')].forEach(btn=>btn.onclick=()=>{
+  let key;try{key=decodeURIComponent(btn.dataset.account)}catch(e){key=btn.dataset.account;}
+  const rows=openings.filter(o=>openingAccountKey(o)===key);
+  if(!rows.length)return;
+  const accountName=groups.get(key)?.label||'esta cuenta';
+  if(!confirm('¿Eliminar los créditos pasados iniciales de toda la cuenta '+accountName+'? Se quitarán únicamente los saldos iniciales de sus clientes asociados. Las liquidaciones, cobranzas y demás movimientos se conservarán.'))return;
+  openings=openings.filter(o=>openingAccountKey(o)!==key);driverDebtCache=null;
+  localStorage.setItem('glp_opening_balances_v1',JSON.stringify(openings));
+  renderPast();renderStatus();renderDetailClients();renderDetailed();
+ });
+}
+function setCreditView(view){
+ activeCreditView=view;
+ const past=view==='past',fresh=view==='new',detail=view==='detail',driverView=view==='drivers';
+ $('pastTab').classList.toggle('primary',past);$('newTab').classList.toggle('primary',fresh);$('detailTab').classList.toggle('primary',detail);$('driversTab').classList.toggle('primary',driverView);
+ $('pastView').style.display=past?'block':'none';$('newView').style.display=fresh?'block':'none';$('detailView').style.display=detail?'block':'none';$('driversView').style.display=driverView?'block':'none';
+ if(past)renderPast();else if(fresh)renderStatus();else if(detail){renderDetailClients();renderDetailed();}else renderDriverDebt();
+}
+function calculateDriverDebtData(){
+ // Los clientes se identifican una sola vez y los movimientos se recorren una vez,
+ // en lugar de volver a filtrar todas las liquidaciones por cada cliente.
+ const raw=read('glp_liquidations_v2',[]),liquidations=Array.isArray(raw)?raw:[];
+ const candidates=detailCandidates(liquidations);
+ const totals=new Map(candidates.map(c=>[c.id,{...c,openingRaw:0,creditRaw:0,cobRaw:0,bonRaw:0,freightRaw:0}]));
+ openings.filter(o=>o.accountAlias).forEach(o=>{
+  const id='account-opening:'+norm(o.accountAlias);
+  if(!totals.has(id))totals.set(id,{id,code:'',name:'Saldo inicial unificado · '+o.accountAlias,responsible:'Cuenta unificada',zone:'Sin asignar',openingRaw:0,creditRaw:0,cobRaw:0,bonRaw:0,freightRaw:0});
+ });
+ openings.forEach(o=>{
+  const id=o.accountAlias?'account-opening:'+norm(o.accountAlias):detailIdentity(o.code,o.responsible||o.driver,o.client||o.name,o.zone),item=totals.get(id);
+  if(item)item.openingRaw+=Number(o.amount)||0;
+ });
+ liquidations.forEach(l=>paymentsOf(l).forEach(p=>{
+  const id=detailIdentity(p.code,p.responsible||p.driver,p.client||p.name,p.zone),item=totals.get(id);
+  if(!item)return;
+  item.creditRaw+=Number(p.credit)||0;
+  item.cobRaw+=Number(p.cobranza)||0;
+  item.bonRaw+=Number(p.bonificacion)||0;
+  item.freightRaw+=Number(p.flete)||0;
+ }));
+ return [...totals.values()].map(c=>{
+  const opening=round2(c.openingRaw),credit=round2(c.creditRaw),cob=round2(c.cobRaw),bon=round2(c.bonRaw),freight=round2(c.freightRaw);
+  const balance=round2(opening+credit-cob-bon-freight);
+  return {...c,opening,credit,cob,bon,freight,balance};
+ }).filter(c=>Math.abs(c.balance)>0.005);
+}
+function driverDebtData(){
+ if(!driverDebtCache)driverDebtCache=calculateDriverDebtData();
+ return driverDebtCache;
+}
+const MAIN_DRIVERS=[
+ {key:'JORGE',label:'Jorge'},
+ {key:'MISAEL',label:'Misael'},
+ {key:'RONALD',label:'Ronald'},
+ {key:'URBANO',label:'Urbano'}
+];
+function driverBucket(responsible){
+ const key=norm(responsible||'Sin responsable');
+ const match=MAIN_DRIVERS.find(item=>key===item.key);
+ return match?match.key:'OTROS';
+}
+function driverBucketLabel(key){
+ if(key==='OTROS')return 'Otros';
+ return MAIN_DRIVERS.find(item=>item.key===key)?.label||key;
+}
+function renderDriverDebt(){
+ const list=driverDebtData(),q=norm($('driverDebtSearch')?.value||''),select=$('driverDebtSelect'),prev=select.value;
+ const options=[{value:'',label:'Todos los responsables'},...MAIN_DRIVERS.map(item=>({value:item.key,label:item.label})),{value:'OTROS',label:'Otros'}];
+ select.innerHTML=options.map(item=>`<option value="${esc(item.value)}">${esc(item.label)}</option>`).join('');
+ if(options.some(item=>item.value===prev))select.value=prev;
+ const chosen=select.value;
+ // "Otros" agrupa todos los responsables distintos de Jorge, Misael, Ronald y Urbano.
+ const rows=list.filter(c=>(!chosen||driverBucket(c.responsible)===chosen)&&(!q||norm([c.name,c.code,c.responsible,c.zone].join(' ')).includes(q)))
+  .sort((a,b)=>String(a.responsible||'').localeCompare(String(b.responsible||''),'es',{sensitivity:'base'})||String(a.name||'').localeCompare(String(b.name||''),'es',{sensitivity:'base'}));
+ const groups=new Map();
+ rows.forEach(c=>{
+  const key=driverBucket(c.responsible);
+  if(!groups.has(key))groups.set(key,{key,name:driverBucketLabel(key),clients:[],debt:0,favor:0});
+  const g=groups.get(key);g.clients.push(c);
+  if(c.balance>0)g.debt=round2(g.debt+c.balance);else if(c.balance<0)g.favor=round2(g.favor+Math.abs(c.balance));
+ });
+ const order=['JORGE','MISAEL','RONALD','URBANO','OTROS'];
+ const gs=[...groups.values()].sort((a,b)=>order.indexOf(a.key)-order.indexOf(b.key));
+ $('driverDebtRows').innerHTML=gs.map(g=>`<tr><td><button data-driver="${esc(g.key)}" style="border:0;background:none;color:#1d4ed8;cursor:pointer;font-weight:bold">${esc(g.name)}</button></td><td>${g.clients.length}</td><td>${money(g.debt)}</td><td>${money(g.favor)}</td></tr>`).join('')||'<tr><td colspan="4">No hay responsables.</td></tr>';
+ $('driverDebtClientRows').innerHTML=rows.map(c=>`<tr><td>${esc(c.responsible||'Sin responsable')}</td><td>${esc(c.code||'—')}</td><td>${esc(c.name)}</td><td>${esc(c.zone||'—')}</td><td>${money(c.opening)}</td><td>${money(c.credit)}</td><td>${money(c.cob)}</td><td>${money(c.bon)}</td><td>${money(c.freight)}</td><td style="font-weight:800;color:${c.balance<0?'#18794e':'#172554'}">${money(c.balance)}</td></tr>`).join('')||'<tr><td colspan="10">No hay clientes.</td></tr>';
+ const totalDebt=round2(gs.reduce((s,g)=>s+g.debt,0)),totalFavor=round2(gs.reduce((s,g)=>s+g.favor,0));
+ const total=k=>round2(rows.reduce((s,c)=>s+(Number(c[k])||0),0));
+ $('driverDebtCount').textContent=rows.length;$('driverDebtTotal').textContent=money(totalDebt);$('driverDebtFavor').textContent=money(totalFavor);
+ const responsibleCount=new Set(rows.map(c=>c.responsible||'Sin responsable')).size;
+ $('driverDebtSummary').textContent=`Responsables: ${responsibleCount} · Clientes: ${rows.length} · Deuda por cobrar: ${money(totalDebt)} · A favor: ${money(totalFavor)}`;
+ $('driverDebtDetailTitle').textContent=chosen?(chosen==='OTROS'?'CLIENTES DE OTROS RESPONSABLES':'CLIENTES DE '+driverBucketLabel(chosen).toLocaleUpperCase()):'CLIENTES DE LOS RESPONSABLES';
+ $('driverDebtSumOpening').textContent=money(total('opening'));
+ $('driverDebtSumCredit').textContent=money(total('credit'));
+ $('driverDebtSumCob').textContent=money(total('cob'));
+ $('driverDebtSumBon').textContent=money(total('bon'));
+ $('driverDebtSumFreight').textContent=money(total('freight'));
+ $('driverDebtSumBalance').textContent=money(total('balance'));
+ $('driverDebtRows').querySelectorAll('[data-driver]').forEach(b=>b.onclick=()=>{select.value=b.dataset.driver;renderDriverDebt();});
+}
+function exportDriverDebt(){
+ // El navegador permite imprimir o guardar directamente el reporte filtrado como PDF.
+ const chosen=$('driverDebtSelect').value;
+ const search=$('driverDebtSearch').value.trim();
+ renderDriverDebt();
+ const heading=chosen?driverBucketLabel(chosen):'Todos los responsables';
+ const date=new Date().toLocaleDateString('es-PE',{year:'numeric',month:'2-digit',day:'2-digit'});
+ $('driverPrintMeta').textContent=`REPORTE DIARIO DE COBRANZA · ${heading.toLocaleUpperCase()} · Fecha: ${date}${search?' · Búsqueda: '+search:''}`;
+ window.print();
+}
+function buildMap(baseOpenings,liqs){
+ const map=new Map();
+ const get=(code,driver,name,zone='')=>{
+  const c=findClient(code,driver,name,zone),resolvedCode=c?.code||code;
+  const key=aggregateKey(resolvedCode,driver||c?.responsible,name||c?.name,zone||c?.zone||'');
+  if(!map.has(key))map.set(key,{code:resolvedCode||'',responsible:c?.responsible||driver||'',zone:c?.zone||zone||'',name:c?.name||name||'—',alias:creditAlias(c)||'',past:0,newCredit:0,cob:0,bon:0,freight:0,other:0,fise:0});
+  const item=map.get(key);if(c){item.name=c.name||item.name;item.responsible=c.responsible||item.responsible;item.zone=c.zone||item.zone;item.alias=creditAlias(c)||item.alias||'';}
+  return item;
+ };
+ (baseOpenings||[]).forEach(o=>{
+  let x;
+  if(o.accountAlias){
+   const key='alias:'+norm(o.accountAlias);
+   if(!map.has(key))map.set(key,{code:'',responsible:'Cuenta unificada',zone:'',name:String(o.accountAlias),alias:String(o.accountAlias),accountAlias:String(o.accountAlias),past:0,newCredit:0,cob:0,bon:0,freight:0,other:0,fise:0});
+   x=map.get(key);
+  }else x=get(o.code,o.responsible,o.client,o.zone);
+  x.past=round2(x.past+(Number(o.amount)||0));
+ });
+ (liqs||[]).forEach(l=>{
+  (Array.isArray(l.rows)?l.rows:[]).forEach(r=>{if(!r.general)get(r.code,r.responsible||l.driver,r.client,r.zone);});
+  paymentsOf(l).forEach(p=>{
+   const x=get(p.code,p.responsible||l.driver,p.client,p.zone);if(!x)return;
+   x.newCredit=round2(x.newCredit+(Number(p.credit)||0));
+   x.cob=round2(x.cob+(Number(p.cobranza)||0));x.bon=round2(x.bon+(Number(p.bonificacion)||0));x.freight=round2(x.freight+(Number(p.flete)||0));
+   x.other=round2(x.other+(Number(p.yape)||0)+(Number(p.deposit)||0));x.fise=round2(x.fise+fiseValue(p));
+  });
+ });
+ return map;
+}
+function buildAccountMap(baseOpenings,liqs){
+ const map=new Map();
+ const get=(code,driver,name,zone='')=>{
+  const c=findClient(code,driver,name,zone),key=c?creditAccountKey(c):creditAccountKeyForRecord(code,driver,name,zone);
+  const alias=creditAlias(c),label=alias||(c?.name||name||'—');
+  if(!map.has(key))map.set(key,{key,code:c?.code||code||'',responsibleSet:new Set(),name:label,alias,members:new Map(),past:0,newCredit:0,cob:0,bon:0,freight:0,other:0,fise:0});
+  const item=map.get(key);
+  if(c){
+   const memberId=detailIdentity(c.code,c.responsible,c.name,c.zone);
+   item.members.set(memberId,{id:memberId,code:String(c.code||''),name:String(c.name||''),responsible:String(c.responsible||''),zone:String(c.zone||'')});
+   if(c.responsible)item.responsibleSet.add(c.responsible);
+   if(!item.alias&&c.name)item.name=c.name;
+  }else if(name){
+   const memberId=detailIdentity(code,driver,name,zone);
+   item.members.set(memberId,{id:memberId,code:String(code||''),name:String(name),responsible:String(driver||''),zone:String(zone||'')});
+   if(driver)item.responsibleSet.add(driver);
+  }
+  return item;
+ };
+ const getAliasAccount=aliasValue=>{
+  const alias=String(aliasValue||'').trim(),key='alias:'+norm(alias);
+  if(!map.has(key))map.set(key,{key,code:'',responsibleSet:new Set(),name:alias,alias,members:new Map(),past:0,newCredit:0,cob:0,bon:0,freight:0,other:0,fise:0});
+  const item=map.get(key);
+  clientsForCreditAlias(alias).forEach(c=>{
+   const memberId=detailIdentity(c.code,c.responsible,c.name,c.zone);
+   item.members.set(memberId,{id:memberId,code:String(c.code||''),name:String(c.name||''),responsible:String(c.responsible||''),zone:String(c.zone||'')});
+   if(c.responsible)item.responsibleSet.add(c.responsible);
+  });
+  return item;
+ };
+ (baseOpenings||[]).forEach(o=>{const x=o.accountAlias?getAliasAccount(o.accountAlias):get(o.code,o.responsible,o.client,o.zone);x.past=round2(x.past+(Number(o.amount)||0));});
+ (liqs||[]).forEach(l=>{
+  (Array.isArray(l.rows)?l.rows:[]).forEach(r=>{if(!r.general)get(r.code,r.responsible||l.driver,r.client,r.zone);});
+  paymentsOf(l).forEach(p=>{
+   const x=get(p.code,p.responsible||l.driver,p.client,p.zone);
+   x.newCredit=round2(x.newCredit+(Number(p.credit)||0));
+   x.cob=round2(x.cob+(Number(p.cobranza)||0));x.bon=round2(x.bon+(Number(p.bonificacion)||0));x.freight=round2(x.freight+(Number(p.flete)||0));
+   x.other=round2(x.other+(Number(p.yape)||0)+(Number(p.deposit)||0));x.fise=round2(x.fise+fiseValue(p));
+  });
+ });
+ return map;
+}
+function renderStatus(){
+ const from=$('periodStart').value,to=$('periodEnd').value;
+ if(from&&to&&from>to){$('periodInfo').textContent='La fecha Desde no puede ser posterior a la fecha Hasta.';$('statusRows').innerHTML='<tr><td colspan="11">Corrige el rango de fechas.</td></tr>';return;}
+ const liqsRaw=read('glp_liquidations_v2',[]),all=Array.isArray(liqsRaw)?liqsRaw:[];
+ const inPeriod=all.filter(l=>{const date=l.saleDate||l.liqDate||'';return (!from||date>=from)&&(!to||date<=to)});
+ const cumulative=all.filter(l=>!to||(l.saleDate||l.liqDate||'')<=to);
+ const periodMap=buildAccountMap(openings,inPeriod),balanceMap=buildAccountMap(openings,cumulative);
+ const keys=new Set([...periodMap.keys(),...balanceMap.keys()]);
+ const list=[...keys].map(key=>{
+  const p=periodMap.get(key)||{},b=balanceMap.get(key)||p;
+  const past=Number(p.past??b.past)||0;
+  const balance=round2((Number(b.past)||0)+(Number(b.newCredit)||0)-(Number(b.cob)||0)-(Number(b.bon)||0)-(Number(b.freight)||0));
+  const members=[...(b.members?.values?.()||p.members?.values?.()||[])];
+  const resp=b.responsibleSet?.size===1?[...b.responsibleSet][0]:b.responsibleSet?.size>1?'Varios':(p.responsibleSet?.size===1?[...p.responsibleSet][0]:p.responsibleSet?.size>1?'Varios':'');
+  return {key,code:p.code||b.code||'',responsible:resp,name:p.name||b.name||'—',alias:p.alias||b.alias||'',members,newCredit:Number(p.newCredit)||0,cob:Number(p.cob)||0,bon:Number(p.bon)||0,freight:Number(p.freight)||0,other:Number(p.other)||0,fise:Number(p.fise)||0,balance};
+ }).filter(x=>x.past||x.newCredit||x.cob||x.bon||x.freight||x.other||x.fise||x.balance)
+ .sort((a,b)=>String(a.name).localeCompare(String(b.name),'es',{sensitivity:'base'})||String(a.responsible).localeCompare(String(b.responsible),'es'));
+ const query=norm($('statusSearch')?.value||'');
+ const visibleList=list.filter(x=>!query||norm([x.name,x.alias,x.code,x.responsible,...x.members.flatMap(m=>[m.name,m.code,m.zone,m.responsible])].join(' ')).includes(query));
+ $('statusRows').innerHTML=visibleList.map((x,i)=>{
+  const count=x.members.length,extra=count>1?`<small style="display:block;color:#64748b;margin-top:3px">Cuenta unificada · ${count} clientes</small>`:'';
+  return `<tr><td>${i+1}</td><td>${esc(x.responsible||'—')}</td><td><b>${esc(x.name)}</b>${extra}</td><td>${money(x.past)}</td><td>${money(x.newCredit)}</td><td>${money(x.cob)}</td><td>${money(x.bon)}</td><td>${money(x.freight)}</td><td>${money(x.other)}</td><td>${money(x.fise)}</td><td style="font-weight:800;color:${x.balance<0?'#18794e':'#172554'}">${money(x.balance)}</td></tr>`;
+ }).join('')||'<tr><td colspan="11">'+(query?'No hay cuentas que coincidan con la búsqueda.':'No hay créditos ni movimientos en el periodo seleccionado.')+'</td></tr>';
+ const total=k=>list.reduce((s,x)=>s+(Number(x[k])||0),0);
+ $('sumPast').textContent=money(total('past'));$('sumNew').textContent=money(total('newCredit'));$('sumCob').textContent=money(total('cob'));$('sumBon').textContent=money(total('bon'));$('sumFreight').textContent=money(total('freight'));$('sumOther').textContent=money(total('other'));$('sumFise').textContent=money(total('fise'));$('sumBalance').textContent=money(total('balance'));
+ const allRows=[...balanceMap.values()];
+ const totalCredit=allRows.reduce((s,x)=>s+(Number(x.past)||0)+(Number(x.newCredit)||0),0);
+ const totalDebtAdjustments=allRows.reduce((s,x)=>s+(Number(x.cob)||0)+(Number(x.bon)||0)+(Number(x.freight)||0),0);
+ const balances=allRows.map(x=>round2((Number(x.past)||0)+(Number(x.newCredit)||0)-(Number(x.cob)||0)-(Number(x.bon)||0)-(Number(x.freight)||0)));
+ const pending=balances.reduce((s,v)=>s+Math.max(0,v),0),favor=balances.reduce((s,v)=>s+Math.max(0,-v),0);
+ $('dashCredit').textContent=money(totalCredit);$('dashPayments').textContent=money(totalDebtAdjustments);$('dashPending').textContent=money(pending);$('dashFavor').textContent=money(favor);$('dashReal').textContent=money(pending-favor);
+ $('periodInfo').textContent=`Los clientes con el mismo valor en CONOCIDO COMO aparecen como una sola cuenta. Los movimientos se conservan por cliente y se suman para mostrar la deuda general. Movimientos mostrados: ${from||'inicio'} a ${to||'hoy'}. El saldo actual acumula los créditos y ajustes guardados hasta la fecha Hasta. Yape/Plin, depósitos y FISE no reducen de nuevo el crédito pendiente.`;
+}
+function detailIdentity(code,responsible,name,zone=''){
+ const c=findClient(code,responsible,name,zone);
+ const actual=normCode(c?.code||code);
+ return actual?'code:'+actual:'name:'+identityKey(c?.responsible||responsible,c?.name||name,c?.zone||zone);
+}
+function detailCandidates(liquidationsInput=null){
+ const map=new Map();
+ const add=(code,responsible,name,zone='')=>{
+  const c=findClient(code,responsible,name,zone),resolved={code:String(c?.code||code||''),responsible:String(c?.responsible||responsible||'Sin responsable'),zone:String(c?.zone||zone||''),name:String(c?.name||name||'Cliente sin nombre')};
+  const id=detailIdentity(resolved.code,resolved.responsible,resolved.name,resolved.zone);
+  const old=map.get(id)||{};
+  map.set(id,{...old,...resolved,id});
+ };
+ clients.forEach(c=>add(c.code,c.responsible,c.name,c.zone));
+ openings.filter(o=>!o.accountAlias).forEach(o=>add(o.code,o.responsible,o.client,o.zone));
+ const raw=liquidationsInput===null?read('glp_liquidations_v2',[]):liquidationsInput,liqs=Array.isArray(raw)?raw:[];
+ liqs.forEach(l=>{
+  (Array.isArray(l.rows)?l.rows:[]).forEach(r=>{if(!r.general)add(r.code,r.responsible||l.driver,r.client,r.zone);});
+  paymentsOf(l).forEach(p=>add(p.code,p.responsible||l.driver,p.client,p.zone));
+ });
+ return [...map.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name),'es'));
+}
+function creditAccountCandidates(liquidationsInput=null){
+ const individuals=detailCandidates(liquidationsInput),groups=new Map();
+ individuals.forEach(c=>{
+  const live=findClient(c.code,c.responsible,c.name,c.zone)||c;
+  const key=creditAccountKey(live),alias=creditAlias(live);
+  if(!groups.has(key))groups.set(key,{id:key,key,alias,label:alias||live.name||c.name,members:new Map(),responsibles:new Set(),zones:new Set(),codes:new Set()});
+  const g=groups.get(key),memberId=detailIdentity(live.code,live.responsible,live.name,live.zone);
+  g.members.set(memberId,{id:memberId,code:String(live.code||''),name:String(live.name||c.name||'Cliente'),responsible:String(live.responsible||c.responsible||''),zone:String(live.zone||c.zone||'')});
+  if(live.responsible)g.responsibles.add(live.responsible);
+  if(live.zone)g.zones.add(live.zone);
+  if(live.code)g.codes.add(String(live.code));
+ });
+ // Una deuda general importada por alias debe seguir siendo seleccionable aunque
+ // después se haya cambiado o retirado el alias de los registros individuales.
+ openings.filter(o=>o.accountAlias).forEach(o=>{
+  const alias=String(o.accountAlias||'').trim(),key='alias:'+norm(alias);
+  if(!alias)return;
+  if(!groups.has(key))groups.set(key,{id:key,key,alias,label:alias,members:new Map(),responsibles:new Set(),zones:new Set(),codes:new Set()});
+  const g=groups.get(key);
+  clientsForCreditAlias(alias).forEach(c=>{
+   const memberId=detailIdentity(c.code,c.responsible,c.name,c.zone);
+   g.members.set(memberId,{id:memberId,code:String(c.code||''),name:String(c.name||''),responsible:String(c.responsible||''),zone:String(c.zone||'')});
+   if(c.responsible)g.responsibles.add(c.responsible);if(c.zone)g.zones.add(c.zone);if(c.code)g.codes.add(String(c.code));
+  });
+ });
+ return [...groups.values()].map(g=>{
+  g.members=[...g.members.values()].sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+  g.responsible=g.responsibles.size===1?[...g.responsibles][0]:(g.responsibles.size>1?'Varios':'Sin responsable');
+  g.zone=g.zones.size===1?[...g.zones][0]:(g.zones.size>1?'Varias zonas':'');
+  g.code=g.codes.size===1?[...g.codes][0]:'';
+  g.name=g.label;
+  g.searchText=norm([g.label,g.alias,...g.members.flatMap(m=>[m.name,m.code,m.zone,m.responsible])].join(' '));
+  return g;
+ }).sort((a,b)=>a.label.localeCompare(b.label,'es',{sensitivity:'base'}));
+}
+function detailClientLabel(account){
+ return `${account.alias?'Cuenta unificada: ':''}${account.label}${account.members?.length>1?' · '+account.members.length+' clientes':''}`;
+}
+function renderDetailClients(){
+ detailItems=creditAccountCandidates();
+ if(selectedDetailId&&!detailItems.some(c=>c.id===selectedDetailId))selectedDetailId='';
+ const input=$('detailClientSearch');
+ if(input&&document.activeElement!==input&&!input.dataset.typing){
+  const selected=detailItems.find(c=>c.id===selectedDetailId);
+  input.value=selected?detailClientLabel(selected):'';
+ }
+}
+function hideDetailSuggestions(){
+ const box=$('detailSuggestions'),input=$('detailClientSearch');
+ if(box)box.hidden=true;
+ if(input)input.setAttribute('aria-expanded','false');
+ activeSuggestionIndex=-1;
+}
+function renderDetailSuggestions(query=''){
+ const box=$('detailSuggestions'),input=$('detailClientSearch');if(!box||!input)return;
+ const q=norm(query),qCode=normCode(query);
+ suggestionItems=detailItems.filter(g=>!q||g.searchText.includes(q)||(qCode&&g.members.some(m=>normCode(m.code).includes(qCode)))).slice(0,30);
+ activeSuggestionIndex=-1;
+ if(!suggestionItems.length){
+  box.innerHTML='<div class="autocomplete-empty">No se encontraron clientes ni cuentas asociadas. Verifica el nombre, alias o código.</div>';
+ }else{
+  box.innerHTML=suggestionItems.map((g,i)=>{
+   const membersText=g.members.length>1?`${g.members.length} clientes: ${g.members.slice(0,3).map(m=>m.name).join(', ')}${g.members.length>3?'…':''}`:`${g.members[0]?.name||g.label}`;
+   const detail=`${g.alias?'ALIAS / CUENTA · ':''}${membersText}${g.zone?' · '+g.zone:''}`;
+   return `<button type="button" class="autocomplete-option" role="option" aria-selected="false" data-detail-id="${esc(encodeURIComponent(g.id))}"><span><strong>${esc(g.label)}</strong><small>${esc(detail)}</small></span><span class="autocomplete-code">${g.members.length>1?g.members.length+' clientes':(g.code?'CÓD. '+g.code:'CUENTA')}</span></button>`;
+  }).join('');
+ }
+ box.hidden=false;input.setAttribute('aria-expanded','true');
+}
+function chooseDetailClient(encodedId){
+ let id;try{id=decodeURIComponent(encodedId)}catch(e){id=encodedId;}
+ const customer=detailItems.find(c=>c.id===id);if(!customer)return;
+ selectedDetailId=customer.id;
+ const input=$('detailClientSearch');input.value=detailClientLabel(customer);input.dataset.typing='';
+ hideDetailSuggestions();renderDetailed();
+}
+function setActiveDetailSuggestion(index){
+ const buttons=[...$('detailSuggestions').querySelectorAll('[data-detail-id]')];
+ if(!buttons.length)return;
+ activeSuggestionIndex=Math.max(0,Math.min(index,buttons.length-1));
+ buttons.forEach((b,i)=>{b.classList.toggle('active',i===activeSuggestionIndex);b.setAttribute('aria-selected',i===activeSuggestionIndex?'true':'false');});
+ buttons[activeSuggestionIndex].scrollIntoView({block:'nearest'});
+}
+function dateLabel(value){
+ const s=String(value||'');
+ if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const [y,m,d]=s.split('-');return `${d}/${m}/${y}`;}
+ return s||'—';
+}
+function renderDetailed(){
+ const id=selectedDetailId;
+ if(!id){$('detailEmpty').style.display='block';$('detailResult').style.display='none';return;}
+ const account=detailItems.find(g=>g.id===id);
+ if(!account){$('detailEmpty').style.display='block';$('detailResult').style.display='none';return;}
+ const matchesRecord=(x)=>creditAccountKeyForRecord(x.code,x.responsible||x.driver,x.client||x.name,x.zone,x.accountAlias||x.alias)===id || (account.alias&&norm(x.accountAlias||x.alias)===norm(account.alias));
+ const raw=read('glp_liquidations_v2',[]),liqs=(Array.isArray(raw)?raw:[]).slice().sort((a,b)=>String(a.saleDate||a.liqDate||'').localeCompare(String(b.saleDate||b.liqDate||'')));
+ const openingRows=openings.filter(matchesRecord),products=[],movements=[];
+ const memberStats=new Map(account.members.map(m=>[m.id,{...m,opening:0,credit:0,cob:0,bon:0,freight:0,balance:0}]));
+ const statsFor=(x)=>{
+  if(x.accountAlias){
+   const memberId='account-opening:'+norm(x.accountAlias);
+   if(memberStats.has(memberId))return memberStats.get(memberId);
+   const item={id:memberId,code:'',name:'Saldo inicial unificado (sin asignar a un punto de venta)',responsible:'Cuenta unificada',zone:'Sin asignar',opening:0,credit:0,cob:0,bon:0,freight:0,balance:0};
+   memberStats.set(memberId,item);return item;
+  }
+  const c=findClient(x.code,x.responsible||x.driver,x.client||x.name,x.zone);
+  const memberId=detailIdentity(c?.code||x.code,c?.responsible||x.responsible||x.driver,c?.name||x.client||x.name,c?.zone||x.zone);
+  if(memberStats.has(memberId))return memberStats.get(memberId);
+  // Safely add historical records if their client is not currently present in the customer master.
+  const item={id:memberId,code:String(c?.code||x.code||''),name:String(c?.name||x.client||x.name||'Cliente histórico'),responsible:String(c?.responsible||x.responsible||x.driver||''),zone:String(c?.zone||x.zone||''),opening:0,credit:0,cob:0,bon:0,freight:0,balance:0};
+  memberStats.set(memberId,item);return item;
+ };
+ openingRows.forEach(o=>{const m=statsFor({code:o.code,responsible:o.responsible,client:o.client,zone:o.zone,accountAlias:o.accountAlias});m.opening=round2(m.opening+(Number(o.amount)||0));});
+ for(const l of liqs){
+  const date=l.saleDate||l.liqDate||'';
+  const allRows=Array.isArray(l.rows)?l.rows:[];
+  const rows=allRows.filter(r=>!r.general&&matchesRecord({code:r.code,responsible:r.responsible||l.driver,client:r.client,zone:r.zone}));
+  rows.forEach(r=>{
+   const m=statsFor({code:r.code,responsible:r.responsible||l.driver,client:r.client,zone:r.zone});
+   const qty=Number(r.sacados??r.qty)||0,price=Number(r.price)||0,total=Number(r.total)||round2(qty*price);
+   products.push({date,code:m.code,client:m.name,zone:m.zone,product:r.product||'Producto',qty,price,total});
+  });
+  const pays=paymentsOf(l).filter(p=>matchesRecord({code:p.code,responsible:p.responsible||p.driver||l.driver,client:p.client||p.name,zone:p.zone}));
+  pays.forEach(p=>{
+   const m=statsFor({code:p.code,responsible:p.responsible||p.driver||l.driver,client:p.client||p.name,zone:p.zone});
+   const rowsFor=rows.filter(r=>normCode(r.code)===normCode(p.code));
+   const saleFromRows=round2(rowsFor.reduce((sum,r)=>sum+(Number(r.total)||round2((Number(r.price)||0)*(Number(r.sacados??r.qty)||0))),0));
+   const sale=rowsFor.length?saleFromRows:round2(Number(p.sale)||0);
+   const yape=Number(p.yape)||0,deposit=Number(p.deposit)||0,fise=fiseValue(p),credit=Number(p.credit)||0,cob=Number(p.cobranza)||0,bon=Number(p.bonificacion)||0,freight=Number(p.flete)||0;
+   const cash=p.cash!==undefined&&p.cash!==null?Number(p.cash)||0:round2(sale-yape-deposit-fise-credit);
+   movements.push({date,code:m.code,client:m.name,zone:m.zone,sale,cash,yape,deposit,fise,credit,cob,bon,freight});
+   m.credit=round2(m.credit+credit);m.cob=round2(m.cob+cob);m.bon=round2(m.bon+bon);m.freight=round2(m.freight+freight);
+  });
+ }
+ products.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.client.localeCompare(b.client,'es'));
+ movements.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.client.localeCompare(b.client,'es'));
+ const totals=movements.reduce((a,x)=>{for(const k of ['sale','cash','yape','deposit','fise','credit','cob','bon','freight'])a[k]=round2((a[k]||0)+(Number(x[k])||0));return a;},{sale:0,cash:0,yape:0,deposit:0,fise:0,credit:0,cob:0,bon:0,freight:0});
+ const productTotal=round2(products.reduce((sum,x)=>sum+x.total,0));
+ const opening=round2(openingRows.reduce((sum,x)=>sum+(Number(x.amount)||0),0));
+ const balance=round2(opening+totals.credit-totals.cob-totals.bon-totals.freight);
+ const stats=[...memberStats.values()].map(m=>({...m,balance:round2(m.opening+m.credit-m.cob-m.bon-m.freight)})).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+ const memberTotal=k=>round2(stats.reduce((sum,m)=>sum+(Number(m[k])||0),0));
+ $('detailPerson').innerHTML=`<b>CUENTA DE CRÉDITO: ${esc(account.label)}</b><span>${account.alias?'Agrupada por CONOCIDO COMO':'Cuenta individual'}</span><span>${account.members.length} cliente(s) asociado(s)</span><span>Responsables: ${esc(account.responsible||'—')}</span><span>Zonas: ${esc(account.zone||'—')}</span><span style="flex-basis:100%;margin-top:4px">${stats.map(m=>esc(accountMemberLabel(m))).join(' · ')}</span>`;
+ $('detailOpening').textContent=money(opening);$('detailSales').textContent=money(productTotal||totals.sale);$('detailCredit').textContent=money(totals.credit);$('detailBalance').textContent=money(balance);
+ $('detailBalance').style.color=balance<0?'#18794e':'#172b4d';
+ $('detailMemberRows').innerHTML=stats.map(m=>`<tr><td>${esc(m.code||'—')}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.zone||'—')}</td><td>${esc(m.responsible||'—')}</td><td>${money(m.opening)}</td><td>${money(m.credit)}</td><td>${money(m.cob)}</td><td>${money(m.bon+m.freight)}</td><td style="font-weight:800;color:${m.balance<0?'#18794e':'#172554'}">${money(m.balance)}</td></tr>`).join('')||'<tr><td colspan="9">No hay clientes asociados.</td></tr>';
+ $('detailMemberPast').textContent=money(memberTotal('opening'));$('detailMemberCredit').textContent=money(memberTotal('credit'));$('detailMemberCob').textContent=money(memberTotal('cob'));$('detailMemberAdjust').textContent=money(round2(memberTotal('bon')+memberTotal('freight')));$('detailMemberBalance').textContent=money(memberTotal('balance'));
+ $('detailProducts').innerHTML=products.map(x=>`<tr><td>${esc(dateLabel(x.date))}</td><td>${esc(x.code||'—')}</td><td><b>${esc(x.client)}</b></td><td>${esc(x.zone||'—')}</td><td>${esc(x.product)}</td><td>${(Number(x.qty)||0)===0?'—':x.qty}</td><td>${money(x.price)}</td><td>${money(x.total)}</td></tr>`).join('')||'<tr><td colspan="8">Esta cuenta todavía no tiene productos registrados en las liquidaciones.</td></tr>';
+ $('detailProductsTotal').textContent=money(productTotal);
+ $('detailMovements').innerHTML=movements.map(x=>`<tr><td>${esc(dateLabel(x.date))}</td><td>${esc(x.code||'—')}</td><td><b>${esc(x.client)}</b></td><td>${esc(x.zone||'—')}</td><td>${money(x.sale)}</td><td>${money(x.cash)}</td><td>${money(x.yape)}</td><td>${money(x.deposit)}</td><td>${money(x.fise)}</td><td>${money(x.credit)}</td><td>${money(x.cob)}</td><td>${money(x.bon)}</td><td>${money(x.freight)}</td></tr>`).join('')||'<tr><td colspan="13">No hay pagos ni ajustes registrados para esta cuenta.</td></tr>';
+ const fields={Sale:'sale',Cash:'cash',Yape:'yape',Deposit:'deposit',Fise:'fise',Credit:'credit',Cob:'cob',Bon:'bon',Freight:'freight'};
+ Object.entries(fields).forEach(([suffix,key])=>$('detailPay'+suffix).textContent=money(totals[key]));
+ $('detailFormula').innerHTML=`<b>Cómo se calcula la cuenta:</b> deuda inicial (${money(opening)}) + crédito nuevo (${money(totals.credit)}) − cobranzas (${money(totals.cob)}) − bonificaciones (${money(totals.bon)}) − fletes (${money(totals.freight)}) = <b>${money(balance)}</b>. Todos los clientes con el mismo CONOCIDO COMO se muestran en una cuenta consolidada. Los movimientos siguen ligados al código del cliente en el que se registraron; por eso puedes identificar exactamente qué punto de venta generó cada deuda o recibió cada cobranza. Yape/Plin, depósitos y FISE se muestran como medios de pago y no se descuentan nuevamente del crédito pendiente.`;
+ $('detailEmpty').style.display='none';$('detailResult').style.display='block';
+}
+function clearDetailed(){
+ selectedDetailId='';
+ const input=$('detailClientSearch');if(input){input.value='';input.dataset.typing='';input.focus();}
+ hideDetailSuggestions();renderDetailed();
+}
+
+function downloadTemplate(){
+ const makeFile=()=>{
+  const data=[['CLIENTE','PENDIENTE POR COBRAR']];
+  if(window.XLSX){
+   const ws=XLSX.utils.aoa_to_sheet(data);ws['!cols']=[{wch:42},{wch:24}];ws['!autofilter']={ref:'A1:B1'};ws['!freeze']={xSplit:0,ySplit:1};
+   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Creditos pasados');XLSX.writeFile(wb,'plantilla_creditos_pasados.xlsx');
+  }else{
+   const csv=data.map(r=>r.join(';')).join('\r\n');
+   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='plantilla_creditos_pasados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+   $('importStatus').textContent='Se descargó la plantilla de dos columnas en formato CSV. Puedes abrirla con Excel.';
+  }
+ };
+ if(window.XLSX)makeFile();else ensureXlsx().then(makeFile).catch(makeFile);
+}
+function parseCSV(text){
+ const first=text.split(/\r?\n/).find(x=>x.trim())||'',sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());
+ return lines.map(line=>{let out=[],cur='',quoted=false;for(let i=0;i<line.length;i++){let ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){cur+='"';i++;}else if(ch==='"'){quoted=!quoted;}else if(ch===sep&&!quoted){out.push(cur.trim());cur='';}else cur+=ch;}out.push(cur.trim());return out;});
+}
+function rowsFromExcelFile(file,callback){
+ const isExcel=/\.(xlsx|xls)$/i.test(file.name||'');
+ const readFile=()=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    let rows;
+    if(isExcel){
+     if(!window.XLSX)throw Error('No se pudo cargar el lector de Excel. Verifica tu conexión a internet y vuelve a intentarlo, o guarda el archivo como CSV.');
+     const wb=XLSX.read(reader.result,{type:'array',cellDates:false});
+     const ws=wb.Sheets[wb.SheetNames[0]];
+     rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+    }else rows=parseCSV(String(reader.result||''));
+    callback(rows);
+   }catch(e){$('importStatus').textContent=e.message;}
+  };
+  reader.onerror=()=>{$('importStatus').textContent='No se pudo leer el archivo seleccionado.';};
+  if(isExcel)reader.readAsArrayBuffer(file);else reader.readAsText(file,'UTF-8');
+ };
+ if(isExcel)ensureXlsx().then(readFile).catch(e=>{$('importStatus').textContent=e.message+' También puedes guardar el archivo como CSV.';});
+ else readFile();
+}
+function parseMoney(v){
+ let s=String(v??'').trim();
+ if(!s)return NaN;
+ // Excel may pass formatted cells as "S/ 2,574.00" instead of a raw number.
+ s=s.replace(/S\s*\/\.?/gi,'').replace(/PEN/gi,'').replace(/\s/g,'').replace(/[^0-9,().+\-]/g,'');
+ let negative=false;
+ if(/^\(.*\)$/.test(s)){negative=true;s=s.slice(1,-1);}
+ if(s.includes(',')&&s.includes('.')){
+  if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');
+  else s=s.replace(/,/g,'');
+ }else if(s.includes(',')){
+  const parts=s.split(',');
+  s=parts.length===2&&parts[1].length<=2?parts[0]+'.'+parts[1]:parts.join('');
+ }else if(s.includes('.')){
+  if(/^\(?-?\d{1,3}(?:\.\d{3})+\)?$/.test(s))s=s.replace(/\./g,'');
+ }
+ const n=Number(s);
+ return Number.isFinite(n)?(negative?-Math.abs(n):n):NaN;
+}
+function importOpening(){
+ const file=$('openingFile').files[0];if(!file){$('importStatus').textContent='Selecciona el archivo Excel (.xlsx) o CSV que completaste.';return;}
+ rowsFromExcelFile(file,rows=>{
+  try{
+   if(rows.length<2)throw Error('El archivo no contiene filas de datos.');
+   const headers=rows[0].map(norm);
+   const idx={
+    client:headers.indexOf('CLIENTE'),
+    alias:headers.indexOf('CONOCIDO COMO')>=0?headers.indexOf('CONOCIDO COMO'):headers.indexOf('ALIAS')>=0?headers.indexOf('ALIAS'):headers.indexOf('CUENTA UNIFICADA'),
+    amount:headers.indexOf('PENDIENTE POR COBRAR')>=0?headers.indexOf('PENDIENTE POR COBRAR'):headers.indexOf('CREDITO TOTAL')>=0?headers.indexOf('CREDITO TOTAL'):headers.indexOf('DEUDA TOTAL'),
+    responsible:headers.indexOf('RESPONSABLE'),
+    code:headers.indexOf('CODIGO')>=0?headers.indexOf('CODIGO'):headers.indexOf('CODIGO CLIENTE')>=0?headers.indexOf('CODIGO CLIENTE'):headers.indexOf('CODIGO (OPCIONAL)')
+   };
+   if((idx.client<0&&idx.alias<0)||idx.amount<0)throw Error('El archivo debe tener las columnas CLIENTE y PENDIENTE POR COBRAR.');
+   const next=[],assignedClients=new Set();let mergedAliasRows=0;
+   rows.slice(1).forEach((r,n)=>{
+    const client=idx.client>=0?String(r[idx.client]??'').trim():'';
+    const aliasCell=idx.alias>=0?String(r[idx.alias]??'').trim():'';
+    const amount=parseMoney(r[idx.amount]);
+    const responsibleHint=idx.responsible>=0?String(r[idx.responsible]??'').trim():'';
+    const codeHint=idx.code>=0?String(r[idx.code]??'').trim():'';
+    if(!client&&!aliasCell&&String(r[idx.amount]??'').trim()===''&&!responsibleHint&&!codeHint)return;
+    if((!client&&!aliasCell)||!Number.isFinite(amount))throw Error('Revisa la fila '+(n+2)+': completa CLIENTE y PENDIENTE POR COBRAR. El importe puede ser positivo o negativo.');
+
+    let found=null,accountAlias='';
+    const filterHints=list=>{
+     let matches=list;
+     if(codeHint)matches=matches.filter(c=>normCode(c.code)===normCode(codeHint));
+     if(responsibleHint)matches=matches.filter(c=>norm(c.responsible)===norm(responsibleHint));
+     return matches;
+    };
+    if(codeHint){
+     found=clientsByCode.get(normCode(codeHint))||null;
+     if(!found)throw Error('No existe el código '+codeHint+' en la base de datos de clientes (fila '+(n+2)+').');
+     if(client&&norm(found.name)!==norm(client)&&!creditNameMatchesAlias(client,creditAlias(found)))throw Error('El código '+codeHint+' no corresponde al cliente o alias "'+client+'" (fila '+(n+2)+').');
+     if(aliasCell&&norm(creditAlias(found))!==norm(aliasCell))throw Error('El cliente del código '+codeHint+' no tiene CONOCIDO COMO "'+aliasCell+'" (fila '+(n+2)+'). Revisa el alias en Clientes.');
+    }else if(client){
+     // 1) El nombre del cliente tiene prioridad. 2) Si no existe, buscar el texto como alias.
+     let nameMatches=filterHints(clients.filter(c=>norm(c.name)===norm(client)));
+     if(nameMatches.length>1){
+      const aliases=[...new Map(nameMatches.map(c=>creditAlias(c)).filter(Boolean).map(a=>[norm(a),a])).values()];
+      const sameAlias=aliases.length===1&&nameMatches.every(c=>norm(creditAlias(c))===norm(aliases[0]));
+      if(sameAlias){
+       if(aliasCell&&norm(aliasCell)!==norm(aliases[0]))throw Error('Los clientes con el nombre "'+client+'" comparten el alias "'+aliases[0]+'", no "'+aliasCell+'". Revisa CONOCIDO COMO en Clientes (fila '+(n+2)+').');
+       accountAlias=aliases[0];
+      }else{
+       const places=nameMatches.map(c=>(c.zone||'Sin zona')+' / '+(c.responsible||'Sin responsable')).join(' | ');
+       throw Error('El nombre "'+client+'" aparece en varios puntos de venta y no comparten un CONOCIDO COMO único. Para cargarlo sin código, asigna el mismo CONOCIDO COMO a los registros que pertenezcan a una misma cuenta, o escribe el alias exacto en la columna CLIENTE. Coincidencias: '+places+'. (Fila '+(n+2)+').');
+      }
+     }else if(nameMatches.length===1){
+      found=nameMatches[0];
+      if(aliasCell&&norm(creditAlias(found))!==norm(aliasCell))throw Error('El cliente "'+client+'" no tiene el alias "'+aliasCell+'" en Clientes. Corrige el alias o deja esa columna vacía (fila '+(n+2)+').');
+     }else{
+      const aliasSearch=aliasCell||client;
+      let aliasMatches=filterHints(clientsForCreditAlias(aliasSearch));
+      let matchedAlias=aliasSearch;
+      if(!aliasMatches.length&&!aliasCell){
+       const prefixAliases=creditAliasPrefixMatches(client);
+       if(prefixAliases.length===1){matchedAlias=prefixAliases[0];aliasMatches=filterHints(clientsForCreditAlias(matchedAlias));}
+       else if(prefixAliases.length>1)throw Error('El nombre "'+client+'" puede corresponder a varias cuentas unificadas: '+prefixAliases.join(', ')+'. Escribe el CONOCIDO COMO exacto en la columna CLIENTE para identificar la cuenta. (Fila '+(n+2)+').');
+       // No se usa solo la primera palabra para evitar asignar una deuda a otra persona.
+      }
+      if(aliasMatches.length){
+       if(aliasCell){
+        // La fila puede contener el nombre de un punto de venta o el nombre común de la cuenta.
+        if(creditNameRelatedToAlias(client,aliasCell))accountAlias=aliasCell;
+        else throw Error('No encontré al cliente "'+client+'" ni una coincidencia segura con el alias "'+aliasCell+'". En CLIENTE usa el nombre exacto del cliente o el CONOCIDO COMO de la cuenta. (Fila '+(n+2)+').');
+       }else{
+        // El nombre importado puede ser el alias o compartir una primera palabra única con el alias.
+        accountAlias=matchedAlias;
+       }
+      }else{
+       // Mantener compatibilidad con archivos antiguos que usan un nombre completo abreviado,
+       // pero solo aceptar una coincidencia única y nunca sustituir un alias no coincidente.
+       const q=norm(client),tokens=q.split(' ').filter(Boolean);
+       let fuzzy=clients.filter(c=>{
+        const db=norm(c.name),dbTokens=db.split(' ').filter(Boolean);
+        return db.startsWith(q+' ')||(tokens.length>=2&&tokens.every(t=>dbTokens.includes(t)));
+       });
+       fuzzy=filterHints(fuzzy);
+       if(fuzzy.length===1)found=fuzzy[0];
+       else if(fuzzy.length>1){
+        const choices=fuzzy.map(c=>(c.zone||'Sin zona')+' / '+(c.responsible||'Sin responsable')).join(' | ');
+        throw Error('El nombre "'+client+'" coincide con varios clientes. Para cargarlo sin código, coloca el mismo CONOCIDO COMO en los registros que sean la misma cuenta o escribe el alias exacto en CLIENTE. Coincidencias: '+choices+'. (Fila '+(n+2)+').');
+       }else{
+        throw Error('No encontré "'+client+'" ni como nombre de cliente ni como CONOCIDO COMO. Revisa que el valor de CLIENTE coincida con el nombre o alias registrado en Clientes. (Fila '+(n+2)+').');
+       }
+      }
+     }
+    }else if(aliasCell){
+     const aliasMatches=filterHints(clientsForCreditAlias(aliasCell));
+     if(!aliasMatches.length)throw Error('No encontré el CONOCIDO COMO "'+aliasCell+'" en la base de datos de clientes (fila '+(n+2)+'). Verifica el alias en Clientes.');
+     accountAlias=aliasCell;
+    }
+
+    if(found){
+     const identity=normCode(found.code),groupAlias=creditAlias(found),groupKey=groupAlias?norm(groupAlias):'';
+     if(!identity)throw Error('El cliente "'+found.name+'" no tiene un código válido en la base de datos.');
+     if(assignedClients.has(identity))throw Error('El cliente "'+found.name+'" aparece más de una vez en el archivo. Verifica si duplicaste esa fila.');
+     // Se permite combinar una deuda general (CLIENTE no identificado, alias común)
+     // con deudas de puntos de venta identificados del mismo alias. Cada fila se suma una sola vez.
+     assignedClients.add(identity);
+     next.push({identity:identityKey(found.responsible,found.name,found.zone||''),code:String(found.code),responsible:found.responsible||'',zone:found.zone||'',client:found.name,amount:round2(amount)});
+    }else if(accountAlias){
+     const key=norm(accountAlias),aliasMatches=clientsForCreditAlias(accountAlias);
+     if(!aliasMatches.length)throw Error('No encontré el CONOCIDO COMO "'+accountAlias+'" en la base de datos de clientes. Verifica cómo figura en Clientes.');
+     const previousAccount=next.find(x=>x.accountAlias&&norm(x.accountAlias)===key);
+     if(previousAccount){previousAccount.amount=round2(previousAccount.amount+amount);mergedAliasRows++;}
+     else next.push({identity:'alias:'+key,accountAlias:String(accountAlias).trim(),code:'',responsible:'',zone:'',client:String(accountAlias).trim(),amount:round2(amount)});
+    }
+   });
+   if(!next.length)throw Error('No se encontraron saldos para cargar.');
+   next.sort((a,b)=>String(a.accountAlias||a.client).localeCompare(String(b.accountAlias||b.client),'es',{sensitivity:'base'})||String(a.responsible).localeCompare(String(b.responsible),'es',{sensitivity:'base'}));
+   if(openings.length&&!confirm('Ya existen saldos iniciales cargados. ¿Deseas reemplazarlos por los '+next.length+' registros de este archivo? Los movimientos de las liquidaciones se conservarán.'))return;
+   openings=next;driverDebtCache=null;
+   localStorage.setItem('glp_opening_balances_v1',JSON.stringify(openings));
+   $('importStatus').textContent='Se cargaron '+next.length+' registros. Se identificó por nombre del cliente y, cuando no hubo coincidencia exacta, por CONOCIDO COMO. Las filas de clientes identificados quedan en su punto de venta; las filas que solo coinciden con el alias se guardan como deuda general. '+(mergedAliasRows?'Se consolidaron '+mergedAliasRows+' fila(s) adicionales dentro de la misma cuenta de alias. ':'')+'Los saldos se suman una sola vez y los importes negativos se guardan como saldos a favor.';
+   renderPast();renderStatus();renderDetailClients();renderDetailed();renderDriverDebt();
+  }catch(e){$('importStatus').textContent=e.message;}
+ });
+}
+function clearOpeningForm(){
+ const file=$('openingFile');if(file)file.value='';
+ const status=$('importStatus');if(status)status.textContent='';
+}
+function deleteAllOpening(){
+ if(!openings.length){alert('No hay créditos pasados cargados para borrar.');return;}
+ if(!confirm('¿BORRAR TODOS los créditos pasados iniciales ('+openings.length+' registros)? Esta acción solo elimina la base de créditos pasados. No borra clientes, ventas, liquidaciones, cobranzas ni historial.'))return;
+ if(!confirm('Confirma por última vez: ¿deseas eliminar todos los saldos iniciales de crédito pasado?'))return;
+ openings=[];driverDebtCache=null;
+ localStorage.setItem('glp_opening_balances_v1',JSON.stringify(openings));
+ clearOpeningForm();
+ $('importStatus').textContent='Se eliminaron todos los créditos pasados iniciales. Los demás datos del sistema se conservaron.';
+ renderPast();renderStatus();renderDetailClients();renderDetailed();
+}
+$('clearOpeningForm').onclick=clearOpeningForm;
+$('deleteAllOpening').onclick=deleteAllOpening;
+$('template').onclick=downloadTemplate;$('importOpening').onclick=importOpening;$('pastTab').onclick=()=>setCreditView('past');$('newTab').onclick=()=>setCreditView('new');$('detailTab').onclick=()=>setCreditView('detail');$('driversTab').onclick=()=>setCreditView('drivers');$('driverDebtSearch').addEventListener('input',renderDriverDebt);$('driverDebtSelect').addEventListener('change',renderDriverDebt);$('clearDriverDebt').onclick=()=>{$('driverDebtSearch').value='';$('driverDebtSelect').value='';renderDriverDebt();};$('refreshDriverDebt').onclick=load;$('exportDriverDebt').onclick=exportDriverDebt;
+function downloadMonthlyCreditBalancesNow(){
+ try{
+  const to=$('periodEnd').value;
+  const raw=read('glp_liquidations_v2',[]),all=Array.isArray(raw)?raw:[];
+  const cumulative=all.filter(l=>!to||(l.saleDate||l.liqDate||'')<=to);
+  const map=buildMap(openings,cumulative);
+  const rows=[...map.values()].map(x=>({
+   code:String(x.code||''),
+   responsible:x.accountAlias?'':String(x.responsible||''),
+   client:x.accountAlias?'':String(x.name||''),
+   alias:String(x.accountAlias||x.alias||''),
+   balance:round2((Number(x.past)||0)+(Number(x.newCredit)||0)-(Number(x.cob)||0)-(Number(x.bon)||0)-(Number(x.freight)||0))
+  })).filter(x=>Math.abs(x.balance)>0.009)
+   .sort((a,b)=>(a.alias||a.client).localeCompare(b.alias||b.client,'es',{sensitivity:'base'})||a.responsible.localeCompare(b.responsible,'es',{sensitivity:'base'}));
+  if(!rows.length){$('periodInfo').textContent='No hay saldos pendientes ni saldos a favor para exportar hasta la fecha seleccionada.';return;}
+  // Se conserva una fila por punto de venta y una fila separada para deuda general de alias.
+  // La importación permite ambas, sin duplicar filas generales repetidas.
+  const data=[['CODIGO (OPCIONAL)','RESPONSABLE','CLIENTE','CONOCIDO COMO','PENDIENTE POR COBRAR'],...rows.map(x=>[x.code,x.responsible,x.client,x.alias,x.balance])];
+  const fileDate=to||localISO(new Date());
+  if(window.XLSX){
+   const ws=XLSX.utils.aoa_to_sheet(data);
+   ws['!cols']=[{wch:18},{wch:22},{wch:38},{wch:28},{wch:24}];
+   ws['!autofilter']={ref:'A1:E'+data.length};
+   ws['!freeze']={xSplit:0,ySplit:1};
+   for(let r=2;r<=data.length;r++){const cell=ws['E'+r];if(cell)cell.z='"S/" #,##0.00;-"S/" #,##0.00;"—"';}
+   const wb=XLSX.utils.book_new();
+   XLSX.utils.book_append_sheet(wb,ws,'Saldos por cliente');
+   XLSX.writeFile(wb,'saldos_creditos_'+fileDate+'.xlsx');
+  }else{
+   const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+   const csv=data.map(row=>row.map(quote).join(';')).join('\r\n');
+   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download='saldos_creditos_'+fileDate+'.csv';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1200);
+  }
+  $('periodInfo').textContent='Exportadas '+rows.length+' saldos al '+fileDate+'. Se conserva cada punto de venta con su CONOCIDO COMO y, cuando exista, la deuda general de la cuenta en una fila aparte. El código es opcional para volver a importar.';
+ }catch(err){
+  $('periodInfo').textContent='No se pudo exportar el saldo de clientes: '+err.message;
+ }
+}
+function downloadMonthlyCreditBalances(){if(window.XLSX){downloadMonthlyCreditBalancesNow();return;}ensureXlsx().then(downloadMonthlyCreditBalancesNow).catch(downloadMonthlyCreditBalancesNow);}
+$('exportMonthlyCreditBalances').onclick=downloadMonthlyCreditBalances;
+
+$('refresh').onclick=renderStatus;
+let statusSearchTimer=null;$('statusSearch').addEventListener('input',()=>{clearTimeout(statusSearchTimer);statusSearchTimer=setTimeout(renderStatus,100);});
+$('clearStatusSearch').onclick=()=>{$('statusSearch').value='';renderStatus();$('statusSearch').focus();};
+
+$('detailClientSearch').addEventListener('input',e=>{
+ const query=e.target.value;selectedDetailId='';e.target.dataset.typing='1';renderDetailed();renderDetailSuggestions(query);
+ const q=norm(query),qCode=normCode(query);
+ if(q){const exact=detailItems.filter(g=>norm(g.label)===q||norm(g.alias)===q||g.members.some(m=>norm(m.name)===q||(qCode&&normCode(m.code)===qCode)));if(exact.length===1)chooseDetailClient(encodeURIComponent(exact[0].id));}
+});
+$('detailClientSearch').addEventListener('focus',e=>{if(!selectedDetailId)renderDetailSuggestions(e.target.value);});
+$('detailClientSearch').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'){e.preventDefault();if($('detailSuggestions').hidden)renderDetailSuggestions(e.target.value);setActiveDetailSuggestion(activeSuggestionIndex+1);}
+ else if(e.key==='ArrowUp'){e.preventDefault();setActiveDetailSuggestion(activeSuggestionIndex-1);}
+ else if(e.key==='Enter'){const active=$('detailSuggestions').querySelectorAll('[data-detail-id]')[activeSuggestionIndex];if(active){e.preventDefault();chooseDetailClient(active.dataset.detailId);}else if(suggestionItems.length===1){e.preventDefault();chooseDetailClient(encodeURIComponent(suggestionItems[0].id));}}
+ else if(e.key==='Escape'){hideDetailSuggestions();}
+});
+$('detailSuggestions').addEventListener('click',e=>{const option=e.target.closest('[data-detail-id]');if(option)chooseDetailClient(option.dataset.detailId);});
+document.addEventListener('click',e=>{if(!e.target.closest('#detailAutocomplete'))hideDetailSuggestions();});
+$('clearDetail').onclick=clearDetailed;
+const today=new Date(),todayStr=localISO(today);$('periodStart').value=todayStr.slice(0,7)+'-01';$('periodEnd').value=todayStr;
+load();
+window.addEventListener('storage',e=>{if(!e.key||['glp_clients_v3','glp_opening_balances_v1','glp_liquidations_v2'].includes(e.key))load();});
+window.addEventListener('message',e=>{if(e.data==='refresh-credits'||e.data==='glp-clients-updated'||e.data==='glp-liquidation-saved'||e.data==='glp-liquidation-updated'||e.data==='glp-backup-restored')load();});
+
+</script></body></html>

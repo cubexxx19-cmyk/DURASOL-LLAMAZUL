@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clientes | GLP Gestión</title>
+<style>
+:root{--green:#176044;--green2:#eaf3ee;--ink:#263648;--muted:#748294;--line:#e3e8ed;--bg:#f5f7f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:13px "Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.brand{font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px}.logo{background:var(--green);color:#fff;border-radius:7px;width:29px;height:29px;display:grid;place-items:center}
+main{max-width:1180px;margin:23px auto;padding:0 18px}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.head h1{font-size:22px;margin:0 0 3px}.muted{color:var(--muted);font-size:11px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 9px #20304008}
+.paneltop{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.paneltop h2{font-size:13px;margin:0}.titlebar{background:#17324d;border-left:4px solid #f29a38;border-bottom:2px solid #c94b45;padding:9px 11px;border-radius:5px;margin:-2px -2px 12px;color:#fff}.titlebar h2{color:#fff}.titlebar .muted{color:#d5dfeb}.dbtitle{margin:0;padding:8px 11px;min-width:320px}
+.btn{border:1px solid var(--line);border-radius:5px;padding:7px 10px;background:#fff;color:var(--ink);font-weight:600;font-size:11px;cursor:pointer}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.soft{background:var(--green2);color:var(--green);border-color:#d6e8dd}
+.formrow{display:grid;grid-template-columns:1fr 1.4fr;gap:9px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:10px;font-weight:700;color:#657487}
+input,select{font:12px "Segoe UI",Arial;color:var(--ink);border:1px solid #d8e0e7;border-radius:5px;padding:7px 8px;min-width:0;width:100%;height:32px;background:#fff}
+.other-driver-input{width:100%;height:32px;border:1px solid #b9cdbf;background:#fbfefc}
+input:focus,select:focus{outline:2px solid #d8ebe0;border-color:var(--green)}
+.producthead{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px}.producthead b{font-size:11px}
+.productline{display:grid;grid-template-columns:1fr 140px 28px;gap:7px;margin-bottom:5px}
+.remove{height:30px;border:0;border-radius:4px;background:#fff0f0;color:#b24b4b;font-size:15px;cursor:pointer}
+.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}
+.pricebar{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.pricebar .field{width:175px}.pricebar .field.amount{width:130px}.pricebar .hint{font-size:10px;color:var(--muted);padding-bottom:8px}
+.importbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.importbar p{margin:3px 0 0;font-size:10px;color:var(--muted)}
+.tabletop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.tabletop h2{font-size:13px;margin:0}.search{max-width:250px}
+table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px 9px;text-align:left;border-bottom:1px solid var(--line)}th{background:#f7f9fa;color:#657487;font-size:10px}tbody tr:hover{background:#fafcfc}
+.code{font-weight:700;color:var(--green)}.chips{display:flex;gap:4px;flex-wrap:wrap}.chip{background:#f0f4f6;padding:3px 6px;border-radius:4px;font-size:10px}.checkcol{width:32px}.empty{text-align:center;padding:22px;color:var(--muted)}
+.toast{position:fixed;bottom:18px;right:18px;background:#234637;color:white;padding:10px 14px;border-radius:6px;display:none}.modalback{position:fixed;inset:0;background:#14223588;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.modalback.show{display:flex}.modal{background:#fff;border-radius:9px;padding:18px;width:min(420px,100%);box-shadow:0 15px 45px #0003}.modal h3{margin:0 0 5px;font-size:15px}.modal .field{margin-top:12px}.modalactions{display:flex;justify-content:flex-end;gap:7px;margin-top:16px}
+@media(max-width:760px){.tabletop{align-items:stretch;flex-direction:column}.dbtitle{width:100%}main{padding:0 10px}.formrow{grid-template-columns:1fr}.head{align-items:flex-start}.productline{grid-template-columns:1fr 100px 28px}.pricebar .field{flex:1;min-width:120px}}
+
+.modalback{position:fixed;inset:0;background:#13223588;display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modalback.show{display:flex}
+.modal{background:#fff;border-radius:9px;padding:17px;box-shadow:0 16px 48px #0003}
+.modalhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+
+
+.price-product-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:620px){.price-product-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.price-product-list{grid-template-columns:1fr}}
+.price-product-row{min-width:0}
+.price-product-row{display:grid;grid-template-columns:18px minmax(0,1fr) 88px;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fbfcfd}
+.price-product-row input[type=checkbox]{width:14px;height:14px;margin:0}
+.price-product-name{font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.price-product-count{font-size:9px;color:var(--muted);font-weight:400}
+.price-product-row input[type=number]{height:29px;padding:5px 6px;font-size:11px}
+.price-product-row.fixed-only{background:#f4f6f8;border-style:dashed;opacity:.85}
+.fixed-label{font-size:9px;font-weight:700;color:#a45b20;background:#fff0df;border:1px solid #f2d1aa;border-radius:4px;padding:4px 5px;white-space:nowrap}
+.pricebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+</style></head>
+<body>
+<header><div class="brand"><span class="logo">G</span> GLP Gestión <span class="muted">/ Clientes</span></div><span class="muted">Base de datos local</span></header>
+<main>
+<div class="head"><div><h1>Clientes</h1><div class="muted">Administra responsables, clientes, productos y precios.</div></div></div>
+
+<section class="panel" id="formPanel">
+ <div class="paneltop titlebar"><h2 id="formTitle">Nuevo cliente</h2></div>
+ <div class="formrow" style="grid-template-columns:1fr 1fr 1.25fr 1fr">
+  <div class="field"><label>RESPONSABLE / CHOFER</label><select id="responsible"><option value="">Seleccionar responsable</option></select><input id="responsibleOther" class="other-driver-input" placeholder="Escribe el nombre del responsable (ej. FREDY)" autocomplete="off" style="display:none;margin-top:5px"></div>
+  <div class="field"><label>ZONA</label><select id="clientZoneSelect"><option value="">Sin zona (opcional)</option><option value="__new">＋ Escribir nueva zona</option></select><input id="clientZoneNew" class="zone-new-input" placeholder="Escribe el nombre de la zona" style="display:none;margin-top:5px"></div>
+  <div class="field"><label>NOMBRE DEL CLIENTE</label><input id="clientName" placeholder="Escribe el nombre del cliente"></div>
+  <div class="field"><label>CONOCIDO COMO / ALIAS (OPCIONAL)</label><input id="clientAlias" placeholder="Alias o nombre conocido"></div>
+ </div>
+ <div class="producthead"><b>PRODUCTOS Y PRECIOS</b><button class="btn soft" id="addProduct">＋ Agregar producto</button></div>
+ <div id="productRows"></div>
+ <div class="actions"><button class="btn" id="clearForm">Limpiar</button><button class="btn primary" id="saveClient">Guardar cliente</button></div>
+</section>
+
+<section class="panel">
+ <div class="paneltop titlebar"><h2>Actualizar precios</h2><span class="muted">Selecciona cada producto y escribe cuánto deseas subir o bajar</span></div>
+ <div class="muted" style="margin:0 0 8px">Usa números positivos para aumentar y negativos para disminuir. Ejemplo: S45 +5, S10 +1. <b>Los clientes cuyo responsable sea LICITACIÓN tienen precio fijo y quedan excluidos automáticamente.</b></div>
+ <div id="priceProductList" class="price-product-list"><div class="muted">Primero carga o registra clientes para ver sus productos.</div></div>
+ <div class="pricebar" style="margin-top:10px">
+  <button class="btn primary" id="applyPrice">Aplicar cambios seleccionados</button>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="importbar"><div><h2 style="font-size:13px;margin:0">Importar clientes masivamente</h2><p style="margin:5px 0 0;font-size:11px;color:var(--muted)">Usa el formato Excel: RESPONSABLE, ZONA, CLIENTE, CONOCIDO COMO (opcional) y pares PRODUCTO / PRECIO. Los clientes existentes se actualizan sin duplicarse.</p></div><div style="display:flex;gap:7px"><button class="btn" id="template">Descargar formato</button><label class="btn primary" for="csv" style="cursor:pointer">Subir archivo</label><button class="btn danger" id="clearAllClients" type="button">Borrar todos los clientes</button><input type="file" id="csv" accept=".xlsx,.xls,.csv" hidden></div></div>
+</section>
+
+<section class="panel">
+ <div class="tabletop"><div class="titlebar dbtitle"><h2>Base de datos de clientes</h2><div class="muted" id="count">— clientes registrados</div></div><input class="search" id="search" placeholder="Buscar código, cliente, alias, zona o responsable"></div>
+ <div style="overflow:auto"><table><thead><tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>ZONA</th><th>CLIENTE</th><th>CONOCIDO COMO</th><th>PRODUCTOS / PRECIOS</th><th>ACCIÓN</th></tr></thead><tbody id="clientTable"><tr><td colspan="7" class="empty">Aún no hay clientes registrados.</td></tr></tbody></table></div>
+</section>
+</main>
+
+<div class="modalback" id="clientEditModal">
+ <div class="modal" style="width:min(820px,100%);max-height:90vh;overflow:auto">
+  <div class="modalhead"><h3 style="margin:0">Editar cliente</h3><button class="btn" id="closeEditModal" type="button">✕</button></div>
+  <div class="muted" id="editCodeLabel" style="margin:4px 0 12px"></div>
+  <div class="formrow" style="grid-template-columns:1fr 1fr 1.25fr 1fr">
+   <div class="field"><label>RESPONSABLE / CHOFER</label><select id="editResponsible"></select><input id="editResponsibleOther" class="other-driver-input" placeholder="Escribe el nombre del responsable (ej. FREDY)" autocomplete="off" style="display:none;margin-top:5px"></div>
+   <div class="field"><label>ZONA</label><select id="editClientZoneSelect"><option value="">Sin zona (opcional)</option><option value="__new">＋ Escribir nueva zona</option></select><input id="editClientZoneNew" class="zone-new-input" placeholder="Escribe el nombre de la zona" style="display:none;margin-top:5px"></div>
+   <div class="field"><label>NOMBRE DEL CLIENTE</label><input id="editClientName" placeholder="Nombre del cliente"></div>
+   <div class="field"><label>CONOCIDO COMO / ALIAS (OPCIONAL)</label><input id="editClientAlias" placeholder="Alias o nombre conocido"></div>
+  </div>
+  <div class="producthead"><b>PRODUCTOS Y PRECIOS</b><button class="btn soft" id="editAddProduct" type="button">＋ Agregar producto</button></div>
+  <div id="editProductRows"></div>
+  <div class="muted" id="editPriceLockNote" style="display:none;margin-top:8px;color:#9a5b18;font-weight:700">LICITACIÓN: puedes cambiar, agregar o quitar productos; sus precios fijos no se pueden editar.</div>
+  <div class="actions"><button class="btn" id="cancelEditModal" type="button">Cancelar</button><button class="btn primary" id="saveEditModal" type="button">Guardar cambios</button></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+
+const $=id=>document.getElementById(id);
+let clients=(()=>{try{const value=JSON.parse(localStorage.getItem('glp_clients_v3')||'[]');return Array.isArray(value)?value.map(c=>({...c,code:String(c.code??'').trim(),name:String(c.name??''),alias:String(c.alias??c.knownAs??''),responsible:String(c.responsible??''),zone:String(c.zone??''),products:(Array.isArray(c.products)?c.products:[]).filter(p=>Number(p.price)>0)})):[]}catch(e){return []}})();
+let editing=null;
+function persist(){localStorage.setItem('glp_clients_v3',JSON.stringify(clients));try{parent.postMessage('glp-clients-updated','*')}catch(e){}}
+function normCode(v){return String(v??'').trim().replace(/^0+(?=\d)/,'').toUpperCase()}
+function normSearch(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim()}
+function isLicitacionResponsible(value){return normSearch(value).toUpperCase().includes('LICITACION')}
+function clientLocalDate(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function sortAndRenumberClients(){
+ // Sort only; never renumber an existing client.
+ clients.sort((a,b)=>String(a.responsible||'').localeCompare(String(b.responsible||''),'es',{sensitivity:'base'})||String(a.name||'').localeCompare(String(b.name||''),'es',{sensitivity:'base'}));
+}
+function ensureClientCodes(){
+ let max=storedClientCodeMax();
+ const used=new Set();let changed=false;
+ clients.forEach(c=>{let code=String(c.code||'').trim(),key=normCode(code);if(!key||used.has(key)){do{max++;code=String(max);key=normCode(code)}while(used.has(key));c.code=code;changed=true;}else if(c.code!==code){c.code=code;changed=true;}used.add(key);});
+ rememberClientCodeSequence(max);
+ if(changed)persist();
+}
+ensureClientCodes();
+sortAndRenumberClients();
+function availableDrivers(){let registered=[];try{const v=JSON.parse(localStorage.getItem('glp_drivers_v1')||'[]');registered=Array.isArray(v)?v.map(x=>typeof x==='string'?x:x?.name).filter(Boolean):[]}catch(e){}const map=new Map();registered.concat(clients.map(c=>c.responsible).filter(Boolean)).forEach(name=>{const clean=String(name||'').trim();if(clean&&!map.has(normSearch(clean)))map.set(normSearch(clean),clean)});return [...map.values()].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}))}
+const OTHER_DRIVER_VALUE='__other';
+function canonicalDriverName(value){const clean=String(value??'').trim();if(!clean)return '';return availableDrivers().find(name=>normSearch(name)===normSearch(clean))||clean.toLocaleUpperCase('es')}
+function readResponsible(selectId,inputId){const select=$(selectId);if(!select)return '';if(select.value===OTHER_DRIVER_VALUE)return canonicalDriverName($(inputId)?.value||'');return canonicalDriverName(select.value)}
+function showOtherDriver(selectId,inputId,preserve=''){const select=$(selectId),input=$(inputId);if(!select||!input)return;const other=select.value===OTHER_DRIVER_VALUE;input.style.display=other?'block':'none';input.required=other;if(other&&preserve&&!input.value)input.value=preserve;if(!other)input.value=''}
+function registerDriverName(value){const name=String(value??'').trim();if(!name)return;let list=[];try{const saved=JSON.parse(localStorage.getItem('glp_drivers_v1')||'[]');list=Array.isArray(saved)?saved:[]}catch(e){}const exists=list.some(item=>normSearch(typeof item==='string'?item:item?.name)===normSearch(name));if(!exists){list.push(name);localStorage.setItem('glp_drivers_v1',JSON.stringify(list));try{parent.postMessage('glp-zones-updated','*')}catch(e){}}}
+
+function availableZones(){let saved=[];try{const v=JSON.parse(localStorage.getItem('glp_zones_v1')||'[]');saved=Array.isArray(v)?v.map(z=>typeof z==='string'?z:z?.name).filter(Boolean):[]}catch(e){}return [...new Set(saved.concat(clients.map(c=>c.zone).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'es'))}
+function assignedDriverForZone(zone){if(!zone)return '';try{const map=JSON.parse(localStorage.getItem('glp_zone_driver_assignments_v1')||'{}');const key=Object.keys(map||{}).find(k=>String(k).trim().toLocaleUpperCase('es')===String(zone).trim().toLocaleUpperCase('es'));return key?String(map[key]||''):''}catch(e){return ''}}
+function applyAssignedDriver(zone,selectId,otherInputId){const sel=$(selectId);if(!sel||isLicitacionResponsible(sel.value)||sel.value===OTHER_DRIVER_VALUE)return;const assigned=assignedDriverForZone(zone);if(!assigned)return;const option=[...sel.options].find(o=>normSearch(o.value)===normSearch(assigned));if(option){sel.value=option.value;if(otherInputId)showOtherDriver(selectId,otherInputId)}}
+function fillZoneSelect(id,customId,selected=''){const sel=$(id),custom=$(customId);const zones=availableZones();sel.innerHTML='<option value="">Sin zona (opcional)</option>'+zones.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join('')+'<option value="__new">＋ Escribir nueva zona</option>';if(selected&&zones.some(z=>z.toLocaleLowerCase('es')===selected.toLocaleLowerCase('es'))){sel.value=zones.find(z=>z.toLocaleLowerCase('es')===selected.toLocaleLowerCase('es'));custom.style.display='none';custom.value=''}else if(selected){sel.value='__new';custom.style.display='block';custom.value=selected}else{sel.value='';custom.style.display='none';custom.value=''}}
+function readZone(id,customId){const v=$(id).value;return v==='__new'?$(customId).value.trim():v}
+$('clientZoneSelect').onchange=()=>{$('clientZoneNew').style.display=$('clientZoneSelect').value==='__new'?'block':'none';if($('clientZoneSelect').value==='__new')$('clientZoneNew').focus();else applyAssignedDriver(readZone('clientZoneSelect','clientZoneNew'),'responsible','responsibleOther')};
+$('editClientZoneSelect').onchange=()=>{$('editClientZoneNew').style.display=$('editClientZoneSelect').value==='__new'?'block':'none';if($('editClientZoneSelect').value==='__new')$('editClientZoneNew').focus();else applyAssignedDriver(readZone('editClientZoneSelect','editClientZoneNew'),'editResponsible','editResponsibleOther')};
+
+function availableProducts(){
+ const all=[...new Set(clients.flatMap(c=>(c.products||[]).map(p=>p.name)).filter(Boolean))];
+ const order=['S10','S45','M10','C10','C45','FIERRO'];
+ const rank=n=>{const i=order.indexOf(String(n).trim().toLocaleUpperCase('es'));return i<0?order.length:i};
+ return all.sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'es'));
+}
+function storedClientCodeMax(){
+ let max=0;
+ const add=value=>{const text=String(value??'').trim();if(/^\d+$/.test(text))max=Math.max(max,Number(text));};
+ try{max=Math.max(max,Number(localStorage.getItem('glp_client_code_sequence_v1'))||0);}catch(e){}
+ clients.forEach(c=>add(c.code));
+ const keys=['glp_liquidations_v2','glp_opening_balances_v1','glp_cylinder_opening_v1','glp_cylinder_movements_v1','glp_bonus_conditions_v1','glp_bonus_redemptions_v1','glp_cylinder_followups_v1','glp_prevention_followups_v1'];
+ const walk=value=>{
+  if(Array.isArray(value)){value.forEach(walk);return;}
+  if(!value||typeof value!=='object')return;
+  add(value.code);add(value.clientCode);add(value.customerCode);
+  const customerKey=String(value.customerKey||'');if(/^code:\d+$/i.test(customerKey))add(customerKey.slice(5));
+  for(const [key,child] of Object.entries(value))if(child&&typeof child==='object')walk(child);
+ };
+ keys.forEach(key=>{try{walk(JSON.parse(localStorage.getItem(key)||'null'));}catch(e){}});
+ return max;
+}
+function rememberClientCodeSequence(value){try{const max=Math.max(Number(localStorage.getItem('glp_client_code_sequence_v1'))||0,Number(value)||0);if(max>0)localStorage.setItem('glp_client_code_sequence_v1',String(max));}catch(e){}}
+function codeNext(){let n=storedClientCodeMax(),code;do{n++;code=String(n)}while(clients.some(c=>normCode(c.code)===normCode(code)));rememberClientCodeSequence(n);return code}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function renderDrivers(selected=''){$('responsible').innerHTML='<option value="">Seleccionar responsable</option>'+availableDrivers().map(d=>`<option value="${esc(d)}" ${normSearch(d)===normSearch(selected)?'selected':''}>${esc(d)}</option>`).join('')+`<option value="${OTHER_DRIVER_VALUE}">OTRO — Escribir responsable</option>`;if(selected&&!availableDrivers().some(d=>normSearch(d)===normSearch(selected))){$('responsible').value=OTHER_DRIVER_VALUE;$('responsibleOther').value=selected;showOtherDriver('responsible','responsibleOther',selected)}else showOtherDriver('responsible','responsibleOther')}
+function addProduct(name='',price=''){let row=document.createElement('div');row.className='productline';let products=availableProducts();let opts=products.map(x=>`<option value="${esc(x)}" ${x===name?'selected':''}>${esc(x)}</option>`).join('');row.innerHTML=`<select class="pname"><option value="">Seleccionar producto de la base</option>${opts}</select><input class="pprice" type="number" min="0" step=".01" placeholder="Precio (S/), mayor a 0" value="${price}"><button class="remove" title="Quitar">×</button>`;row.querySelector('.remove').onclick=()=>{if($('productRows').children.length>1)row.remove();else{row.querySelector('.pname').value='';row.querySelector('.pprice').value=''}};$('productRows').appendChild(row)}
+function clearForm(){editing=null;$('formTitle').textContent='Nuevo cliente';$('clientName').value='';$('clientAlias').value='';fillZoneSelect('clientZoneSelect','clientZoneNew');renderDrivers();$('responsibleOther').value='';showOtherDriver('responsible','responsibleOther');$('productRows').innerHTML='';addProduct();$('saveClient').textContent='Guardar cliente'}
+function formProducts(){const seen=new Set();return [...$('productRows').children].map(r=>({name:r.querySelector('.pname').value.trim(),price:Number(r.querySelector('.pprice').value)})).filter(p=>p.name&&p.name!=='__custom'&&Number.isFinite(p.price)&&p.price>0).filter(p=>{const k=p.name.toLocaleLowerCase('es');if(seen.has(k))return false;seen.add(k);return true})}
+$('addProduct').onclick=()=>addProduct();
+$('clearForm').onclick=clearForm;
+// El formulario de nuevo cliente queda visible directamente; no se necesita botón superior.
+$('responsible').onchange=()=>showOtherDriver('responsible','responsibleOther');
+$('saveClient').onclick=()=>{let responsible=readResponsible('responsible','responsibleOther'),name=$('clientName').value.trim(),alias=$('clientAlias').value.trim(),zone=readZone('clientZoneSelect','clientZoneNew'),products=formProducts();if(!responsible)return toast($('responsible').value===OTHER_DRIVER_VALUE?'Escribe el nombre del nuevo responsable.':'Selecciona un responsable o elige OTRO.');if(!name)return toast('Escribe el nombre del cliente.');if(!products.length)return toast('Agrega al menos un producto y su precio.');const prior=editing?clients.find(x=>x.code===editing):null;let c={...(prior||{}),code:editing||codeNext(),...(prior?{}:{createdAt:clientLocalDate()}),responsible,zone,name,alias,products};clients=editing?clients.map(x=>x.code===editing?c:x):[...clients,c];registerDriverName(responsible);sortAndRenumberClients();persist();render();renderPriceProducts();clearForm();toast('Cliente guardado.')};
+let modalEditingCode=null;
+let editPriceLocked=false;
+function fixedProductPriceForEdit(productName){
+ const key=normSearch(productName);if(!key)return null;
+ const current=clients.find(x=>String(x.code)===String(modalEditingCode));
+ const currentProduct=(current?.products||[]).find(p=>normSearch(p.name)===key);
+ if(currentProduct&&Number(currentProduct.price)>0)return Number(Number(currentProduct.price).toFixed(2));
+ const matches=[];
+ clients.forEach(client=>(client.products||[]).forEach(p=>{
+  if(normSearch(p.name)!==key)return;
+  const price=Number(p.price);if(Number.isFinite(price)&&price>0)matches.push({price:Number(price.toFixed(2)),fixed:isFixedPriceClient(client)});
+ }));
+ const fixedMatches=matches.filter(x=>x.fixed);
+ const source=fixedMatches.length?fixedMatches:matches;
+ const unique=[...new Set(source.map(x=>x.price))];
+ return unique.length===1?unique[0]:null;
+}
+function applyEditPriceLock(){
+ const locked=editPriceLocked;
+ $('editPriceLockNote').style.display=locked?'block':'none';
+ $('editAddProduct').disabled=false;
+ $('editProductRows').querySelectorAll('.editPprice').forEach(el=>{el.readOnly=locked;el.title=locked?'Precio fijo: no se puede modificar':'Precio del producto'});
+ $('editProductRows').querySelectorAll('.editPname,.remove').forEach(el=>{el.disabled=false});
+}
+function addEditProduct(name='',price=''){
+ const row=document.createElement('div');row.className='productline';
+ const opts=availableProducts().map(x=>`<option value="${esc(x)}" ${x===name?'selected':''}>${esc(x)}</option>`).join('');
+ row.innerHTML=`<select class="editPname"><option value="">Seleccionar producto</option>${opts}</select><input class="editPprice" type="number" min="0" step=".01" placeholder="Precio (S/)" value="${price}"><button class="remove" type="button" title="Quitar">×</button>`;
+ const productSelect=row.querySelector('.editPname'),priceInput=row.querySelector('.editPprice');
+ productSelect.onchange=()=>{
+  if(!editPriceLocked)return;
+  const fixedPrice=fixedProductPriceForEdit(productSelect.value);
+  priceInput.value=fixedPrice===null?'':fixedPrice.toFixed(2);
+  if(fixedPrice===null&&productSelect.value)toast('No se encontró un precio fijo único para '+productSelect.value+'. Revisa el precio registrado en los clientes de LICITACIÓN antes de guardar.');
+ };
+ row.querySelector('.remove').onclick=()=>row.remove();
+ $('editProductRows').appendChild(row);
+ if(editPriceLocked){priceInput.readOnly=true;priceInput.title='Precio fijo: no se puede modificar';}
+}
+function editClient(code){
+ const c=clients.find(x=>x.code===code);if(!c)return;
+ modalEditingCode=code;
+ editPriceLocked=isFixedPriceClient(c);
+ $('editCodeLabel').textContent=`Código ${c.code} · Los cambios solo afectan a este cliente`;
+ $('editResponsible').innerHTML=availableDrivers().map(d=>`<option value="${esc(d)}" ${normSearch(d)===normSearch(c.responsible)?'selected':''}>${esc(d)}</option>`).join('')+`<option value="${OTHER_DRIVER_VALUE}">OTRO — Escribir responsable</option>`;
+ $('editResponsibleOther').value='';showOtherDriver('editResponsible','editResponsibleOther');
+ if(!availableDrivers().some(d=>normSearch(d)===normSearch(c.responsible))){$('editResponsible').value=OTHER_DRIVER_VALUE;$('editResponsibleOther').value=c.responsible;showOtherDriver('editResponsible','editResponsibleOther',c.responsible)}
+ $('editClientName').value=c.name;$('editClientAlias').value=c.alias||'';fillZoneSelect('editClientZoneSelect','editClientZoneNew',c.zone||'');
+ $('editProductRows').innerHTML='';
+ c.products.forEach(p=>addEditProduct(p.name,p.price));
+ applyEditPriceLock();
+ $('clientEditModal').classList.add('show');
+}
+function closeClientEdit(){ $('clientEditModal').classList.remove('show');modalEditingCode=null;editPriceLocked=false;$('editPriceLockNote').style.display='none';$('editAddProduct').disabled=false; }
+$('closeEditModal').onclick=closeClientEdit;
+$('cancelEditModal').onclick=closeClientEdit;
+$('editAddProduct').onclick=()=>addEditProduct();
+$('editResponsible').onchange=()=>{showOtherDriver('editResponsible','editResponsibleOther');if(isLicitacionResponsible(readResponsible('editResponsible','editResponsibleOther')))editPriceLocked=true;applyEditPriceLock()};
+$('editResponsibleOther').oninput=()=>{if(isLicitacionResponsible($('editResponsibleOther').value))editPriceLocked=true;applyEditPriceLock()};
+$('saveEditModal').onclick=()=>{
+ const c=clients.find(x=>x.code===modalEditingCode);if(!c)return;
+ const responsible=readResponsible('editResponsible','editResponsibleOther'),name=$('editClientName').value.trim(),zone=readZone('editClientZoneSelect','editClientZoneNew');
+ if(!responsible)return toast($('editResponsible').value===OTHER_DRIVER_VALUE?'Escribe el nombre del nuevo responsable.':'Selecciona un responsable o elige OTRO.');
+ if(!name)return toast('Escribe el nombre del cliente.');
+ const lockPrices=editPriceLocked||isFixedPriceClient(c)||isLicitacionResponsible(responsible);
+ const seen=new Set(),products=[];
+ for(const row of [...$('editProductRows').querySelectorAll('.productline')]){
+  const productName=row.querySelector('.editPname').value.trim();if(!productName)continue;
+  const key=normSearch(productName);
+  if(seen.has(key))return toast('El producto '+productName+' está repetido. Deja cada producto una sola vez.');
+  seen.add(key);
+  let price=Number(row.querySelector('.editPprice').value);
+  if(lockPrices){
+   const original=(c.products||[]).find(p=>normSearch(p.name)===key);
+   price=original&&Number(original.price)>0?Number(original.price):fixedProductPriceForEdit(productName);
+   if(price===null||!Number.isFinite(Number(price))||Number(price)<=0)return toast('No hay un precio fijo único registrado para '+productName+'. No se modificó el cliente; registra primero el precio fijo del producto en la base correspondiente.');
+  }
+  if(!Number.isFinite(Number(price))||Number(price)<=0)return toast('El producto '+productName+' necesita un precio mayor que cero.');
+  products.push({name:productName,price:Number(Number(price).toFixed(2))});
+ }
+ if(!products.length)return toast('Agrega al menos un producto con precio mayor a cero.');
+ c.responsible=responsible;c.zone=zone;c.name=name;c.alias=$('editClientAlias').value.trim();c.products=products;
+ registerDriverName(responsible);sortAndRenumberClients();persist();render();renderPriceProducts();closeClientEdit();toast(lockPrices?'Cliente actualizado. Los productos cambiaron y todos los precios fijos se conservaron.':'Cliente actualizado correctamente.');
+}
+function render(){
+ let q=normSearch($('search').value);
+ let list=clients
+  .filter(c=>normSearch([c.code,c.name,c.alias,c.responsible,c.zone||''].join(' ')).includes(q))
+  .sort((a,b)=>String(a.responsible||'').localeCompare(String(b.responsible||''),'es',{sensitivity:'base'}));$('count').textContent=`${clients.length===0?'—':clients.length} cliente(s) registrado(s)`;$('clientTable').innerHTML=list.length?list.map(c=>`<tr><td class="code">${esc(c.code)}</td><td>${esc(c.responsible)}</td><td>${esc(c.zone||'—')}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.alias||'—')}</td><td><div class="chips">${c.products.map(p=>`<span class="chip">${esc(p.name)} <b>S/${Number(p.price).toFixed(2)}</b></span>`).join('')}</div></td><td><button class="btn soft" onclick="editClient('${esc(c.code)}')">Editar</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">No hay coincidencias.</td></tr>'}
+renderPriceProducts();
+$('search').oninput=render;
+
+$('clearAllClients').onclick=()=>{
+ if(!clients.length){toast('La base de clientes ya está vacía.');return}
+ const ok=confirm(`¿Seguro que deseas borrar los ${clients.length} clientes de la base? Esta acción no se puede deshacer.`);
+ if(!ok)return;
+ const verify=prompt('Para confirmar, escribe BORRAR');
+ if(verify!=='BORRAR'){toast('No se realizaron cambios.');return}
+ clients=[];persist();render();renderPriceProducts();clearForm();
+ toast('Se borraron todos los clientes. Las liquidaciones guardadas se mantienen.');
+};
+
+function isFixedPriceClient(client){return isLicitacionResponsible(client?.responsible)}
+function getUniquePriceProducts(){
+ const map=new Map();
+ clients.forEach(c=>(c.products||[]).forEach(p=>{
+  const key=String(p.name).trim().toLocaleLowerCase('es');
+  if(!key)return;
+  if(!map.has(key))map.set(key,{name:p.name,count:0,fixed:0});
+  if(isFixedPriceClient(c))map.get(key).fixed++;
+  else map.get(key).count++;
+ }));
+ const order=['S10','S45','M10','C10','C45','FIERRO'];
+ const rank=name=>{const i=order.indexOf(String(name).trim().toLocaleUpperCase('es'));return i<0?order.length:i};
+ return [...map.values()].sort((a,b)=>rank(a.name)-rank(b.name)||a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
+}
+function renderPriceProducts(){
+ const list=getUniquePriceProducts();
+ $('priceProductList').innerHTML=list.length?list.map(p=>`
+  <label class="price-product-row ${p.count===0?'fixed-only':''}">
+   <input type="checkbox" class="price-product-check" data-product="${esc(p.name)}" ${p.count===0?'disabled':''}>
+   <span>
+    <span class="price-product-name">${esc(p.name)}</span><br>
+    <span class="price-product-count">${p.count===0?'—':p.count} modificable(s)${p.fixed?` · ${p.fixed} LICITACIÓN (fijo)`:''}</span>
+   </span>
+   ${p.count>0?`<input type="number" class="price-product-delta" data-product="${esc(p.name)}" step=".01" value="1" title="Positivo aumenta, negativo disminuye">`:'<span class="fixed-label">PRECIO FIJO</span>'}
+  </label>`).join(''):'<div class="muted">No hay productos registrados.</div>';
+}
+$('applyPrice').onclick=()=>{
+ if(!clients.length)return toast('No hay productos registrados.');
+ const selected=[...document.querySelectorAll('.price-product-check:checked')];
+ if(!selected.length)return toast('Selecciona al menos un producto para actualizar.');
+ const changes=new Map();
+ for(const check of selected){
+  const name=check.dataset.product;
+  const input=[...document.querySelectorAll('.price-product-delta')].find(x=>x.dataset.product===name);
+  const raw=String(input?.value??'').trim(),delta=Number(raw);
+  if(raw===''||!Number.isFinite(delta)||delta===0)return toast(`Escribe un monto válido para ${name}. Usa 1 para subir o -1 para bajar.`);
+  changes.set(name.toLocaleLowerCase('es'),delta);
+ }
+ let changed=0,removed=0,fixedSkipped=0;
+ clients=clients.map(c=>{
+  const products=[];
+  c.products.forEach(p=>{
+   const delta=changes.get(String(p.name).trim().toLocaleLowerCase('es'));
+   if(delta===undefined){products.push(p);return}
+   if(isFixedPriceClient(c)){fixedSkipped++;products.push(p);return}
+   const next=Number((Number(p.price)+delta).toFixed(2));
+   changed++;
+   if(next<=0){removed++;return}
+   products.push({...p,price:next});
+  });
+  return {...c,products};
+ });
+ if(!changed)return toast('No se encontraron productos para actualizar.');
+ persist();render();renderPriceProducts();
+ toast(`Se actualizaron ${changed} registro(s).${fixedSkipped?' '+fixedSkipped+' producto(s) de LICITACIÓN conservaron su precio fijo.':''}${removed?' '+removed+' producto(s) llegaron a S/ 0 y se quitaron.':''}`);
+};
+
+function parseDelimitedLine(line,delimiter){
+ let out=[],value='',quoted=false;
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='"'&&line[i+1]==='"'){value+='"';i++}
+  else if(ch==='"')quoted=!quoted;
+  else if(ch===delimiter&&!quoted){out.push(value.trim());value=''}
+  else value+=ch;
+ }
+ out.push(value.trim());return out;
+}
+function cleanHeader(value){
+ return String(value??'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function parseImportedPrice(value){
+ let s=String(value??'').trim().replace(/\s/g,'').replace(/S\//gi,'').replace(/[^0-9,.-]/g,'');
+ if(!s)return NaN;
+ if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');}
+ else if(s.includes(',')){const a=s.split(',');s=a.length===2&&a[1].length<=2?a[0]+'.'+a[1]:a.join('');}
+ const n=Number(s);return Number.isFinite(n)?n:NaN;
+}
+function importClientRows(rows){
+ if(!rows||rows.length<2){toast('El archivo no contiene clientes para importar.');return}
+ const headers=(rows[0]||[]).map(cleanHeader);
+ const iResp=headers.indexOf('RESPONSABLE'),iZone=headers.indexOf('ZONA'),iClient=headers.indexOf('CLIENTE');
+ const iAlias=headers.findIndex(h=>['CONOCIDO COMO','ALIAS','APODO','NOMBRE ALTERNATIVO'].includes(h));
+ if(iResp<0||iClient<0){toast('Faltan las columnas RESPONSABLE y CLIENTE. Usa el formato de importación de clientes.');return}
+ const productPairs=[];
+ for(let i=0;i<headers.length-1;i++){
+  if(headers[i]==='PRODUCTO'&&headers[i+1]==='PRECIO')productPairs.push([i,i+1]);
+ }
+ if(!productPairs.length){toast('No se encontraron columnas PRODUCTO y PRECIO.');return}
+ const grouped=new Map();let skipped=0;
+ const nrm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleUpperCase('es').replace(/\s+/g,' ');
+ for(let r=1;r<rows.length;r++){
+  const row=rows[r]||[];
+  const responsible=String(row[iResp]??'').trim();
+  const name=String(row[iClient]??'').trim();
+  const alias=iAlias>=0?String(row[iAlias]??'').trim():'';
+  if(!responsible&&!name&&!alias)continue;
+  if(!responsible||!name){skipped++;continue}
+  const zone=iZone>=0?String(row[iZone]??'').trim():'';
+  // LICITACIÓN conserva siempre su responsable y sus precios fijos.
+  const routeResponsible=isLicitacionResponsible(responsible)?responsible:(assignedDriverForZone(zone)||responsible);
+  const key=[routeResponsible,zone,name].map(nrm).join('|');
+  if(!grouped.has(key))grouped.set(key,{responsible:routeResponsible,zone,name,alias,products:[]});
+  const item=grouped.get(key);
+  if(alias)item.alias=alias;
+  for(const [pi,vi] of productPairs){
+   const product=String(row[pi]??'').trim();
+   const raw=row[vi];
+   if(!product&&String(raw??'').trim()==='')continue;
+   const price=typeof raw==='number'?raw:parseImportedPrice(raw);
+   if(!product||!Number.isFinite(price)||price<=0){skipped++;continue}
+   const existing=item.products.find(p=>nrm(p.name)===nrm(product));
+   if(existing)existing.price=+price.toFixed(2);
+   else item.products.push({name:product,price:+price.toFixed(2)});
+  }
+ }
+ if(!grouped.size){toast('El formato está vacío. Completa al menos RESPONSABLE y CLIENTE antes de importar.');return}
+ let created=0,updated=0,fixedSkipped=0;
+ for(const item of grouped.values()){
+  const sameName=clients.filter(c=>nrm(c.name)===nrm(item.name));
+  const exact=sameName.filter(c=>nrm(c.responsible)===nrm(item.responsible)&&(!item.zone||nrm(c.zone)===nrm(item.zone)));
+  let existing=null,ambiguous=false;
+  if(exact.length===1)existing=exact[0];
+  else if(exact.length>1)ambiguous=true;
+  else{
+   const sameZone=item.zone?sameName.filter(c=>nrm(c.zone)===nrm(item.zone)):[];
+   if(sameZone.length===1)existing=sameZone[0];
+   else if(sameZone.length>1)ambiguous=true;
+   else{
+    const sameResponsible=sameName.filter(c=>nrm(c.responsible)===nrm(item.responsible));
+    if(sameResponsible.length===1)existing=sameResponsible[0];
+    else if(sameResponsible.length>1)ambiguous=true;
+    else if(sameName.length===1)existing=sameName[0];
+    else if(sameName.length>1)ambiguous=true;
+   }
+  }
+  if(ambiguous){skipped++;continue;} // No adivinar si hay homónimos en varias zonas o rutas.
+  if(existing){
+   const lockPrices=isFixedPriceClient(existing)||isLicitacionResponsible(item.responsible);
+   existing.responsible=item.responsible;
+   if(item.zone)existing.zone=item.zone;
+   if(item.alias)existing.alias=item.alias; // Un alias vacío no borra uno ya registrado.
+   if(lockPrices){if(item.products.length)fixedSkipped+=item.products.length;}
+   else{
+    // Actualiza los productos presentes en el archivo y conserva los no incluidos.
+    for(const p of item.products){
+     const found=existing.products.find(x=>nrm(x.name)===nrm(p.name));
+     if(found)found.price=p.price;else existing.products.push(p);
+    }
+   }
+   updated++;
+  }else{
+   if(!item.products.length){skipped++;continue}
+   clients.push({code:codeNext(),createdAt:clientLocalDate(),responsible:item.responsible,zone:item.zone,name:item.name,alias:item.alias||'',products:item.products});
+   created++;
+  }
+ }
+ sortAndRenumberClients();persist();render();renderPriceProducts();clearForm();
+ toast(`Importación completada: ${created} clientes nuevos y ${updated} actualizados (por nombre único o por responsable y zona cuando hay homónimos).${fixedSkipped?' '+fixedSkipped+' precio(s) de LICITACIÓN se conservaron fijos.':''}${skipped?` ${skipped} dato(s) omitido(s).`:''}`);
+}
+async function unzipXlsx(buffer){
+ const view=new DataView(buffer),bytes=new Uint8Array(buffer),decoder=new TextDecoder();
+ let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--){
+  if(view.getUint32(i,true)===0x06054b50){eocd=i;break}
+ }
+ if(eocd<0)throw new Error('No es un archivo XLSX ZIP válido');
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true);
+ let pos=centralOffset,files={};
+ for(let n=0;n<count;n++){
+  if(view.getUint32(pos,true)!==0x02014b50)throw new Error('Índice ZIP inválido');
+  const method=view.getUint16(pos+10,true),compressedSize=view.getUint32(pos+20,true);
+  const nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true);
+  const localOffset=view.getUint32(pos+42,true);
+  const name=decoder.decode(bytes.slice(pos+46,pos+46+nameLen));
+  const localNameLen=view.getUint16(localOffset+26,true),localExtraLen=view.getUint16(localOffset+28,true);
+  const dataStart=localOffset+30+localNameLen+localExtraLen;
+  const compressed=bytes.slice(dataStart,dataStart+compressedSize);
+  let content;
+  if(method===0)content=compressed;
+  else if(method===8){
+   if(!('DecompressionStream' in window))throw new Error('Este navegador no permite leer XLSX sin conexión. Usa CSV o actualiza Chrome.');
+   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   content=new Uint8Array(await new Response(stream).arrayBuffer());
+  }else throw new Error('Método de compresión XLSX no compatible');
+  files[name]=decoder.decode(content);
+  pos+=46+nameLen+extraLen+commentLen;
+ }
+ return files;
+}
+function excelColumnIndex(ref){
+ let letters=String(ref).replace(/[0-9]/g,'').toUpperCase(),n=0;
+ for(const ch of letters)n=n*26+ch.charCodeAt(0)-64;
+ return n-1;
+}
+async function readXlsxRows(file){
+ const files=await unzipXlsx(await file.arrayBuffer());
+ const sheetXml=files['xl/worksheets/sheet1.xml'];
+ if(!sheetXml)throw new Error('No se encontró la primera hoja del Excel');
+ const parser=new DOMParser();
+ const sheet=parser.parseFromString(sheetXml,'application/xml');
+ if(sheet.querySelector('parsererror'))throw new Error('La hoja Excel está dañada');
+ let shared=[];
+ if(files['xl/sharedStrings.xml']){
+  const doc=parser.parseFromString(files['xl/sharedStrings.xml'],'application/xml');
+  shared=[...doc.getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join(''));
+ }
+ const rows=[...sheet.getElementsByTagNameNS('*','row')];
+ return rows.map(row=>{
+  const values=[];
+  for(const cell of [...row.getElementsByTagNameNS('*','c')]){
+   const idx=excelColumnIndex(cell.getAttribute('r'));
+   const type=cell.getAttribute('t');
+   let value='';
+   if(type==='inlineStr')value=[...cell.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('');
+   else{
+    const v=cell.getElementsByTagNameNS('*','v')[0]?.textContent??'';
+    if(type==='s')value=shared[Number(v)]??'';
+    else if(type==='b')value=v==='1';
+    else if(type==='str')value=v;
+    else value=v===''?'':Number(v);
+   }
+   values[idx]=value;
+  }
+  return values.map(v=>v??'');
+ });
+}
+
+$('csv').onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  let rows;
+  if(/\.xlsx$/i.test(file.name)){
+   rows=await readXlsxRows(file);
+  }else if(/\.xls$/i.test(file.name)){
+   toast('Guarda el archivo antiguo .xls como .xlsx desde Excel y vuelve a subirlo.');return;
+  }else{
+   let text=(await file.text()).replace(/^\uFEFF/,'');
+   const first=text.split(/\r?\n/)[0]||'';
+   const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
+   rows=text.split(/\r?\n/).filter(line=>line.trim()).map(line=>parseDelimitedLine(line,delimiter));
+  }
+  importClientRows(rows);
+ }catch(error){
+  console.error(error);
+  toast('No se pudo leer el archivo. Comprueba que sea un Excel o CSV válido.');
+ }finally{e.target.value=''}
+};
+$('template').onclick=()=>{
+ try{
+  const data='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';
+  const binary=atob(data);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download='formato_importacion_clientes.xlsx';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast('Formato Excel descargado.');
+ }catch(error){
+  console.error(error);
+  toast('No se pudo descargar el formato. Intenta nuevamente.');
+ }
+};
+
+render();renderPriceProducts();clearForm();
+
+window.addEventListener('message',e=>{if(e.data==='refresh-clients'){try{const saved=JSON.parse(localStorage.getItem('glp_clients_v3')||'[]');clients=(Array.isArray(saved)?saved:[]).map(c=>({...c,code:String(c.code??'').trim(),alias:String(c.alias??c.knownAs??''),products:(Array.isArray(c.products)?c.products:[]).filter(p=>Number(p.price)>0)}));render();renderPriceProducts();fillZoneSelect('clientZoneSelect','clientZoneNew');renderDrivers();}catch(err){toast('No se pudo actualizar la lista de clientes: '+err.message)}}});
+
+</script>
+</body></html>

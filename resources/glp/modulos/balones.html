@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control de balones</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f5f8;color:#142b46;font:12px Arial,sans-serif}h1{font-size:20px;margin:0 0 4px}.sub{color:#64748b;font-size:11px;margin-bottom:14px}.panel{background:#fff;border:1px solid #d5deea;border-radius:8px;padding:13px;margin-bottom:12px}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:11px}label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:700;color:#475569}input,select,textarea,button{font:inherit;color:#142b46;border:1px solid #cbd5e1;border-radius:5px;padding:7px 8px;background:white;min-width:0}button{font-weight:700;cursor:pointer}button.primary{background:#203d27;color:#fff;border-color:#203d27}button.danger{color:#a12626;border-color:#e5b8b8}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}.card{background:#f8fafc;border:1px solid #d5deea;border-radius:7px;padding:11px}.card span{display:block;color:#64748b;font-size:10px;font-weight:700;margin-bottom:6px}.card b{font-size:20px;font-variant-numeric:tabular-nums}.bar{background:#142b46;color:white;padding:9px 11px;border-radius:5px;font-weight:700;margin-bottom:10px}.list{display:grid;gap:9px}.client{border:1px solid #d6e0e9;border-radius:8px;background:#fff;padding:11px}.client-head{display:flex;justify-content:space-between;gap:10px;align-items:start;flex-wrap:wrap}.name{font-size:14px;font-weight:700;color:#173653}.muted{color:#64748b;font-size:10px;line-height:1.5}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.chip{background:#eef4f8;border-radius:5px;padding:5px 7px;font-size:10px}.chip strong{font-size:11px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0}.metric{background:#f4f7fa;border-radius:6px;padding:8px}.metric span{display:block;font-size:9px;color:#64748b;margin-bottom:4px}.metric b{font-size:14px;font-variant-numeric:tabular-nums}.actions{display:flex;gap:9px;align-items:end;flex-wrap:wrap;border-top:1px solid #edf0f4;padding-top:9px}.actions label{min-width:125px;flex:1}.check{display:flex;flex-direction:row;align-items:center;gap:6px;min-width:auto;padding:8px 10px;background:#f0f7f1;border:1px solid #c9e2ce;border-radius:6px}.check input{width:16px;height:16px;accent-color:#203d27}.formline{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:9px;padding:9px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}.formline label{min-width:110px;flex:1}.empty{text-align:center;padding:25px;color:#64748b}.history{max-height:240px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:7px;border-bottom:1px solid #e5eaf0;text-align:left;font-size:10px}th{background:#eef3f7;color:#53657a}.status{font-size:10px;font-weight:700;border-radius:12px;padding:4px 8px;background:#eef2f7;color:#475569}.status.done{background:#e7f5eb;color:#176b3a}.status.warn{background:#fff4df;color:#9a5a00}.note{font-size:10px;color:#7b5a20;background:#fff8e8;border:1px solid #f2deb2;padding:8px 10px;border-radius:6px;line-height:1.5;margin-top:9px}.hide{display:none!important}@media(max-width:780px){body{padding:8px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:10px}}
+
+.table-panel{overflow:hidden}.table-wrap{width:100%;overflow:auto}
+.compact-table{width:100%;border-collapse:collapse;min-width:850px}
+.compact-table th,.compact-table td{padding:8px 9px;border-bottom:1px solid #e5eaf0;text-align:left;font-size:11px;vertical-align:middle}
+.compact-table th{background:#eaf0f6;color:#40546b;font-size:10px;white-space:nowrap}
+.compact-table tbody tr:hover{background:#f8fafc}
+.qty{font-weight:700;font-variant-numeric:tabular-nums;text-align:center!important}
+.qty-due{color:#a15a00}.qty-credit{color:#176b3a}
+.inline-actions summary{cursor:pointer;color:#1d4d78;font-weight:700;white-space:nowrap}
+.inline-actions[open]{min-width:280px}
+.inline-actions .formline{min-width:280px;margin-top:7px;display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));align-items:end}
+.inline-actions .formline label{min-width:0}
+.inline-actions .formline button{grid-column:1/-1}
+.report-cell{white-space:nowrap}
+.report-cell input{width:16px;height:16px;vertical-align:middle;accent-color:#203d27}
+.row-actions{display:flex;align-items:center;justify-content:center;gap:6px;min-width:74px}
+.row-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:27px;min-width:28px;padding:0;border-radius:5px;font-size:16px;font-weight:900;line-height:1}
+.row-icon.delete{background:#fff4f4;border:1px solid #efbcbc;color:#b42318}
+.row-icon.manage{background:#eef4f8;border:1px solid #cbd8e5;color:#1d4d78;font-size:14px}
+.row-icon.restore{background:#edf8f0;border:1px solid #bde4c5;color:#176b3a;font-size:14px;width:auto;padding:0 8px}
+.inline-actions summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:27px;border:1px solid #cbd8e5;border-radius:5px;background:#eef4f8;color:#1d4d78;font-size:14px;cursor:pointer}
+.inline-actions summary::-webkit-details-marker{display:none}
+
+@media(max-width:780px){body{padding:8px}.compact-table{min-width:790px}.inline-actions .formline{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Control de balones</h1><div class="sub">Consulta por cliente y producto los envases pendientes y los que están a nuestro favor.</div></header>
+<section class="panel" style="padding:10px 13px">
+ <div class="toolbar" style="margin:0;gap:8px">
+  <button id="tabOpening" class="primary" type="button" aria-selected="true">Deuda inicial</button>
+  <button id="tabCurrent" type="button" aria-selected="false">Balones nuevos</button>
+ </div>
+</section>
+<section class="panel" id="openingPanel">
+ <div class="bar">CARGAR DEUDA INICIAL DE BALONES</div>
+ <div class="toolbar">
+  <button id="downloadCylinderTemplate" type="button">Descargar formato Excel</button>
+  <label style="flex:1;min-width:230px">Subir archivo Excel (.xlsx) o CSV
+   <input id="cylinderOpeningFile" type="file" accept=".xlsx,.xls,.csv">
+  </label>
+  <button id="importCylinderOpening" class="primary" type="button">Cargar deuda de balones</button>
+  <button id="clearCylinderFile" type="button">Limpiar</button>
+ </div>
+ <div class="note">Plantilla vacía: RESPONSABLE, CLIENTE, PRODUCTO y BALONES. Completa una fila por cliente y producto. El sistema valida al responsable y recupera automáticamente el código del cliente. Al cargar un nuevo archivo, reemplaza la deuda inicial importada anteriormente, sin borrar liquidaciones ni recojos posteriores.</div>
+ <div id="cylinderImportStatus" class="muted" role="status" aria-live="polite"></div>
+</section>
+<section class="panel hide" id="currentPanel">
+ <div class="bar">BALONES NUEVOS · ESTADO ACTUAL POR CLIENTE Y PRODUCTO</div>
+ <div class="toolbar">
+  <label style="flex:2;min-width:190px">Buscar<input id="search" placeholder="Código, cliente, responsable o producto"></label>
+  <label>Mostrar<select id="filter"><option value="due">Deben balones</option><option value="favor">A favor</option><option value="hidden">Ocultos</option></select></label>
+  <button id="refresh" class="primary" type="button">Actualizar</button>
+ </div>
+ <div class="table-wrap">
+  <table class="compact-table"><thead><tr>
+   <th>CÓDIGO CLIENTE</th><th>CLIENTE</th><th>RESPONSABLE</th><th>CÓDIGO PRODUCTO</th><th class="qty">NOS DEBE</th><th class="qty">A NUESTRO FAVOR</th><th>REPORTADO</th><th>ACCIONES</th>
+  </tr></thead><tbody id="list"></tbody></table>
+ </div>
+</section>
+</body><script>
+
+const $=id=>document.getElementById(id),read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));
+return v??d}catch(e){return d}},write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let xlsxLoadPromise=null;
+function ensureXlsx(){
+ if(window.XLSX)return Promise.resolve(true);
+ if(!xlsxLoadPromise)xlsxLoadPromise=new Promise((resolve,reject)=>{
+  const tag=document.createElement('script');tag.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';tag.onload=()=>resolve(true);tag.onerror=()=>{xlsxLoadPromise=null;reject(new Error('No se pudo cargar el lector Excel. Verifica tu conexión o utiliza CSV.'));};document.head.appendChild(tag);
+ });
+ return xlsxLoadPromise;
+}
+const LIQ='glp_liquidations_v2',RET='glp_cylinder_movements_v1',FOLLOW='glp_cylinder_followups_v1',HIDDEN='glp_cylinder_hidden_rows_v1';
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' '),normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localDate=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const dateLabel=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''))?String(s).slice(8,10)+'/'+String(s).slice(5,7)+'/'+String(s).slice(0,4):(s||'—');
+let clients=[],allCustomers=[],movements=[],followups={};
+function identity(code,responsible,name,zone){const k=normCode(code);return k?'code:'+k:'name:'+norm(responsible)+'|'+norm(zone)+'|'+norm(name)}
+function resolve(c,responsible,name,zone){const code=normCode(c);let match=code?clients.find(x=>normCode(x.code)===code):null;if(!match&&name){const a=clients.filter(x=>norm(x.name)===norm(name)&&(!responsible||norm(x.responsible)===norm(responsible))&&(!zone||norm(x.zone)===norm(zone)));if(a.length===1)match=a[0]}return match}
+function build(){
+ clients=read('glp_clients_v3',[]);if(!Array.isArray(clients))clients=[];
+ movements=read(RET,[]);if(!Array.isArray(movements))movements=[];
+ followups=read(FOLLOW,{});if(!followups||typeof followups!=='object'||Array.isArray(followups))followups={};
+ const map=new Map(),prodMap=new Map();
+ const opening=read('glp_cylinder_opening_v1',[]);
+ if(Array.isArray(opening))opening.forEach(o=>{
+  const c=resolve(o.code,o.responsible,o.client,o.zone),customer=addCustomerForOpening(o,c);
+  const id=customer.key+'|'+norm(o.product);
+  if(!prodMap.has(id))prodMap.set(id,{customerKey:customer.key,product:o.product,net:0,delivered:0,returned:0});
+  prodMap.get(id).net+=Number(o.qty)||0;
+ });
+ function addCustomerForOpening(o,c){
+  const resolved={code:String(c?.code||o.code||''),responsible:String(c?.responsible||o.responsible||'Sin responsable'),zone:String(c?.zone||o.zone||''),name:String(c?.name||o.client||'Cliente sin nombre')};
+  const key=identity(resolved.code,resolved.responsible,resolved.name,resolved.zone);
+  if(!map.has(key))map.set(key,{...resolved,key,delivered:0,returned:0,products:new Map(),lastDelivery:'',lastProduct:'',lastPrice:0});
+  return map.get(key);
+ }
+ const addCustomer=(code,responsible,name,zone)=>{const c=resolve(code,responsible,name,zone);const o={code:String(c?.code||code||''),responsible:String(c?.responsible||responsible||'Sin responsable'),zone:String(c?.zone||zone||''),name:String(c?.name||name||'Cliente sin nombre')};const key=identity(o.code,o.responsible,o.name,o.zone);if(!map.has(key))map.set(key,{...o,key,delivered:0,returned:0,products:new Map(),lastDelivery:'',lastProduct:'',lastPrice:0});return map.get(key)};
+ const liqs=read(LIQ,[]);(Array.isArray(liqs)?liqs:[]).forEach(l=>{const date=l.saleDate||l.liqDate||'';(Array.isArray(l.rows)?l.rows:[]).forEach(r=>{
+  if(r.general||String(r.product||'').toUpperCase().includes('FIERRO'))return;
+  const c=addCustomer(r.code,r.responsible||l.driver,r.client,r.zone);const product=String(r.product||'Producto').trim(),pn=norm(product),id=c.key+'|'+pn;
+  const out=Math.max(0,Number(r.sacados??r.qty)||0),ret=Math.max(0,Number(r.vacios)||0),delta=Number(r.pendingCylinders??(out-ret))||0;
+  if(!prodMap.has(id))prodMap.set(id,{customerKey:c.key,product,net:0,delivered:0,returned:0});const p=prodMap.get(id);p.net+=delta;p.delivered+=out;p.returned+=ret;
+  c.delivered+=out;c.returned+=ret;if(out>0&&(!c.lastDelivery||date>c.lastDelivery)){c.lastDelivery=date;c.lastProduct=product;c.lastPrice=Number(r.price)||0;}
+ });});
+ movements.forEach(m=>{const c=addCustomer(m.code,m.responsible,m.client,m.zone);const id=c.key+'|'+norm(m.product);if(!prodMap.has(id))prodMap.set(id,{customerKey:c.key,product:m.product,net:0,delivered:0,returned:0});prodMap.get(id).net-=Math.max(0,Number(m.qty)||0);});
+ const productsByCustomer=new Map();prodMap.forEach(p=>{if(!productsByCustomer.has(p.customerKey))productsByCustomer.set(p.customerKey,[]);productsByCustomer.get(p.customerKey).push({...p,pending:Math.max(0,p.net),favor:Math.max(0,-p.net)});});
+ allCustomers=[...map.values()].map(c=>{const ps=(productsByCustomer.get(c.key)||[]).sort((a,b)=>a.product.localeCompare(b.product,'es'));return {...c,products:ps,totalPending:ps.reduce((s,p)=>s+p.pending,0),favor:ps.reduce((s,p)=>s+p.favor,0),follow:followups[c.key]||{}};}).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+}
+function drivers(){let x=read('glp_drivers_v1',[]);if(!Array.isArray(x))x=[];return [...new Set(x.map(v=>typeof v==='string'?v:v?.name).concat(clients.map(c=>c.responsible)).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'es'));}
+function saveFollow(key,patch){followups[key]={...(followups[key]||{}),...patch,updatedAt:new Date().toISOString()};write(FOLLOW,followups);build();render();try{parent.postMessage('glp-cylinder-updated','*')}catch(e){}}
+function cylinderRowKey(c,p){return String(c.key)+'|'+norm(p.product)}
+function card(c,p,isHidden=false){
+ const f=c.follow||{},id=encodeURIComponent(c.key),status=f.status||'Pendiente',isReported=!!f.reported,assignedValue=f.assigned??c.responsible??'',rowKey=cylinderRowKey(c,p),encodedRowKey=encodeURIComponent(rowKey);
+ const returnForm=p.pending>0?`<div class="formline"><input class="returnProduct" type="hidden" value="${esc(p.product)}"><label>Cantidad recogida<input class="returnQty" type="number" min="1" max="${p.pending}" step="1" placeholder="Cantidad"></label><label>Fecha<input class="returnDate" type="date" value="${localDate()}"></label><label style="grid-column:1/-1">Observación<input class="returnNote" maxlength="180" placeholder="Opcional"></label><button class="registerReturn primary" type="button">Registrar devolución</button></div>`:'';
+ const manage=isHidden?'':`<details class="inline-actions"><summary title="Seguimiento y recojo" aria-label="Seguimiento y recojo">⚙</summary>
+ <div class="formline">
+  <label>Estado<select class="stage"><option ${status==='Pendiente'?'selected':''}>Pendiente</option><option ${status==='Reportado'?'selected':''}>Reportado</option><option ${status==='Programado'?'selected':''}>Programado</option><option ${status==='Visita realizada'?'selected':''}>Visita realizada</option><option ${status==='Recojo parcial'?'selected':''}>Recojo parcial</option><option ${status==='Resuelto'?'selected':''} ${c.totalPending>0?'disabled':''}>Resuelto</option></select></label>
+  <label>Asignar a<select class="assigned"><option value="">Sin asignar</option>${drivers().map(d=>`<option value="${esc(d)}" ${assignedValue===d?'selected':''}>${esc(d)}</option>`).join('')}</select></label>
+  <label>Fecha programada<input class="planned" type="date" value="${esc(f.plannedDate||'')}"></label>
+  <label>Observación<input class="notes" maxlength="240" value="${esc(f.notes||'')}" placeholder="Opcional"></label>
+  <button class="saveFollow primary" type="button">Guardar seguimiento</button>
+ </div>${returnForm}</details>`;
+ const action=isHidden
+  ?`<button class="row-icon restore" type="button" data-restore-row="${esc(encodedRowKey)}" title="Restaurar fila" aria-label="Restaurar fila">↶ Restaurar</button>`
+  :`${manage}<button class="row-icon delete" type="button" data-hide-row="${esc(encodedRowKey)}" title="Quitar esta fila del control" aria-label="Quitar esta fila del control">×</button>`;
+ return `<tr class="client" data-id="${esc(id)}" data-row-key="${esc(encodedRowKey)}">
+ <td>${esc(c.code||'—')}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.responsible||'—')}</td><td>${esc(p.product||'—')}</td>
+ <td class="qty qty-due">${p.pending>0?p.pending:'—'}</td><td class="qty qty-credit">${p.favor>0?p.favor:'—'}</td>
+ <td class="report-cell">${isHidden?'—':`<label><input type="checkbox" class="reported" ${isReported?'checked':''}> Sí</label>`}</td>
+ <td><div class="row-actions">${action}</div></td></tr>`;
+}
+function render(){
+ build();const q=norm($('search').value),filter=$('filter').value,hiddenRows=read(HIDDEN,[]),hiddenSet=new Set(Array.isArray(hiddenRows)?hiddenRows:[]);
+ const rows=[];
+ allCustomers.forEach(c=>{
+  // Cada producto se puede ocultar/restaurar por separado sin borrar ventas ni saldos originales.
+  const visibleProducts=c.products.filter(p=>{
+   const hidden=hiddenSet.has(cylinderRowKey(c,p));
+   if(filter==='hidden')return hidden;
+   if(hidden)return false;
+   return filter==='favor'?p.favor>0:p.pending>0;
+  });
+  visibleProducts.forEach(p=>{
+   const txt=norm([c.name,c.code,c.zone,c.responsible,p.product].join(' '));
+   if(!q||txt.includes(q))rows.push(card(c,p,filter==='hidden'));
+  });
+ });
+ $('list').innerHTML=rows.join('')||'<tr><td colspan="8" class="empty">No hay saldos de balones que coincidan con la búsqueda.</td></tr>';
+}
+function getCard(el){return el.closest('.client')}
+$('list').addEventListener('change',e=>{const card=getCard(e.target);if(!card)return;const key=decodeURIComponent(card.dataset.id);if(e.target.classList.contains('reported')){const checked=e.target.checked,old=followups[key]||{};saveFollow(key,{reported:checked,reportedAt:checked?new Date().toISOString():null,status:checked&&(!old.status||old.status==='Pendiente')?'Reportado':(!checked&&old.status==='Reportado'?'Pendiente':old.status||'Pendiente')});}});
+$('list').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const c=getCard(btn);if(!c)return;const key=decodeURIComponent(c.dataset.id);
+ if(btn.hasAttribute('data-hide-row')){const rowKey=decodeURIComponent(btn.dataset.hideRow);if(!confirm('¿Quitar este producto de la lista de Control de balones? Solo se ocultará de esta pantalla; NO se borrarán ventas, deuda inicial ni historial de recojos. Podrás recuperarlo en Mostrar → Ocultos.'))return;const old=read(HIDDEN,[]),list=Array.isArray(old)?old:[];if(!list.includes(rowKey))list.push(rowKey);write(HIDDEN,list);render();return;}
+ if(btn.hasAttribute('data-restore-row')){const rowKey=decodeURIComponent(btn.dataset.restoreRow),old=read(HIDDEN,[]),list=Array.isArray(old)?old:[];write(HIDDEN,list.filter(x=>x!==rowKey));render();return;}
+ if(btn.classList.contains('saveFollow')){const old=followups[key]||{},stage=c.querySelector('.stage').value,f={...old,status:stage,assigned:c.querySelector('.assigned').value,plannedDate:c.querySelector('.planned').value,notes:c.querySelector('.notes').value.trim()};if(stage==='Reportado'){f.reported=true;f.reportedAt=f.reportedAt||new Date().toISOString()}saveFollow(key,f);return;}
+ if(btn.classList.contains('registerReturn')){const product=c.querySelector('.returnProduct').value,qty=Number(c.querySelector('.returnQty').value),date=c.querySelector('.returnDate').value,note=c.querySelector('.returnNote').value.trim();if(!product)return alert('Selecciona el producto que se recogió.');if(!Number.isInteger(qty)||qty<=0)return alert('La cantidad recogida debe ser un número entero mayor que cero.');if(!date)return alert('Selecciona la fecha del recojo.');build();const customer=allCustomers.find(x=>x.key===key),p=customer?.products.find(x=>norm(x.product)===norm(product));if(!p||qty>p.pending)return alert('La cantidad supera los balones pendientes de ese producto. Actualiza la pantalla y verifica el saldo.');const list=read(RET,[]);if(!Array.isArray(list))return alert('El historial de recojos tiene un formato inválido.');list.push({id:'ret-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),customerKey:key,code:customer.code,client:customer.name,responsible:customer.responsible,zone:customer.zone,product,qty,date,note,createdAt:new Date().toISOString(),source:'control-balones'});write(RET,list);const left=customer.totalPending-qty,stage=left<=0?'Resuelto':'Recojo parcial';saveFollow(key,{status:stage,reported:true,reportedAt:(followups[key]||{}).reportedAt||new Date().toISOString(),lastReturnAt:new Date().toISOString()});alert('Devolución registrada. El saldo de balones se actualizó. No vuelvas a registrar estos mismos envases como vacíos en otra liquidación.');return;}
+});
+
+function cylinderParseNumber(value){
+ if(typeof value==='number')return Number.isFinite(value)?value:NaN;
+ let s=String(value??'').trim().replace(/\s/g,'');
+ if(!s)return NaN;
+ s=s.replace(/[^0-9,.\-+]/g,'');
+ if(s.includes(',')&&s.includes('.')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');}
+ else if(s.includes(',')){const a=s.split(',');s=a.length===2&&a[1].length<=2?a[0]+'.'+a[1]:a.join('');}
+ return Number(s);
+}
+function cylinderNormHeader(s){return norm(s).replace(/[^A-Z0-9]/g,'');}
+function cylinderRowsFromCSV(text){
+ const lines=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());
+ if(!lines.length)return [];
+ const delimiter=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+ return lines.map(line=>{const out=[];let v='',quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&quoted){v+='"';i++;}else if(ch==='"')quoted=!quoted;else if(ch===delimiter&&!quoted){out.push(v);v='';}else v+=ch;}out.push(v);return out;});
+}
+function cylinderReadFile(file,done){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='csv'){const r=new FileReader();r.onload=()=>done(cylinderRowsFromCSV(r.result));r.onerror=()=>{$('cylinderImportStatus').textContent='No se pudo leer el CSV.'};r.readAsText(file,'utf-8');return;}
+ const readExcel=()=>{
+  if(!window.XLSX){$('cylinderImportStatus').textContent='No se pudo cargar el lector Excel. Utiliza un archivo CSV o verifica tu conexión.';return;}
+  const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];done(XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true}));}catch(err){$('cylinderImportStatus').textContent='No se pudo leer el Excel: '+err.message;}};r.onerror=()=>{$('cylinderImportStatus').textContent='No se pudo leer el archivo.'};r.readAsArrayBuffer(file);
+ };
+ ensureXlsx().then(readExcel).catch(e=>{$('cylinderImportStatus').textContent=e.message+' También puedes guardar el archivo como CSV.';});
+}
+function downloadCylinderTemplate(){
+ const makeFile=()=>{
+  const rows=[['RESPONSABLE','CLIENTE','PRODUCTO','BALONES']];
+  if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:24},{wch:38},{wch:24},{wch:16}];ws['!autofilter']={ref:'A1:D1'};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Deuda balones');XLSX.writeFile(wb,'plantilla_deuda_balones.xlsx');}
+  else{const blob=new Blob(['\ufeff'+rows[0].join(';')+'\r\n'],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='plantilla_deuda_balones.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ };
+ if(window.XLSX)makeFile();else ensureXlsx().then(makeFile).catch(makeFile);
+}
+function importCylinderOpening(){
+ const file=$('cylinderOpeningFile').files[0];if(!file){$('cylinderImportStatus').textContent='Selecciona un archivo Excel o CSV.';return;}
+ cylinderReadFile(file,rows=>{
+  try{
+   if(!rows||rows.length<2)throw Error('El archivo no contiene filas de datos.');
+   const headers=rows[0].map(cylinderNormHeader);
+   const ri=headers.indexOf('RESPONSABLE'),ci=headers.indexOf('CLIENTE'),pi=headers.indexOf('PRODUCTO'),qi=headers.findIndex(x=>['BALONES','BALONESPENDIENTES','PENDIENTES','DEUDABALONES','CANTIDAD'].includes(x));
+   if(ri<0||ci<0||pi<0||qi<0)throw Error('El formato debe tener RESPONSABLE, CLIENTE, PRODUCTO y BALONES.');
+   const clientsBase=read('glp_clients_v3',[]);if(!Array.isArray(clientsBase)||!clientsBase.length)throw Error('No hay clientes registrados en la base de datos.');
+   const next=[],seen=new Set();
+   rows.slice(1).forEach((row,index)=>{
+    const responsibleName=String(row[ri]??'').trim(),clientName=String(row[ci]??'').trim(),productName=String(row[pi]??'').trim(),qty=cylinderParseNumber(row[qi]);
+    if(!responsibleName&&!clientName&&!productName&&String(row[qi]??'').trim()==='')return;
+    if(!responsibleName||!clientName||!productName||!Number.isInteger(qty)||qty<=0)throw Error('Revisa la fila '+(index+2)+': completa responsable, cliente, producto y una cantidad entera mayor que cero.');
+    const matches=clientsBase.filter(c=>norm(c.name)===norm(clientName)&&norm(c.responsible)===norm(responsibleName));
+    if(matches.length===0)throw Error('No encontré al cliente "'+clientName+'" asignado a "'+responsibleName+'" en la base de datos. Verifica responsable y cliente.');
+    if(matches.length>1)throw Error('Hay más de un cliente con ese responsable y nombre. Revisa la base de clientes antes de importar.');
+    const c=matches[0],products=Array.isArray(c.products)?c.products:[];
+    const product=products.find(p=>norm(typeof p==='string'?p:p?.name)===norm(productName));
+    if(!product)throw Error('El producto "'+productName+'" no está registrado para '+c.name+'. Verifica el nombre del producto en Clientes.');
+    const key=identity(c.code,c.responsible,c.name,c.zone)+'|'+norm(typeof product==='string'?product:product.name);
+    if(seen.has(key))throw Error('El cliente '+c.name+' tiene el producto '+productName+' repetido. Usa una sola fila por cliente y producto.');
+    seen.add(key);
+    next.push({code:String(c.code||''),responsible:String(c.responsible||''),zone:String(c.zone||''),client:String(c.name),product:String(typeof product==='string'?product:product.name),qty});
+   });
+   if(!next.length)throw Error('No hay saldos de balones para importar.');
+   next.sort((a,b)=>a.client.localeCompare(b.client,'es',{sensitivity:'base'})||a.product.localeCompare(b.product,'es',{sensitivity:'base'}));
+   const old=read('glp_cylinder_opening_v1',[]);
+   if(Array.isArray(old)&&old.length&&!confirm('Ya existe una deuda inicial de balones importada. ¿Deseas reemplazarla por los '+next.length+' registros del archivo? Las liquidaciones y los recojos registrados se conservarán.'))return;
+   write('glp_cylinder_opening_v1',next);
+   $('cylinderImportStatus').textContent='Se cargaron '+next.length+' saldos iniciales. Código validado con responsable y cliente en la base de datos; ordenados alfabéticamente.';
+   render();
+  }catch(err){$('cylinderImportStatus').textContent=err.message;}
+ });
+}
+$('downloadCylinderTemplate').onclick=downloadCylinderTemplate;
+$('importCylinderOpening').onclick=importCylinderOpening;
+$('clearCylinderFile').onclick=()=>{$('cylinderOpeningFile').value='';$('cylinderImportStatus').textContent='';};
+
+function showCylinderTab(which){
+ const opening=which==='opening';
+ $('openingPanel').classList.toggle('hide',!opening);
+ $('currentPanel').classList.toggle('hide',opening);
+ $('tabOpening').classList.toggle('primary',opening);
+ $('tabCurrent').classList.toggle('primary',!opening);
+ $('tabOpening').setAttribute('aria-selected',String(opening));
+ $('tabCurrent').setAttribute('aria-selected',String(!opening));
+ if(!opening)render();
+}
+$('tabOpening').onclick=()=>showCylinderTab('opening');
+$('tabCurrent').onclick=()=>showCylinderTab('current');
+$('search').oninput=render;$('filter').onchange=render;$('refresh').onclick=render;
+window.addEventListener('storage',e=>{if(!e.key||[LIQ,RET,'glp_clients_v3','glp_drivers_v1',FOLLOW].includes(e.key))render()});window.addEventListener('message',e=>{if(['refresh-cylinders','glp-liquidation-saved','glp-liquidation-updated','glp-clients-updated','glp-zones-updated','glp-backup-restored','glp-cylinder-updated'].includes(e.data))render()});
+render();
+
+</script></body></html>

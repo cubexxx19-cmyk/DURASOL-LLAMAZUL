@@ -1,0 +1,233 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Respaldo GLP</title><style>*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f5f8;color:#24364b;font:13px Arial}.panel{background:white;border:1px solid #d8e0e8;border-radius:9px;padding:18px;margin-bottom:14px}.bar{background:#203d60;color:white;padding:12px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:12px}.desc{color:#64748b;font-size:12px;line-height:1.6}button{border:1px solid #cbd5e1;background:white;color:#193b60;border-radius:6px;padding:10px 14px;font-weight:bold;cursor:pointer}button.primary{background:#203d27;color:white;border-color:#203d27}button.restore{background:#dce8f5;border-color:#9fb6d1}button:disabled{opacity:.5;cursor:not-allowed}input{display:block;margin:12px 0;padding:9px;border:1px solid #cbd5e1;border-radius:5px;width:100%;background:white}.status{margin-top:12px;padding:10px;border-radius:6px;background:#eef3f8;color:#193b60;line-height:1.5}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:650px){body{padding:10px}.steps{grid-template-columns:1fr}}</style></head><body><h2>Respaldo del sistema</h2><p class="desc">Guarda una copia completa de los datos para proteger la información y trasladar el sistema a otra computadora.</p><div class="steps"><section class="panel"><div class="bar">1. DESCARGAR RESPALDO</div><p class="desc">Incluye clientes, zonas, responsables, liquidaciones, créditos, cobranzas y el historial de condiciones y canjes de bonificación guardados en este navegador.</p><button id="backup" class="primary" type="button">Descargar respaldo completo</button></section><section class="panel"><div class="bar">2. SUBIR / RESTAURAR RESPALDO</div><p class="desc">Selecciona un respaldo JSON. Antes de reemplazar los datos, el sistema valida el archivo. Se recomienda descargar un respaldo actual primero.</p><input id="file" type="file" accept=".json,application/json"><button id="restore" class="restore" disabled type="button">Restaurar respaldo</button></section></div>
+<section class="panel" style="border:1px solid #e4b7b7;background:#fffdfd">
+ <div class="bar" style="background:#8f2525">3. REINICIAR INFORMACIÓN DEL MES</div>
+ <p class="desc"><b>Para iniciar un nuevo mes.</b> Se borrarán las liquidaciones, el historial de cobranzas, los recojos y los reportes de seguimiento del mes anterior. Se conservarán los clientes, códigos, productos, precios, zonas, responsables, condiciones de bonificación y canjes ya registrados.</p>
+ <p class="desc">Antes de limpiar, el sistema archivará el avance de bonificaciones por mes, descargará automáticamente un respaldo completo y trasladará las deudas pendientes de clientes y balones a nuevos saldos iniciales. Así no pierdes ni el avance comercial ni lo que todavía te deben.</p>
+ <div style="display:grid;grid-template-columns:minmax(180px,340px) auto;gap:10px;align-items:end">
+  <label for="resetConfirmWord">Para confirmar, escribe exactamente BORRAR
+   <input id="resetConfirmWord" type="text" autocomplete="off" placeholder="Escribe BORRAR" style="margin:7px 0 0;width:100%;text-transform:uppercase">
+  </label>
+  <button id="resetMonth" type="button" disabled style="background:#9f2929;border:1px solid #8f2525;color:#fff;opacity:.55;cursor:not-allowed">Eliminar información del mes</button>
+ </div>
+ <div id="resetStatus" class="status" role="status" aria-live="polite">La limpieza no se ejecutará hasta escribir BORRAR y confirmar la operación.</div>
+</section>
+<div id="status" class="status">Los datos se guardan localmente en el navegador. Descarga respaldos periódicos y consérvalos fuera de esta computadora.</div>
+<script>
+
+const $=id=>document.getElementById(id);let chosen=null;
+function all(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('glp_'))data[k]=localStorage.getItem(k);}return data;}
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());}
+$('backup').onclick=()=>{try{const data=all(),count=Object.keys(data).length;if(!count){$('status').textContent='No se encontraron datos GLP para respaldar.';return;}const payload={app:'GLP Gestion',backupVersion:2,createdAt:new Date().toISOString(),storage:data};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo_GLP_'+stamp()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('status').textContent='Respaldo generado correctamente. Incluye '+count+' grupos de datos.';}catch(err){$('status').textContent='No se pudo generar el respaldo: '+err.message;}};
+$('file').onchange=async e=>{chosen=null;$('restore').disabled=true;const f=e.target.files?.[0];if(!f)return;try{if(f.size>25*1024*1024)throw Error('El archivo supera el tamaño máximo de 25 MB.');const x=JSON.parse(await f.text());if(x.app!=='GLP Gestion'||!x.storage||typeof x.storage!=='object'||Array.isArray(x.storage))throw Error('Formato de respaldo no válido.');const entries=Object.entries(x.storage);if(!entries.length)throw Error('El respaldo no contiene datos.');for(const [k,v] of entries){if(!k.startsWith('glp_')||typeof v!=='string')throw Error('El respaldo contiene una clave o dato inválido.');}const keys=entries.map(([k])=>k);chosen={payload:x,keys};$('restore').disabled=false;$('status').textContent='Archivo válido: '+keys.length+' grupos de datos. Fecha: '+(x.createdAt||'no indicada')+'. Al restaurar se reemplazarán los datos GLP actuales.';}catch(err){$('status').textContent='No se pudo leer el respaldo: '+err.message;}};
+$('restore').onclick=()=>{if(!chosen)return;if(!confirm('¿Restaurar este respaldo? Los datos GLP actuales serán reemplazados. Las condiciones maestras de bonificación y su historial se conservarán y se combinarán con el respaldo. Descarga primero una copia actual para poder volver atrás.'))return;const previous={};try{Object.keys(localStorage).filter(k=>k.startsWith('glp_')).forEach(k=>previous[k]=localStorage.getItem(k));const restoredStorage={...chosen.payload.storage};preserveBonusData(restoredStorage);Object.keys(previous).forEach(k=>localStorage.removeItem(k));Object.entries(restoredStorage).forEach(([k,v])=>localStorage.setItem(k,v));$('status').textContent='Respaldo restaurado correctamente. Se conservaron las condiciones de bonificación y su historial. Los módulos se actualizarán automáticamente.';chosen=null;$('restore').disabled=true;try{parent.postMessage('glp-backup-restored','*')}catch(e){}}catch(err){try{Object.keys(localStorage).filter(k=>k.startsWith('glp_')).forEach(k=>localStorage.removeItem(k));Object.entries(previous).forEach(([k,v])=>localStorage.setItem(k,v));}catch(rollbackError){}$('status').textContent='No se pudo restaurar el respaldo. Se intentó recuperar los datos anteriores. Detalle: '+err.message;}};
+
+function safeArray(raw){try{const x=JSON.parse(raw||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function mergeBonusArray(currentRaw,incomingRaw,keyFn){
+ const current=safeArray(currentRaw),incoming=safeArray(incomingRaw),map=new Map();
+ incoming.forEach(x=>map.set(keyFn(x),x));current.forEach(x=>map.set(keyFn(x),x));
+ return JSON.stringify([...map.values()]);
+}
+function preserveBonusData(storage){
+ const currentConditions=localStorage.getItem('glp_bonus_conditions_v1');
+ const currentArchives=localStorage.getItem('glp_bonus_month_archive_v1');
+ const currentRedemptions=localStorage.getItem('glp_bonus_redemptions_v1');
+ const incomingConditions=storage['glp_bonus_conditions_v1'];
+ const incomingArchives=storage['glp_bonus_month_archive_v1'];
+ const incomingRedemptions=storage['glp_bonus_redemptions_v1'];
+ const normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+ if(currentConditions||incomingConditions){
+  storage['glp_bonus_conditions_v1']=mergeBonusArray(currentConditions,incomingConditions,x=>normCode(x.clientCode)||String(x.id||''));
+ }
+ if(currentArchives||incomingArchives){
+  storage['glp_bonus_month_archive_v1']=mergeBonusArray(currentArchives,incomingArchives,x=>String(x.conditionId||'')+'|'+String(x.month||''));
+ }
+ if(currentRedemptions||incomingRedemptions){
+  storage['glp_bonus_redemptions_v1']=mergeBonusArray(currentRedemptions,incomingRedemptions,x=>String(x.id||`${x.conditionId||''}|${x.month||''}|${x.date||''}|${x.amount||''}`));
+ }
+}
+function normReset(s){return String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');}
+function resetStamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+function downloadJsonSnapshot(data,label){
+ const payload={app:'GLP Gestion',backupVersion:2,createdAt:new Date().toISOString(),storage:data};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=(label||'respaldo_GLP')+'_'+resetStamp()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1800);
+}
+function currentCreditOpening(){
+ const clients=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_clients_v3')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const openings=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_opening_balances_v1')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const liqs=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_liquidations_v2')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+ const normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+ const find=(code,responsible,name,zone)=>{
+  const codeKey=normCode(code),byCode=codeKey?clients.find(c=>normCode(c.code)===codeKey):null;
+  if(byCode&&(!name||norm(byCode.name)===norm(name)))return byCode;
+  const matches=clients.filter(c=>norm(c.name)===norm(name)&&(!responsible||norm(c.responsible)===norm(responsible))&&(!zone||norm(c.zone)===norm(zone)));
+  return matches.length===1?matches[0]:null;
+ };
+ const map=new Map();
+ const get=(code,responsible,name,zone)=>{
+  const c=find(code,responsible,name,zone),resolvedCode=String(c?.code||code||'');
+  const key=normCode(resolvedCode)?'code:'+normCode(resolvedCode):'name:'+norm(c?.responsible||responsible)+'|'+norm(c?.zone||zone)+'|'+norm(c?.name||name);
+  if(!map.has(key))map.set(key,{code:resolvedCode,responsible:String(c?.responsible||responsible||''),zone:String(c?.zone||zone||''),client:String(c?.name||name||''),amount:0});
+  return map.get(key);
+ };
+ const getAccount=(alias)=>{
+  const label=String(alias||'').trim(),key='alias:'+norm(label);
+  if(!map.has(key))map.set(key,{code:'',responsible:'Cuenta unificada',zone:'',client:'',accountAlias:label,amount:0});
+  return map.get(key);
+ };
+ openings.forEach(o=>{const x=o.accountAlias?getAccount(o.accountAlias):get(o.code,o.responsible,o.client,o.zone);x.amount+=Number(o.amount)||0;});
+ liqs.forEach(l=>{
+  const pay=Array.isArray(l.clientPayments)&&l.clientPayments.length?l.clientPayments:(()=>{
+   const seen=new Map();(Array.isArray(l.rows)?l.rows:[]).forEach(r=>{const k=normCode(r.code);if(k&&!seen.has(k))seen.set(k,{...r});});return [...seen.values()];
+  })();
+  pay.forEach(p=>{
+   const x=get(p.code,p.responsible||l.driver,p.client||p.name,p.zone);
+   x.amount+=(Number(p.credit)||0)-(Number(p.cobranza)||0)-(Number(p.bonificacion)||0)-(Number(p.flete)||0);
+  });
+ });
+ return [...map.values()].map(x=>({...x,amount:Math.round(x.amount*100)/100}))
+  .filter(x=>Math.abs(x.amount)>0.009)
+  .sort((a,b)=>(a.accountAlias||a.client).localeCompare(b.accountAlias||b.client,'es',{sensitivity:'base'}));
+}
+function currentCylinderOpening(){
+ const clients=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_clients_v3')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const opening=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_cylinder_opening_v1')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const liqs=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_liquidations_v2')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const returns=(()=>{try{const x=JSON.parse(localStorage.getItem('glp_cylinder_movements_v1')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}})();
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+ const normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+ const find=(code,responsible,name,zone)=>{
+  const k=normCode(code),byCode=k?clients.find(c=>normCode(c.code)===k):null;
+  if(byCode&&(!name||norm(byCode.name)===norm(name)))return byCode;
+  const matches=clients.filter(c=>norm(c.name)===norm(name)&&(!responsible||norm(c.responsible)===norm(responsible))&&(!zone||norm(c.zone)===norm(zone)));
+  return matches.length===1?matches[0]:null;
+ };
+ const map=new Map();
+ const get=(code,responsible,name,zone,product)=>{
+  const c=find(code,responsible,name,zone),resolvedCode=String(c?.code||code||''),resolvedName=String(c?.name||name||''),resolvedResp=String(c?.responsible||responsible||'');
+  const customerKey=normCode(resolvedCode)?'code:'+normCode(resolvedCode):'name:'+norm(resolvedResp)+'|'+norm(c?.zone||zone)+'|'+norm(resolvedName);
+  const key=customerKey+'|'+norm(product);
+  if(!map.has(key))map.set(key,{code:resolvedCode,responsible:resolvedResp,zone:String(c?.zone||zone||''),client:resolvedName,product:String(product||''),qty:0});
+  return map.get(key);
+ };
+ opening.forEach(o=>{if(o.product){const x=get(o.code,o.responsible,o.client,o.zone,o.product);x.qty+=Number(o.qty)||0;}});
+ liqs.forEach(l=>(Array.isArray(l.rows)?l.rows:[]).forEach(r=>{
+  if(r.general||String(r.product||'').toUpperCase().includes('FIERRO')||!r.product)return;
+  const x=get(r.code,r.responsible||l.driver,r.client,r.zone,r.product);
+  x.qty+=Number(r.pendingCylinders??((Number(r.sacados??r.qty)||0)-(Number(r.vacios)||0)))||0;
+ }));
+ returns.forEach(m=>{
+  if(!m.product)return;
+  let code=m.code||'',responsible=m.responsible||'',client=m.client||'',zone=m.zone||'';
+  if(!code&&String(m.customerKey||'').startsWith('code:'))code=String(m.customerKey).slice(5);
+  const x=get(code,responsible,client,zone,m.product);
+  x.qty-=Number(m.qty)||0;
+ });
+ return [...map.values()].map(x=>({...x,qty:Math.round(x.qty*100)/100}))
+  .filter(x=>Math.abs(x.qty)>0.009)
+  .sort((a,b)=>a.client.localeCompare(b.client,'es',{sensitivity:'base'})||a.product.localeCompare(b.product,'es',{sensitivity:'base'}));
+}
+function archiveBonusBeforeReset(){
+ const parseArray=key=>{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}};
+ const conditions=parseArray('glp_bonus_conditions_v1'),liquidations=parseArray('glp_liquidations_v2'),clients=parseArray('glp_clients_v3'),archives=parseArray('glp_bonus_month_archive_v1');
+ if(!conditions.length||!liquidations.length)return;
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+ const normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+ const aliasOf=c=>{const a=String(c?.alias??c?.knownAs??c?.known_as??'').trim(),n=norm(a);return (!n||['—','-','N/A','NA','NINGUNO'].includes(n))?'':a};
+ const codesFor=c=>{
+  const set=new Map(),add=v=>{const k=normCode(v);if(k&&!set.has(k))set.set(k,String(v).trim())};
+  add(c?.clientCode);(Array.isArray(c?.clientCodes)?c.clientCodes:[]).forEach(add);
+  const primary=clients.find(x=>normCode(x.code)===normCode(c?.clientCode));
+  const alias=norm(c?.clientAlias||aliasOf(primary));
+  if(alias)clients.forEach(x=>{if(norm(aliasOf(x))===alias||norm(x.name)===alias)add(x.code)});
+  return [...set.values()];
+ };
+ const liqIdentity=(liq,index)=>{
+  const explicit=String(liq?.id||liq?.createdAt||'').trim();if(explicit)return explicit;
+  const date=String(liq?.saleDate||liq?.liqDate||'').slice(0,10),driver=norm(liq?.driver||'');
+  const sig=(Array.isArray(liq?.rows)?liq.rows:[]).map(r=>[normCode(r.code),norm(r.product),r.sacados??r.qty??'',r.vacios??'',r.total??''].join(':')).join('|');
+  return `legacy:${date}:${driver}:${sig}:${index}`;
+ };
+ const round2=n=>Math.round((Number(n)||0)*100)/100;
+ const productsFor=c=>Array.isArray(c?.productRules)&&c.productRules.length?c.productRules.map(r=>String(r.product||'').trim()).filter(Boolean):(Array.isArray(c?.products)?c.products:(c?.product?[c.product]:[])).map(p=>String(typeof p==='string'?p:(p?.name||p?.product||'')).trim()).filter(Boolean);
+ const months=[...new Set(liquidations.map(l=>String(l.saleDate||l.liqDate||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)))];
+ const next=[...archives];let changed=false;
+ conditions.forEach(c=>months.forEach(month=>{
+  if(month<String(c.effectiveFrom||''))return;
+  const idx=next.findIndex(a=>a.conditionId===c.id&&a.month===month),prev=idx>=0?next[idx]:null;
+  // A historical legacy archive is not rewritten, to avoid changing its original calculation.
+  if(prev&&!Array.isArray(prev.productQuantities))return;
+  const active=prev?prev.active!==false:(c.active!==false||!!(c.inactiveFrom&&month<String(c.inactiveFrom)));
+  if(!active&&!prev)return;
+  const oldIds=new Set(prev?.sourceLiqIds||[]);
+  const freshEntries=liquidations.map((liq,index)=>({liq,id:liqIdentity(liq,index)})).filter(x=>String(x.liq.saleDate||x.liq.liqDate||'').slice(0,7)===month&&!oldIds.has(x.id));
+  const fresh=freshEntries.map(x=>x.liq);
+  const acceptedCodes=new Set(codesFor(c).map(normCode));
+  if(!Array.isArray(c.productRules)||!c.productRules.length){
+   const products=Array.isArray(prev?.products)&&prev.products.length?prev.products:(prev?.product?[prev.product]:productsFor(c));
+   const accepted=new Set(products.map(norm));let addQty=0;
+   fresh.forEach(liq=>(Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{
+    if(!acceptedCodes.has(normCode(r.code))||!accepted.has(norm(r.product))||(Number(r.price)||0)<=0)return;
+    addQty+=Math.max(0,Number(r.sacados??r.qty)||0);
+   }));
+   if(addQty<=0&&!prev)return;
+   const record={conditionId:c.id,month,clientCode:c.clientCode,clientCodes:codesFor(c),clientAlias:c.clientAlias||'',clientName:c.clientName,products,product:products.join(' + '),targetQty:prev?.targetQty??(Number(c.targetQty)||0),rate:prev?.rate??(Number(c.rate)||0),active:prev?.active??active,quantity:round2((Number(prev?.quantity)||0)+addQty),sourceLiqIds:[...oldIds,...freshEntries.map(x=>x.id)],archivedAt:new Date().toISOString()};
+   if(idx>=0)next[idx]=record;else next.push(record);changed=true;return;
+  }
+  const rules=prev?.productRules?.length?prev.productRules:c.productRules,products=rules.map(r=>String(r.product||'').trim()).filter(Boolean);
+  const freshTotals=new Map(products.map(product=>[norm(product),0]));
+  fresh.forEach(liq=>(Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{
+   const key=norm(r.product);if(!acceptedCodes.has(normCode(r.code))||!freshTotals.has(key)||(Number(r.price)||0)<=0)return;
+   freshTotals.set(key,round2(freshTotals.get(key)+Math.max(0,Number(r.sacados??r.qty)||0)));
+  }));
+  const oldQuantities=Array.isArray(prev?.productQuantities)?prev.productQuantities:[];
+  const merged=products.map(product=>({product,quantity:round2((Number(oldQuantities.find(x=>norm(x.product)===norm(product))?.quantity)||0)+(freshTotals.get(norm(product))||0))}));
+  const added=[...freshTotals.values()].reduce((sum,value)=>sum+value,0);
+  if(added<=0&&!prev)return;
+  const record={conditionId:c.id,month,clientCode:c.clientCode,clientCodes:codesFor(c),clientAlias:c.clientAlias||'',clientName:c.clientName,products,product:products.join(' + '),calculationMode:prev?.calculationMode||c.calculationMode||'combined',combinedRule:prev?.combinedRule||c.combinedRule||null,productRules:rules.map(r=>({...r,tiers:Array.isArray(r.tiers)?r.tiers.map(t=>({...t})):[]})),targetQty:prev?.targetQty??(Number(c.targetQty)||0),productQuantities:merged,quantity:round2(merged.reduce((sum,x)=>sum+x.quantity,0)),active:prev?.active??active,sourceLiqIds:[...oldIds,...freshEntries.map(x=>x.id)],archivedAt:new Date().toISOString()};
+  if(idx>=0)next[idx]=record;else next.push(record);changed=true;
+ }));
+ if(changed)localStorage.setItem('glp_bonus_month_archive_v1',JSON.stringify(next));
+}
+function performMonthReset(){
+ if(normReset($('resetConfirmWord').value)!=='BORRAR'){
+  $('resetStatus').textContent='Escribe exactamente BORRAR para habilitar el reinicio.';return;
+ }
+ if(!confirm('¿Iniciar un nuevo mes? Se descargará un respaldo y se borrarán las liquidaciones, cobranzas históricas, recojos y seguimientos. Se conservarán clientes, zonas, responsables y los saldos pendientes de crédito y balones.'))return;
+ try{archiveBonusBeforeReset();}catch(err){$('resetStatus').textContent='No se pudo guardar el avance de bonificaciones antes del reinicio. No se borró ninguna información. Detalle: '+err.message;return;}
+ const previous={};const allKeys=[];
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('glp_')){allKeys.push(k);previous[k]=localStorage.getItem(k);}}
+ if(!allKeys.length){$('resetStatus').textContent='No hay información del sistema para reiniciar.';return;}
+ const creditOpening=currentCreditOpening();
+ const cylinderOpening=currentCylinderOpening();
+ // Ensure the previous state is backed up before modifying storage.
+ try{
+  downloadJsonSnapshot(previous,'respaldo_GLP_antes_de_reinicio');
+  localStorage.setItem('glp_opening_balances_v1',JSON.stringify(creditOpening));
+  localStorage.setItem('glp_cylinder_opening_v1',JSON.stringify(cylinderOpening));
+  ['glp_liquidations_v2','glp_cylinder_movements_v1','glp_cylinder_followups_v1','glp_prevention_followups_v1'].forEach(k=>localStorage.removeItem(k));
+  $('resetConfirmWord').value='';
+  $('resetMonth').disabled=true;$('resetMonth').style.opacity='.55';
+  $('resetStatus').textContent='Mes reiniciado correctamente. Respaldo automático descargado. Se conservaron '+creditOpening.length+' saldos de crédito y '+cylinderOpening.length+' saldos de balones, junto con la base de clientes, zonas, responsables y las condiciones e historial de bonificaciones.';
+  $('status').textContent='Reinicio mensual completado. Se conservaron los saldos pendientes y la base maestra.';
+  try{parent.postMessage('glp-backup-restored','*');parent.postMessage('glp-liquidation-updated','*');parent.postMessage('glp-cylinder-updated','*');parent.postMessage('glp-prevention-updated','*')}catch(e){}
+ }catch(err){
+  try{
+   Object.keys(previous).forEach(k=>localStorage.removeItem(k));
+   Object.entries(previous).forEach(([k,v])=>localStorage.setItem(k,v));
+  }catch(rollbackError){}
+  $('resetStatus').textContent='No se pudo completar el reinicio. Se intentó restaurar la información previa. Detalle: '+err.message;
+ }
+}
+$('resetConfirmWord').addEventListener('input',()=>{
+ const enabled=normReset($('resetConfirmWord').value)==='BORRAR';
+ $('resetMonth').disabled=!enabled;$('resetMonth').style.opacity=enabled?'1':'.55';
+ $('resetMonth').style.cursor=enabled?'pointer':'not-allowed';
+});
+$('resetMonth').onclick=performMonthReset;
+
+
+</script></body></html>

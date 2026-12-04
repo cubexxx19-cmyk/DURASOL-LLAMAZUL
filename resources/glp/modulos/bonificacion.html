@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonificaciones | DURASOL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f5f8;color:#24364b;font:12px Arial,sans-serif}
+h1{font-size:21px;margin:0 0 5px;color:#18324d}.sub{color:#718096;margin-bottom:14px;line-height:1.45}
+.panel{background:#fff;border:1px solid #d8e0e8;border-radius:9px;padding:14px;margin-bottom:13px}
+.tabs,.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+button{border:1px solid #cbd5e1;background:#fff;color:#142b46;border-radius:6px;padding:8px 12px;font-weight:700;cursor:pointer}
+button.primary{background:#203d27;border-color:#203d27;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+button.danger{border-color:#efc2c2;color:#a12626;background:#fff}button.muted{background:#f1f5f9;color:#475569}
+label{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;color:#53657a;min-width:0}
+input,select,textarea{border:1px solid #cbd5e1;border-radius:6px;padding:9px 10px;min-width:0;width:100%;font:12px Arial;color:#24364b;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:#5b8bb8}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:13px}
+.card{background:#f8fafc;border:1px solid #dbe3eb;border-radius:8px;padding:11px;min-width:0}
+.card span{display:block;color:#66778a;font-size:10px;font-weight:700;margin-bottom:6px}.card b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{background:#142b46;color:#fff;padding:10px;border-radius:6px;text-align:center;font-weight:800;margin-bottom:12px;letter-spacing:.03em}
+.note{font-size:11px;color:#64748b;line-height:1.5;margin:8px 0 0}.hint{padding:10px 12px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:7px;color:#475569;line-height:1.5;margin:10px 0}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:950px}th{background:#eaf0f5;font-size:10px;padding:9px 7px;white-space:nowrap;color:#42556a}td{border-bottom:1px solid #e5eaf0;padding:8px 7px;text-align:center;white-space:nowrap;vertical-align:middle}tbody tr:hover{background:#fafcff}td.left,th.left{text-align:left}td b{color:#20344d}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.yes{background:#dcfce7;color:#166534;border:1px solid #86efac}.no{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.off{background:#e2e8f0;color:#475569;border:1px solid #cbd5e1}.partial{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}.done{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.progress{height:9px;background:#e5eaf0;border-radius:99px;overflow:hidden;min-width:100px}.progress>span{display:block;height:100%;background:#22965a;border-radius:99px}
+.client-picker{position:relative;min-width:250px}.suggestions{display:none;position:absolute;z-index:30;top:100%;left:0;right:0;max-height:240px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 9px 24px #0f172a22}.suggestions button{width:100%;display:block;text-align:left;border:0;border-bottom:1px solid #e5eaf0;border-radius:0;background:white;padding:10px 12px}.suggestions button:hover{background:#eff6ff}.suggestions small{display:block;color:#64748b;margin-top:3px;font-weight:400}
+.period{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eef4fa;border:1px solid #c7d6e6;border-radius:8px;padding:10px 12px;margin-bottom:13px}.period strong{color:#173b60}.period .date-range{color:#52667d;font-size:11px}
+.empty{padding:22px!important;text-align:center!important;color:#8793a2}
+.actions{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.actions button{padding:6px 9px;font-size:10px}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:#0f172a77;align-items:center;justify-content:center;padding:14px}.modal.show{display:flex}.modalbox{background:#fff;border-radius:12px;border:1px solid #cbd5e1;box-shadow:0 20px 55px #0003;width:min(520px,100%);padding:18px}.modalbox h2{margin:0 0 7px;font-size:18px;color:#18324d}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.history{margin-top:12px}.money{font-variant-numeric:tabular-nums}.muted-text{color:#718096}
+.product-options{display:flex;flex-wrap:wrap;gap:7px;max-height:116px;overflow:auto;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;min-height:40px}
+.product-choice{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:6px 8px;border:1px solid #d7e0ea;border-radius:6px;background:#f8fafc;color:#334155;font-size:11px;font-weight:700;cursor:pointer}
+.product-choice input{width:auto;margin:0;accent-color:#203d27}
+.product-empty{color:#718096;font-weight:400;font-size:11px;padding:3px}
+.rules-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+.rule-card{min-width:0;border:1px solid #d8e0e8;border-radius:8px;padding:11px;background:#fbfdff}
+.rule-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#18324d;font-size:13px;font-weight:800}
+.rule-card-head small{color:#64748b;font-size:10px;font-weight:600}
+.rule-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.rule-ind-target{display:none}
+.rule-tier-wrap{margin-top:9px;padding:9px;border:1px solid #dbe3eb;border-radius:7px;background:#fff}
+.rule-tier-wrap p{font-size:10px;color:#64748b;margin:0 0 7px;line-height:1.4}
+.rule-tier-table{width:100%;min-width:0;border-collapse:collapse}
+.rule-tier-table th,.rule-tier-table td{padding:5px 4px;border-bottom:1px solid #e5eaf0;text-align:left;font-size:10px;white-space:normal}
+.rule-tier-table th{background:#eef3f8;color:#42556a}
+.rule-tier-table input{padding:6px 7px;font-size:11px}.tier-empty td{padding:12px;color:#718096;text-align:center;font-size:11px}.rule-tier-table .tier-remove{width:30px;min-width:30px;padding:5px 0;font-size:15px;line-height:1;color:#a12626;border-color:#efc2c2}.tier-toolbar{display:flex;justify-content:flex-start;margin-top:8px}.tier-toolbar button{padding:7px 10px;font-size:11px}
+.rule-summary{display:flex;flex-direction:column;gap:3px;white-space:normal;text-align:left;min-width:130px}
+.rule-summary span{font-size:10px;line-height:1.35;color:#475569}
+.product-progress-list{display:flex;flex-direction:column;gap:6px;min-width:125px;white-space:normal;text-align:left}
+.product-progress-line{font-size:10px;color:#334155;line-height:1.35}
+.product-progress-line small{display:block;color:#64748b;font-size:9px;margin-top:2px}
+.product-progress-line .progress{height:6px;margin-top:3px;min-width:90px}
+@media(max-width:900px){.rules-editor{grid-template-columns:1fr}}
+@media(max-width:560px){.rule-fields{grid-template-columns:1fr}}
+
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){body{padding:9px}.panel{padding:10px}.grid,.grid.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card b{font-size:16px}.client-picker{min-width:100%}}
+</style>
+</head>
+<body>
+<h1>Control de bonificaciones</h1>
+<div class="sub">Define las condiciones por cliente y consulta el avance mensual usando las compras registradas en Liquidación diaria.</div>
+<div class="panel">
+ <div class="tabs"><button id="tabCondition" class="primary" type="button">Condición</button><button id="tabProgress" type="button">Avance</button></div>
+ <section id="conditionView">
+  <div class="bar">REGISTRAR CONDICIÓN DE BONIFICACIÓN</div>
+  <div class="grid">
+   <label class="client-picker">Cliente de la base de datos
+    <input id="clientSearch" type="text" placeholder="Buscar por nombre o código..." autocomplete="off">
+    <div id="clientOptions" class="suggestions"></div>
+    <input id="clientCode" type="hidden">
+   </label>
+   <div class="product-field"><span class="field-label">Productos que participan (puedes elegir varios)</span>
+    <div id="productOptions" class="product-options"><span class="product-empty">Primero selecciona un cliente</span></div>
+   </div>
+   <label>Forma de calcular la bonificación
+    <select id="calculationMode">
+     <option value="combined">Acumulado conjunto (SOLGAS + MÁS GAS suman)</option>
+     <option value="independent">Independiente por marca (cada producto por separado)</option>
+    </select>
+   </label>
+   <label id="combinedRuleModeWrap">Tipo de meta conjunta
+    <select id="combinedRuleMode"><option value="fixed">Cantidad fija</option><option value="tiers">Por rangos de cantidad</option></select>
+   </label>
+   <label id="combinedTargetWrap">Meta mensual conjunta (balones)
+    <input id="targetQty" type="number" min="1" step="1" value="">
+   </label>
+   <label id="combinedRateWrap">Bonificación única por balón (S/)
+    <input id="combinedRate" type="number" min="0.01" step="0.01" value="">
+   </label>
+   <label>Vigente desde (mes)
+    <input id="effectiveFrom" type="month">
+   </label>
+   <label>Estado de la condición
+    <select id="active"><option value="true">Activa</option><option value="false">Inactiva</option></select>
+   </label>
+  </div>
+  <div class="rule-tier-wrap" id="combinedTiersWrap" style="display:none">
+   <p><b>Rangos conjuntos:</b> se suman todos los productos seleccionados. Define el inicio, el fin y la bonificación de cada tramo. Deja «Hasta» vacío únicamente en el último rango para indicar «a más».</p>
+   <div class="tablewrap"><table class="rule-tier-table"><thead><tr><th>Desde (balones)</th><th>Hasta (balones)</th><th>Bonificación única por balón (S/)</th><th>Quitar</th></tr></thead><tbody id="combinedTierRows"></tbody></table></div>
+   <div class="tier-toolbar"><button id="addCombinedTier" type="button">+ Agregar rango</button></div>
+  </div>
+  <div class="bar" id="productRulesBar" style="margin-top:12px">CONFIGURAR BONIFICACIÓN POR CADA PRODUCTO</div>
+  <div id="productRulesEditor" class="rules-editor"><div class="product-empty">Selecciona uno o más productos para configurar sus bonificaciones.</div></div>
+  <div class="hint" id="calculationHint"><b>Acumulado conjunto:</b> SOLGAS + MÁS GAS + los demás productos seleccionados se suman para alcanzar una única meta. Al alcanzarla, se aplica una sola tarifa por balón a todo el total combinado.</div>
+  <div class="toolbar"><button id="saveCondition" class="primary" type="button">Guardar condición</button><button id="cancelEdit" class="muted" type="button" style="display:none">Cancelar edición</button><span id="conditionMsg" class="note" aria-live="polite"></span></div>
+  <div class="bar" style="margin-top:14px">CONDICIONES REGISTRADAS</div>
+  <div class="tablewrap"><table style="min-width:760px"><thead><tr><th>CÓDIGO</th><th class="left">CLIENTE</th><th>PRODUCTOS</th><th>META / RANGO</th><th>BONIFICACIÓN POR BALÓN</th><th>VIGENTE DESDE</th><th>ESTADO</th><th>ACCIONES</th></tr></thead><tbody id="conditionRows"></tbody></table></div>
+ </section>
+ <section id="progressView" style="display:none">
+  <div class="toolbar" style="align-items:end">
+   <label style="min-width:190px">Consultar mes<input id="month" type="month"></label>
+   <label style="min-width:210px">Filtrar cliente<select id="clientFilter"><option value="">Todos los clientes</option></select></label>
+   <button id="refreshProgress" class="primary" type="button">Actualizar avance</button>
+  </div>
+  <div class="period"><strong id="periodTitle">Periodo mensual</strong><span class="date-range" id="periodRange">Desde — hasta —</span></div>
+  <div class="bar">AVANCE MENSUAL POR CLIENTE</div>
+  <div class="tablewrap"><table style="min-width:1150px"><thead><tr><th class="left">CLIENTE</th><th>PRODUCTOS</th><th>COMPRAS DEL MES</th><th>META / ESCALA</th><th style="min-width:150px">AVANCE POR PRODUCTO</th><th>BONIF. / BALÓN</th><th>BONIFICACIÓN GENERADA</th><th>CANJEADO</th><th>PENDIENTE</th><th>¿BONIFICA?</th><th>ACCIÓN</th></tr></thead><tbody id="progressRows"></tbody></table></div>
+  <div class="bar" style="margin-top:14px">HISTORIAL DE CANJES DEL MES</div>
+  <div class="tablewrap"><table style="min-width:900px"><thead><tr><th>FECHA</th><th class="left">CLIENTE</th><th>PRODUCTO(S)</th><th>IMPORTE</th><th>MEDIO</th><th>OBSERVACIÓN</th><th>ACCIÓN</th></tr></thead><tbody id="redemptionRows"></tbody></table></div>
+ </section>
+</div>
+<div id="redeemModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="redeemTitle">
+ <div class="modalbox">
+  <h2 id="redeemTitle">Registrar canje de bonificación</h2>
+  <p id="redeemDescription" class="note"></p>
+  <div class="grid two" style="margin-top:12px">
+   <label>Importe a canjear (S/)<input id="redeemAmount" type="number" min="0.01" step="0.01"></label>
+   <label>Fecha del canje<input id="redeemDate" type="date"></label>
+   <label>Medio de pago<select id="redeemMethod"><option value="Efectivo">Efectivo</option><option value="Yape / Plin">Yape / Plin</option><option value="Depósito">Depósito</option><option value="Nota de crédito">Nota de crédito</option><option value="Otro">Otro</option></select></label>
+   <label>Observación (opcional)<input id="redeemNote" type="text" maxlength="180" placeholder="N.º de operación, detalle, etc."></label>
+  </div>
+  <div class="hint" id="redeemLimit"></div>
+  <div class="modal-actions"><button id="cancelRedeem" type="button" class="muted">Cancelar</button><button id="confirmRedeem" type="button" class="primary">Guardar canje</button></div>
+ </div>
+</div>
+<script>
+
+const $=id=>document.getElementById(id);
+const KEYS={conditions:'glp_bonus_conditions_v1',redemptions:'glp_bonus_redemptions_v1',archives:'glp_bonus_month_archive_v1',clients:'glp_clients_v3',liquidations:'glp_liquidations_v2'};
+const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}};
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+const normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+const money=n=>'S/ '+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qtyFmt=n=>(Number(n)||0).toLocaleString('es-PE',{maximumFractionDigits:0});
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+const numOrBlank=v=>(v===undefined||v===null||String(v).trim()==='')?'':(Number.isFinite(Number(v))?Number(v):'');
+const inputNumber=v=>(v===undefined||v===null||String(v).trim()==='')?'':String(v);
+const currentMonth=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DEFAULT_TIERS=[];
+$('month').value=currentMonth();$('effectiveFrom').value=currentMonth();$('redeemDate').value=today();
+let clients=[],conditions=[],redemptions=[],archives=[],liquidations=[],editingId=null,redeemingItem=null,draftRules={},combinedRuleDraft={mode:'fixed',targetQty:'',rate:'',tiers:[]};
+function loadData(){
+ clients=read(KEYS.clients,[]);if(!Array.isArray(clients))clients=[];
+ conditions=read(KEYS.conditions,[]);if(!Array.isArray(conditions))conditions=[];
+ redemptions=read(KEYS.redemptions,[]);if(!Array.isArray(redemptions))redemptions=[];
+ archives=read(KEYS.archives,[]);if(!Array.isArray(archives))archives=[];
+ liquidations=read(KEYS.liquidations,[]);if(!Array.isArray(liquidations))liquidations=[];
+}
+function clientByCode(code){const k=normCode(code);return clients.find(c=>normCode(c.code)===k)||null}
+function clientAlias(c){return String(c?.alias??c?.knownAs??c?.known_as??'').trim()}
+function clientGroups(){
+ const parent=clients.map((_,i)=>i),find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i},join=(a,b)=>{const x=find(a),y=find(b);if(x!==y)parent[y]=x};
+ const byName=new Map(),byAlias=new Map();
+ clients.forEach((c,i)=>{const n=norm(c.name);if(n){if(!byName.has(n))byName.set(n,[]);byName.get(n).push(i)}});
+ clients.forEach((c,i)=>{const a=norm(clientAlias(c));if(!a)return;if(byAlias.has(a))join(i,byAlias.get(a));else byAlias.set(a,i);(byName.get(a)||[]).forEach(j=>join(i,j))});
+ const buckets=new Map();clients.forEach((c,i)=>{const k=find(i);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(c)});
+ return [...buckets.values()].map(records=>{const aliases=records.map(clientAlias).filter(Boolean),alias=aliases[0]||'';return {records,alias,primary:records[0],codes:[...new Map(records.map(c=>[normCode(c.code),String(c.code||'').trim()]).filter(x=>x[0])).values()]}});
+}
+function clientGroupForCode(code){const key=normCode(code);return clientGroups().find(g=>g.records.some(c=>normCode(c.code)===key))||null}
+function clientLabel(c){const g=clientGroupForCode(c?.code);return `${g?.alias||c?.name||'Sin nombre'} · Código ${c?.code||'—'}`}
+function productList(c){return [...new Set((Array.isArray(c?.products)?c.products:[]).map(p=>String(typeof p==='string'?p:(p?.name||p?.product||p?.label||'')).trim()).filter(Boolean))]}
+function productListForGroup(group){const map=new Map();(group?.records||[]).forEach(c=>productList(c).forEach(p=>{if(!map.has(norm(p)))map.set(norm(p),p)}));return [...map.values()]}
+function conditionClientCodes(c){
+ const map=new Map(),add=v=>{const k=normCode(v);if(k&&!map.has(k))map.set(k,String(v).trim())};
+ add(c?.clientCode);(Array.isArray(c?.clientCodes)?c.clientCodes:[]).forEach(add);
+ const alias=norm(c?.clientAlias||'');if(alias)clients.forEach(x=>{if(norm(clientAlias(x))===alias||norm(x.name)===alias)add(x.code)});
+ const group=clientGroupForCode(c?.clientCode);(group?.codes||[]).forEach(add);
+ return [...map.values()];
+}
+function clientMatchesCondition(c,code){const key=normCode(code);return !!key&&conditionClientCodes(c).some(v=>normCode(v)===key)}
+function conditionClientName(c){const alias=String(c?.clientAlias||'').trim();return alias||clientByCode(c?.clientCode)?.name||c?.clientName||'Cliente'}
+function conditionClientDetail(c){const codes=conditionClientCodes(c),members=codes.map(clientByCode).filter(Boolean),responsibles=[...new Set(members.map(x=>x.responsible).filter(Boolean))];return codes.length>1?`Unificado · Códigos ${codes.join(', ')}${responsibles.length?' · '+responsibles.join(' / '):''}`:(responsibles[0]||c?.responsible||'')}
+let selectedClientCodes=[],selectedClientAlias='';
+function ruleProducts(c){
+ if(Array.isArray(c?.productRules)&&c.productRules.length)return [...new Set(c.productRules.map(r=>String(r.product||'').trim()).filter(Boolean))];
+ const raw=Array.isArray(c?.products)?c.products:(c?.product?[c.product]:[]);
+ return [...new Set(raw.map(p=>String(typeof p==='string'?p:(p?.name||p?.product||'')).trim()).filter(Boolean))];
+}
+function cloneTiers(tiers){
+ const source=Array.isArray(tiers)?tiers:[];
+ return source.map((t,i)=>{
+  const minQty=numOrBlank(t?.minQty);
+  let maxQty;
+  if(Object.prototype.hasOwnProperty.call(t||{},'maxQty'))maxQty=(t.maxQty===null||t.maxQty==='')?null:numOrBlank(t.maxQty);
+  else maxQty=source[i+1]&&source[i+1].minQty!==''&&source[i+1].minQty!==undefined?Number(source[i+1].minQty)-1:null;
+  return {minQty,maxQty,rate:numOrBlank(t?.rate)};
+ });
+}
+function tierRangeLabel(tiers,index){const sorted=cloneTiers(tiers),t=sorted[index];if(!t)return '—';return `${qtyFmt(t.minQty)} a ${t.maxQty===null?'más':qtyFmt(t.maxQty)}`}
+function appendTierRange(tiers){
+ return [...cloneTiers(tiers),{minQty:'',maxQty:'',rate:''}];
+}
+function normalizedCombinedRule(rule={}){const mode=rule.mode==='tiers'?'tiers':'fixed';const target=numOrBlank(rule.targetQty),rate=numOrBlank(rule.rate);return {mode,targetQty:target===''?'':Math.max(1,Math.floor(target)),rate,tiers:cloneTiers(rule.tiers)}}
+function combinedRuleForCondition(c){
+ if(c?.combinedRule)return normalizedCombinedRule(c.combinedRule);
+ const first=(Array.isArray(c?.productRules)?c.productRules:[])[0]||{};
+ return normalizedCombinedRule({mode:first.mode==='tiers'?'tiers':'fixed',targetQty:c?.targetQty??first.targetQty??'',rate:first.rate??c?.rate??'',tiers:first.tiers});
+}
+function normalizedRule(product,rule={}){
+ const mode=rule.mode==='tiers'?'tiers':'fixed';
+ const target=numOrBlank(rule.targetQty),rate=numOrBlank(rule.rate);return {product,mode,targetQty:target===''?'':Math.max(1,Math.floor(target)),rate,tiers:cloneTiers(rule.tiers)};
+}
+function legacyRulesForEdit(c){
+ const products=ruleProducts(c);
+ return products.map(product=>normalizedRule(product,{mode:'fixed',targetQty:c.targetQty??'',rate:c.rate??''}));
+}
+function selectedProducts(){return [...$('productOptions').querySelectorAll('input[data-product]:checked')].map(x=>x.value)}
+function findArchive(conditionId,month){return archives.find(a=>a.conditionId===conditionId&&a.month===month)||null}
+function liquidationIdentity(liq,index=0){const explicit=String(liq?.id||liq?.createdAt||'').trim();if(explicit)return explicit;const date=String(liq?.saleDate||liq?.liqDate||'').slice(0,10),driver=norm(liq?.driver||''),sig=(Array.isArray(liq?.rows)?liq.rows:[]).map(r=>[normCode(r.code),norm(r.product),r.sacados??r.qty??'',r.vacios??'',r.total??''].join(':')).join('|');return `legacy:${date}:${driver}:${sig}:${index}`;}
+function ruleActiveForMonth(c,month){if(month<String(c.effectiveFrom||''))return false;if(c.active!==false)return true;if(c.inactiveFrom&&month<String(c.inactiveFrom))return true;return false}
+function conditionQty(c,month,excludedIds=new Set(),products=ruleProducts(c)){
+ let total=0;const accepted=new Set(products.map(norm));
+ liquidations.forEach((liq,index)=>{
+  const date=String(liq.saleDate||liq.liqDate||'').slice(0,10),id=liquidationIdentity(liq,index);
+  if(!date.startsWith(month)||excludedIds.has(id))return;
+  (Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{if(!clientMatchesCondition(c,r.code)||!accepted.has(norm(r.product))||(Number(r.price)||0)<=0)return;total+=Math.max(0,Number(r.sacados??r.qty)||0)});
+ });return total;
+}
+function quantitiesFromLiquidations(c,list,products){
+ const totals=new Map(products.map(p=>[norm(p),0]));
+ list.forEach(liq=>(Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{
+  const key=norm(r.product);if(!clientMatchesCondition(c,r.code)||!totals.has(key)||(Number(r.price)||0)<=0)return;
+  totals.set(key,round2(totals.get(key)+Math.max(0,Number(r.sacados??r.qty)||0)));
+ }));
+ return products.map(product=>({product,quantity:totals.get(norm(product))||0}));
+}
+function liveProductQuantities(c,month,excludedIds,rules){
+ const products=rules.map(r=>r.product),included=new Set(excludedIds||[]);
+ const matching=liquidations.filter((liq,index)=>{
+  const date=String(liq.saleDate||liq.liqDate||'').slice(0,10),id=liquidationIdentity(liq,index);
+  return date.startsWith(month)&&!included.has(id);
+ });
+ return quantitiesFromLiquidations(c,matching,products);
+}
+function archiveMonth(month){
+ if(!month)return;
+ const next=[...archives];let changed=false;
+ conditions.forEach(c=>{
+  if(month<String(c.effectiveFrom||''))return;
+  const idx=next.findIndex(a=>a.conditionId===c.id&&a.month===month),prev=idx>=0?next[idx]:null;
+  // Existing legacy archives keep their original aggregate calculation and historical values.
+  if(prev&&!Array.isArray(prev.productQuantities))return;
+  const active=prev?prev.active!==false:ruleActiveForMonth(c,month);if(!active&&!prev)return;
+  const oldIds=new Set(prev?.sourceLiqIds||[]);
+  const freshEntries=liquidations.map((liq,index)=>({liq,id:liquidationIdentity(liq,index)})).filter(x=>String(x.liq.saleDate||x.liq.liqDate||'').slice(0,7)===month&&!oldIds.has(x.id));
+  const fresh=freshEntries.map(x=>x.liq);
+  if(!Array.isArray(c.productRules)||!c.productRules.length){
+   const products=Array.isArray(prev?.products)&&prev.products.length?prev.products:(prev?.product?[prev.product]:ruleProducts(c));
+   const addQty=conditionQtyFromList(c,fresh,products);if(addQty<=0&&!prev)return;
+   const sourceLiqIds=[...oldIds,...freshEntries.map(x=>x.id)];
+   const record={conditionId:c.id,month,clientCode:c.clientCode,clientCodes:conditionClientCodes(c),clientAlias:c.clientAlias||'',clientName:c.clientName,products,product:products.join(' + '),targetQty:prev?.targetQty??Number(c.targetQty),rate:prev?.rate??Number(c.rate),active:prev?.active??active,quantity:round2((Number(prev?.quantity)||0)+addQty),sourceLiqIds,archivedAt:new Date().toISOString()};
+   if(idx>=0)next[idx]=record;else next.push(record);changed=true;return;
+  }
+  const rules=prev?.productRules?.length?prev.productRules:c.productRules;
+  const products=rules.map(r=>r.product),freshQuantities=quantitiesFromLiquidations(c,fresh,products);
+  const oldQuantities=Array.isArray(prev?.productQuantities)?prev.productQuantities:products.map(product=>({product,quantity:0}));
+  const merged=products.map(product=>{
+   const old=oldQuantities.find(x=>norm(x.product)===norm(product));
+   const add=freshQuantities.find(x=>norm(x.product)===norm(product));
+   return {product,quantity:round2((Number(old?.quantity)||0)+(Number(add?.quantity)||0))};
+  });
+  const added=freshQuantities.reduce((s,x)=>s+(Number(x.quantity)||0),0);if(added<=0&&!prev)return;
+  const sourceLiqIds=[...oldIds,...freshEntries.map(x=>x.id)];
+  const record={conditionId:c.id,month,clientCode:c.clientCode,clientCodes:conditionClientCodes(c),clientAlias:c.clientAlias||'',clientName:c.clientName,products,product:products.join(' + '),calculationMode:prev?.calculationMode||c.calculationMode||'combined',combinedRule:prev?.combinedRule||c.combinedRule||null,productRules:rules.map(r=>({...r,tiers:cloneTiers(r.tiers)})),targetQty:prev?.targetQty??(Number(c.targetQty)||0),productQuantities:merged,quantity:round2(merged.reduce((s,x)=>s+x.quantity,0)),active:prev?.active??active,sourceLiqIds,archivedAt:new Date().toISOString()};
+  if(idx>=0)next[idx]=record;else next.push(record);changed=true;
+ });
+ if(changed){archives=next;write(KEYS.archives,archives)}
+}
+function conditionQtyFromList(c,list,products=ruleProducts(c)){
+ let total=0;const accepted=new Set(products.map(norm));
+ list.forEach(liq=>(Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{if(!clientMatchesCondition(c,r.code)||!accepted.has(norm(r.product))||(Number(r.price)||0)<=0)return;total+=Math.max(0,Number(r.sacados??r.qty)||0)}));return total;
+}
+function archiveClosedMonths(){const now=currentMonth();const months=[...new Set(liquidations.map(l=>String(l.saleDate||l.liqDate||'').slice(0,7)).filter(m=>/^\d{4}-\d{2}$/.test(m)&&m<now))];months.forEach(archiveMonth)}
+function monthRange(month){if(!/^\d{4}-\d{2}$/.test(month||''))return null;const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate();return {start:`${y}-${String(m).padStart(2,'0')}-01`,end:`${y}-${String(m).padStart(2,'0')}-${String(last).padStart(2,'0')}`}}
+function monthTitle(month){const [y,m]=month.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es-PE',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}
+function tierForQuantity(rule,qty){const tiers=cloneTiers(rule.tiers).sort((a,b)=>Number(a.minQty)-Number(b.minQty));return tiers.reverse().find(t=>qty>=t.minQty&&(t.maxQty===null||qty<=t.maxQty))||null}
+function nextTierThreshold(rule,qty){return cloneTiers(rule.tiers).find(t=>t.minQty>qty)?.minQty||null}
+function currentRuleItem(c,month){
+ const a=findArchive(c.id,month);
+ const active=a?a.active!==false:ruleActiveForMonth(c,month);
+ // Backward compatibility: do not reinterpret conditions created with the former shared target/rate model.
+ if(!Array.isArray(c.productRules)||!c.productRules.length|| (a&&!Array.isArray(a.productQuantities))){
+  const products=Array.isArray(a?.products)&&a.products.length?a.products:(a?.product?[a.product]:ruleProducts(c));
+  const included=new Set(a?.sourceLiqIds||[]),liveQty=conditionQty(c,month,included,products);
+  const soldQty=round2((Number(a?.quantity)||0)+liveQty),target=Number(a?.targetQty??c.targetQty)||0,rate=Number(a?.rate??c.rate)||0;
+  const eligible=active&&target>0&&soldQty>=target,generated=eligible?round2(soldQty*rate):0;
+  const redeemed=round2(redemptions.filter(r=>r.conditionId===c.id&&r.month===month).reduce((s,r)=>s+(Number(r.amount)||0),0)),pending=round2(Math.max(0,generated-redeemed));
+  const percent=target>0?Math.min(100,soldQty/target*100):0;
+  const rateHtml=`<div class="rule-summary"><span>${money(rate)} por balón</span></div>`;
+  const targetHtml=`<div class="rule-summary"><span>Meta: ${qtyFmt(target)} balones</span></div>`;
+  const progressHtml=`<div class="product-progress-list"><div class="product-progress-line"><b>${qtyFmt(soldQty)} / ${qtyFmt(target)} balones</b><div class="progress"><span style="width:${percent}%"></span></div><small>${percent.toFixed(1)}% de la meta</small></div></div>`;
+  return {...c,products,productLabel:products.join(' + '),month,archive:a,quantity:soldQty,target,rate,active,eligible,generated,redeemed,pending,percent,targetHtml,rateHtml,progressHtml,legacy:true};
+ }
+ const rules=a?.productRules?.length?a.productRules:c.productRules;
+ const calculationMode=(a?.calculationMode||c.calculationMode)==='independent'?'independent':'combined';
+ const included=new Set(a?.sourceLiqIds||[]),archiveQty=Array.isArray(a?.productQuantities)?a.productQuantities:[];
+ const liveQty=liveProductQuantities(c,month,included,rules);
+ const rawLines=rules.map(rule=>{
+  const archived=archiveQty.find(x=>norm(x.product)===norm(rule.product)),live=liveQty.find(x=>norm(x.product)===norm(rule.product));
+  return {rule,product:rule.product,quantity:round2((Number(archived?.quantity)||0)+(Number(live?.quantity)||0))};
+ });
+ const totalQty=round2(rawLines.reduce((s,x)=>s+x.quantity,0)),target=Math.max(0,Number(a?.targetQty??c.targetQty)||0);
+ // New combined conditions use ONE shared target/range and ONE rate for all selected products.
+ // Old closed-month archives without combinedRule keep their original per-product behavior.
+ if(calculationMode==='combined'&&(!a||a.combinedRule)){
+  const shared=normalizedCombinedRule(a?.combinedRule||c.combinedRule||combinedRuleForCondition(c));
+  const tiers=cloneTiers(shared.tiers),selectedTier=shared.mode==='tiers'?tierForQuantity({tiers},totalQty):null;
+  const next=shared.mode==='tiers'?nextTierThreshold({tiers},totalQty):null;
+  const first=tiers[0],rate=shared.mode==='tiers'?(Number(selectedTier?.rate)||0):(Number(shared.rate)||0);
+  const threshold=shared.mode==='fixed'?shared.targetQty:(selectedTier?(next||selectedTier.minQty):(first?.minQty||0));
+  const eligible=active&&(shared.mode==='fixed'?totalQty>=shared.targetQty:!!selectedTier);
+  const percent=threshold>0?Math.min(100,totalQty/threshold*100):(totalQty>0?100:0);
+  const generated=eligible?round2(totalQty*rate):0;
+  const lines=rawLines.map(({product,quantity})=>({product,mode:shared.mode,quantity,target:threshold,rate,eligible,generated:eligible?round2(quantity*rate):0,percent,tierMin:selectedTier?.minQty||null,nextTier:next,calculationQty:totalQty}));
+  const redeemed=round2(redemptions.filter(r=>r.conditionId===c.id&&r.month===month).reduce((s,r)=>s+(Number(r.amount)||0),0));
+  const pending=round2(Math.max(0,generated-redeemed));
+  const range=shared.mode==='tiers'&&selectedTier?`Rango actual: ${tierRangeLabel(tiers,tiers.findIndex(t=>t.minQty===selectedTier.minQty))} balones`:(shared.mode==='tiers'?'Todavía no alcanza el primer rango':`Meta fija: ${qtyFmt(shared.targetQty)} balones`);
+  const tiersSummary=shared.mode==='tiers'?tiers.map((t,i)=>`${tierRangeLabel(tiers,i)}: ${money(t.rate)}`).join(' · '):'';
+  const targetHtml=`<div class="rule-summary"><span><b>Acumulado conjunto</b></span><span>${esc(range)}</span><span>Total del mes: ${qtyFmt(totalQty)} balones</span>${shared.mode==='tiers'?`<span>${esc(tiersSummary)}</span>`:''}</div>`;
+  const rateHtml=`<div class="rule-summary"><span><b>Todos los productos:</b> ${rate>0?money(rate)+' / balón':'sin nivel todavía'}</span><span>La misma tarifa se aplica al total combinado.</span></div>`;
+  const progressHtml=`<div class="product-progress-list"><div class="product-progress-line"><b>Total combinado: ${qtyFmt(totalQty)} balones</b><div class="progress"><span style="width:${percent}%"></span></div><small>${shared.mode==='fixed'?`${percent.toFixed(1)}% de la meta fija (${qtyFmt(shared.targetQty)})`:(selectedTier?(next?`${percent.toFixed(1)}% de avance hacia el siguiente rango`:'Alcanzó el rango máximo de bonificación'):`${percent.toFixed(1)}% para alcanzar el primer rango (${qtyFmt(first?.minQty||0)})`)}</small></div>${lines.map(x=>`<div class="product-progress-line"><b>${esc(x.product)}: ${qtyFmt(x.quantity)} balones</b><small>${rate>0?money(rate)+' por balón · tarifa común aplicada':shared.mode==='tiers'?'Todavía no alcanza el primer rango':'Aún no alcanza la meta conjunta'}</small></div>`).join('')}</div>`;
+  return {...c,calculationMode,combinedRule:shared,products:lines.map(x=>x.product),productLabel:lines.map(x=>x.product).join(' + '),productLines:lines,month,archive:a,quantity:totalQty,target:threshold,active,eligible:eligible&&generated>0,generated,redeemed,pending,targetHtml,rateHtml,progressHtml,rate,percent,legacy:false};
+ }
+ const lines=rawLines.map(({rule,product,quantity})=>{
+  const independentQty=calculationMode==='independent'?quantity:totalQty;
+  if(rule.mode==='tiers'){
+   const tier=tierForQuantity(rule,independentQty),next=nextTierThreshold(rule,independentQty),first=cloneTiers(rule.tiers).sort((a,b)=>a.minQty-b.minQty)[0];
+   const threshold=tier?next:(first?.minQty||0),percent=threshold?Math.min(100,independentQty/threshold*100):(independentQty>0?100:0);
+   const rate=tier?Number(tier.rate)||0:0,eligible=active&&!!tier,generated=eligible?round2(quantity*rate):0;
+   return {product,mode:'tiers',quantity,target:threshold,rate,eligible,generated,percent,tierMin:tier?.minQty||null,nextTier:next,calculationQty:independentQty};
+  }
+  const rate=Number(rule.rate)||0,ruleTarget=calculationMode==='independent'?Math.max(0,Number(rule.targetQty)||0):target;
+  const eligible=active&&ruleTarget>0&&independentQty>=ruleTarget,generated=eligible?round2(quantity*rate):0,percent=ruleTarget>0?Math.min(100,independentQty/ruleTarget*100):0;
+  return {product,mode:'fixed',quantity,target:ruleTarget,rate,eligible,generated,percent,calculationQty:independentQty};
+ });
+ const generated=round2(lines.reduce((s,x)=>s+x.generated,0));
+ const redeemed=round2(redemptions.filter(r=>r.conditionId===c.id&&r.month===month).reduce((s,r)=>s+(Number(r.amount)||0),0));
+ const pending=round2(Math.max(0,generated-redeemed)),eligible=active&&generated>0;
+ const hasFixed=rules.some(r=>r.mode!=='tiers');
+ const targetHtml=calculationMode==='combined'
+  ?`<div class="rule-summary"><span><b>Acumulado conjunto</b></span><span>${hasFixed?'Meta conjunta: '+qtyFmt(target)+' balones':'Escala aplicada a la suma de productos'}</span><span>Total del mes: ${qtyFmt(totalQty)} balones</span></div>`
+  :`<div class="rule-summary"><span><b>Independiente por marca</b></span>${lines.map(x=>`<span>${esc(x.product)}: ${x.mode==='fixed'?'meta '+qtyFmt(x.target)+' balones':'escala propia'} · ${qtyFmt(x.quantity)} vendidos</span>`).join('')}</div>`;
+ const rateHtml='<div class="rule-summary">'+lines.map(x=>`<span><b>${esc(x.product)}:</b> ${x.rate>0?money(x.rate)+' / balón':'sin nivel todavía'}</span>`).join('')+'</div>';
+ const overallPercent=calculationMode==='combined'?(hasFixed&&target>0?Math.min(100,totalQty/target*100):(lines.length?Math.max(...lines.map(x=>x.percent)):0)):(lines.length?Math.max(...lines.map(x=>x.percent)):0);
+ const overallLabel=calculationMode==='combined'?(hasFixed&&target>0?`${overallPercent.toFixed(1)}% de la meta conjunta (${qtyFmt(target)})`:'Avance total según escala combinada'):'El avance de cada marca se calcula por separado';
+ const progressHtml=calculationMode==='combined'
+  ?`<div class="product-progress-list"><div class="product-progress-line"><b>Total combinado: ${qtyFmt(totalQty)} balones</b><div class="progress"><span style="width:${overallPercent}%"></span></div><small>${overallLabel}</small></div>${lines.map(x=>`<div class="product-progress-line"><b>${esc(x.product)}: ${qtyFmt(x.quantity)} balones</b><small>${x.rate>0?money(x.rate)+' por balón aplicado a esta marca':x.mode==='tiers'?'Todavía no alcanza el primer nivel':'Aún no alcanza la meta conjunta'}</small></div>`).join('')}</div>`
+  :`<div class="product-progress-list">${lines.map(x=>`<div class="product-progress-line"><b>${esc(x.product)}: ${qtyFmt(x.quantity)} balones</b><div class="progress"><span style="width:${x.percent}%"></span></div><small>${x.rate>0?money(x.rate)+' por balón · '+x.percent.toFixed(1)+'% de su avance':x.mode==='tiers'?'No alcanza el primer nivel de esta marca':`No alcanza su meta de ${qtyFmt(x.target)} balones`}</small></div>`).join('')}</div>`;
+ return {...c,calculationMode,products:lines.map(x=>x.product),productLabel:lines.map(x=>x.product).join(' + '),productLines:lines,month,archive:a,quantity:totalQty,target,active,eligible,generated,redeemed,pending,targetHtml,rateHtml,progressHtml,rate:0,percent:overallPercent,legacy:false};
+}
+function getProgressItems(month){return conditions.filter(c=>month>=String(c.effectiveFrom||'')||!!findArchive(c.id,month)).map(c=>currentRuleItem(c,month)).sort((a,b)=>String(a.clientName||'').localeCompare(String(b.clientName||''),'es',{sensitivity:'base'}))}
+function storeConditions(){write(KEYS.conditions,conditions);notifyParent()}
+function storeRedemptions(){write(KEYS.redemptions,redemptions);notifyParent()}
+function notifyParent(){try{parent.postMessage('glp-bonus-updated','*')}catch(e){}}
+function renderClientOptions(){
+ const q=norm($('clientSearch').value),box=$('clientOptions');
+ const results=clientGroups().filter(g=>!q||norm(g.records.map(c=>[c.code,c.name,clientAlias(c),c.responsible,c.zone].join(' ')).join(' ')).includes(q)).slice(0,35);
+ box.innerHTML=results.map(g=>{const c=g.primary,label=g.alias||c.name||'Sin nombre',codes=g.codes.join(', '),names=[...new Set(g.records.map(x=>x.name).filter(Boolean))];const detail=g.records.length>1?`Unificado · Códigos ${codes} · ${names.join(' / ')}`:g.alias?`${c.name||'Sin nombre'} · Código ${c.code} · Alias: ${g.alias}`:`Código ${c.code} · ${c.responsible||'Sin responsable'}`;return `<button type="button" data-client-code="${esc(c.code)}"><b>${esc(label)}</b><small>${esc(detail)}</small></button>`}).join('')||(q?'<div class="empty">No se encontró ese cliente en la base.</div>':'');
+ box.style.display=$('clientSearch').value.trim()?'block':'none';
+}
+function ruleFromCard(card){
+ const product=card.dataset.product||'',mode=card.querySelector('[data-rule-mode]').value;
+ if(mode==='tiers'){
+  const tiers=[...card.querySelectorAll('[data-tier-row]')].map(row=>({minQty:numOrBlank(row.querySelector('[data-tier-min]').value),maxQty:row.querySelector('[data-tier-max]').value.trim()===''?null:numOrBlank(row.querySelector('[data-tier-max]').value),rate:numOrBlank(row.querySelector('[data-tier-rate]').value)}));
+  return {product,mode,tiers};
+ }
+ return {product,mode:'fixed',targetQty:numOrBlank(card.querySelector('[data-rule-target]').value),rate:numOrBlank(card.querySelector('[data-rule-rate]').value)};
+}
+function captureDraftRules(){
+ $('productRulesEditor').querySelectorAll('[data-rule-card]').forEach(card=>{const rule=ruleFromCard(card);draftRules[norm(rule.product)]=rule});
+}
+function captureCombinedDraft(){
+ if(!$('combinedRuleMode'))return;
+ const mode=$('combinedRuleMode').value==='tiers'?'tiers':'fixed';
+ if(mode==='tiers'){
+  const tiers=[...$('combinedTierRows').querySelectorAll('[data-combined-tier-row]')].map(row=>({minQty:numOrBlank(row.querySelector('[data-combined-tier-min]').value),maxQty:row.querySelector('[data-combined-tier-max]').value.trim()===''?null:numOrBlank(row.querySelector('[data-combined-tier-max]').value),rate:numOrBlank(row.querySelector('[data-combined-tier-rate]').value)}));
+  combinedRuleDraft={...combinedRuleDraft,mode,tiers};
+ }else combinedRuleDraft={...combinedRuleDraft,mode,targetQty:numOrBlank($('targetQty').value),rate:numOrBlank($('combinedRate').value)};
+}
+function renderCombinedTiers(){
+ const tiers=cloneTiers(combinedRuleDraft.tiers);
+ $('combinedTierRows').innerHTML=tiers.length?tiers.map((t,i)=>`<tr data-combined-tier-row><td><input data-combined-tier-min type="number" min="1" step="1" value="${esc(inputNumber(t.minQty))}" aria-label="Desde balones"></td><td><input data-combined-tier-max type="number" min="1" step="1" value="${esc(inputNumber(t.maxQty))}" placeholder="A más" aria-label="Hasta balones"></td><td><input data-combined-tier-rate type="number" min="0" step="0.01" value="${t.rate===''?'':esc(Number(t.rate).toFixed(2))}" aria-label="Bonificación por balón"></td><td><button type="button" class="danger tier-remove" data-remove-combined-tier="${i}" aria-label="Quitar rango" title="Quitar rango">×</button></td></tr>`).join(''):'<tr class="tier-empty"><td colspan="4">Todavía no agregaste rangos. Pulsa «+ Agregar rango» para definir los de este cliente.</td></tr>';
+ $('combinedTierRows').querySelectorAll('input').forEach(input=>input.addEventListener('input',captureCombinedDraft));
+ $('combinedTierRows').querySelectorAll('[data-remove-combined-tier]').forEach(button=>button.onclick=()=>{captureCombinedDraft();combinedRuleDraft.tiers.splice(Number(button.dataset.removeCombinedTier),1);renderCombinedTiers()});
+ $('addCombinedTier').onclick=()=>{captureCombinedDraft();combinedRuleDraft.tiers=appendTierRange(combinedRuleDraft.tiers);renderCombinedTiers()};
+}
+function updateCombinedRuleUi(){
+ const isTiers=$('combinedRuleMode').value==='tiers';
+ $('combinedTargetWrap').style.display=isTiers?'none':'flex';$('combinedRateWrap').style.display=isTiers?'none':'flex';$('combinedTiersWrap').style.display=isTiers?'block':'none';
+ if(isTiers)renderCombinedTiers();
+}
+function setCombinedRuleForm(rule){
+ combinedRuleDraft=normalizedCombinedRule(rule||{});
+ $('combinedRuleMode').value=combinedRuleDraft.mode;$('targetQty').value=inputNumber(combinedRuleDraft.targetQty);$('combinedRate').value=combinedRuleDraft.rate===''?'':Number(combinedRuleDraft.rate).toFixed(2);updateCombinedRuleUi();
+}
+function toggleRuleCard(card){const tiers=card.querySelector('[data-rule-mode]').value==='tiers',independent=$('calculationMode').value==='independent';card.querySelector('[data-fixed-fields]').style.display=tiers?'none':'grid';card.querySelector('[data-tier-wrap]').style.display=tiers?'block':'none';const target=card.querySelector('[data-ind-target]');if(target)target.style.display=independent&&!tiers?'flex':'none'}
+function renderProductRulesEditor(products){
+ const box=$('productRulesEditor');
+ if(!products.length){box.innerHTML='<div class="product-empty">Selecciona uno o más productos para configurar sus bonificaciones.</div>';return}
+ box.innerHTML=products.map(product=>{
+  const rule=normalizedRule(product,draftRules[norm(product)]||{}),tierRows=cloneTiers(rule.tiers);
+  return `<div class="rule-card" data-rule-card data-product="${esc(product)}"><div class="rule-card-head"><span>${esc(product)}</span><small>Configuración de esta marca</small></div><div class="rule-fields"><label>Tipo de bonificación<select data-rule-mode><option value="fixed" ${rule.mode==='fixed'?'selected':''}>Monto fijo por balón</option><option value="tiers" ${rule.mode==='tiers'?'selected':''}>Escala por cantidad mensual</option></select></label><div data-fixed-fields class="rule-fields"><label data-ind-target class="rule-ind-target">Meta mensual de esta marca<input data-rule-target type="number" min="1" step="1" value="${esc(inputNumber(rule.targetQty))}"></label><label>Bonificación por balón (S/)<input data-rule-rate type="number" min="0.01" step="0.01" value="${rule.rate===''?'':esc(Number(rule.rate).toFixed(2))}"></label></div></div><div data-tier-wrap class="rule-tier-wrap"><p>${$('calculationMode').value==='independent'?'El nivel se calcula solo con los balones vendidos de esta marca.':'El nivel se calcula con la suma de todos los productos seleccionados.'} Puedes repetir el límite entre rangos consecutivos (ej. 1,000–1,200 y 1,200–1,500); el valor compartido pertenece al rango que empieza en ese límite. Deja «Hasta» vacío solo en el último rango para indicar «a más».</p><div class="tablewrap"><table class="rule-tier-table"><thead><tr><th>Desde</th><th>Hasta</th><th>Bonificación (S/ por balón)</th><th>Quitar</th></tr></thead><tbody>${tierRows.length?tierRows.map((t,i)=>`<tr data-tier-row><td><input data-tier-min type="number" min="1" step="1" value="${esc(inputNumber(t.minQty))}" aria-label="Desde balones"></td><td><input data-tier-max type="number" min="1" step="1" value="${esc(inputNumber(t.maxQty))}" placeholder="A más" aria-label="Hasta balones"></td><td><input data-tier-rate type="number" min="0" step="0.01" value="${t.rate===''?'':esc(Number(t.rate).toFixed(2))}" aria-label="Bonificación por balón"></td><td><button type="button" class="danger tier-remove" data-remove-product-tier="${i}" aria-label="Quitar rango" title="Quitar rango">×</button></td></tr>`).join(''):'<tr class="tier-empty"><td colspan="4">Todavía no agregaste rangos. Usa «+ Agregar rango» para definir los de esta marca.</td></tr>'}</tbody></table></div><div class="tier-toolbar"><button type="button" data-add-product-tier>+ Agregar rango</button></div></div></div>`;
+ }).join('');
+ box.querySelectorAll('[data-rule-card]').forEach(card=>{
+  toggleRuleCard(card);
+  card.querySelector('[data-rule-mode]').addEventListener('change',()=>toggleRuleCard(card));
+  card.querySelectorAll('input').forEach(input=>input.addEventListener('input',()=>{const r=ruleFromCard(card);draftRules[norm(r.product)]=r}));
+  card.querySelector('[data-add-product-tier]').onclick=()=>{captureDraftRules();const key=norm(card.dataset.product),rule=draftRules[key]||normalizedRule(card.dataset.product,{});rule.tiers=appendTierRange(rule.tiers);draftRules[key]=rule;renderProductRulesEditor(selectedProducts())};
+  card.querySelectorAll('[data-remove-product-tier]').forEach(button=>button.onclick=()=>{captureDraftRules();const key=norm(card.dataset.product),rule=draftRules[key];if(!rule)return;rule.tiers.splice(Number(button.dataset.removeProductTier),1);renderProductRulesEditor(selectedProducts())});
+ });
+}
+function selectClient(code,selected=[],rules=[]){
+ const c=clientByCode(code),group=clientGroupForCode(code);if(!c||!group)return;
+ draftRules={};selectedClientCodes=[...group.codes];selectedClientAlias=group.alias||'';
+ (Array.isArray(rules)?rules:[]).forEach(r=>draftRules[norm(r.product)]={...r,tiers:cloneTiers(r.tiers)});
+ $('clientCode').value=c.code;$('clientSearch').value=`${group.alias||c.name||'Sin nombre'}${group.records.length>1?' · '+group.records.length+' registros unificados':' · Código '+c.code}`;$('clientOptions').style.display='none';
+ const products=productListForGroup(group),picked=new Set(selected.map(norm));
+ $('productOptions').innerHTML=products.map(p=>`<label class="product-choice"><input type="checkbox" data-product value="${esc(p)}" ${picked.has(norm(p))?'checked':''}><span>${esc(p)}</span></label>`).join('')||'<span class="product-empty">Este cliente no tiene productos registrados.</span>';
+ renderProductRulesEditor(selected);
+}
+$('clientSearch').addEventListener('input',()=>{$('clientCode').value='';selectedClientCodes=[];selectedClientAlias='';draftRules={};$('productOptions').innerHTML='<span class="product-empty">Selecciona un cliente para ver sus productos.</span>';$('productRulesEditor').innerHTML='<div class="product-empty">Selecciona un cliente para configurar sus bonificaciones.</div>';renderClientOptions()});
+$('clientSearch').addEventListener('focus',renderClientOptions);
+$('clientOptions').addEventListener('click',e=>{const b=e.target.closest('[data-client-code]');if(b)selectClient(b.dataset.clientCode)});
+$('productOptions').addEventListener('change',e=>{if(e.target.matches('input[data-product]')){captureDraftRules();renderProductRulesEditor(selectedProducts())}});
+document.addEventListener('click',e=>{if(!e.target.closest('.client-picker'))$('clientOptions').style.display='none'});
+function updateCalculationModeUi(){
+ const mode=$('calculationMode').value==='independent'?'independent':'combined',combined=mode==='combined';
+ $('combinedRuleModeWrap').style.display=combined?'flex':'none';
+ $('combinedTargetWrap').style.display=combined&&$('combinedRuleMode').value==='fixed'?'flex':'none';
+ $('combinedRateWrap').style.display=combined&&$('combinedRuleMode').value==='fixed'?'flex':'none';
+ $('combinedTiersWrap').style.display=combined&&$('combinedRuleMode').value==='tiers'?'block':'none';
+ $('productRulesBar').style.display=combined?'none':'block';$('productRulesEditor').style.display=combined?'none':'grid';
+ $('calculationHint').innerHTML=combined
+  ?'<b>Acumulado conjunto:</b> SOLGAS + MÁS GAS + los demás productos seleccionados se suman. Se alcanza una sola meta fija o un rango, y se aplica una única bonificación por balón a todo el total combinado. Ejemplo: 1,000 + 500 = 1,500 balones; con S/ 3.00 por balón, corresponde S/ 4,500.'
+  :'<b>Independiente por marca:</b> cada producto avanza por separado y conserva su propia meta fija o escala por rangos. Los balones de una marca no ayudan a otra marca a alcanzar su nivel.';
+ $('productRulesEditor').querySelectorAll('[data-rule-card]').forEach(toggleRuleCard);
+ if(combined&&$('combinedRuleMode').value==='tiers'&&!$('combinedTierRows').children.length)renderCombinedTiers();
+}
+function resetConditionForm(){editingId=null;draftRules={};selectedClientCodes=[];selectedClientAlias='';$('clientSearch').value='';$('clientCode').value='';$('productOptions').innerHTML='<span class="product-empty">Primero selecciona un cliente</span>';$('productRulesEditor').innerHTML='<div class="product-empty">Selecciona uno o más productos para configurar sus bonificaciones.</div>';$('calculationMode').value='combined';setCombinedRuleForm({mode:'fixed',targetQty:'',rate:'',tiers:[]});$('effectiveFrom').value=currentMonth();$('active').value='true';$('saveCondition').textContent='Guardar condición';$('cancelEdit').style.display='none';$('conditionMsg').textContent='';updateCalculationModeUi()}
+function parseRulesFromEditor(){captureDraftRules();const selected=selectedProducts();return selected.map(product=>{const card=[...$('productRulesEditor').querySelectorAll('[data-rule-card]')].find(x=>norm(x.dataset.product)===norm(product));return card?ruleFromCard(card):normalizedRule(product,draftRules[norm(product)]||{})})}
+function validateTierSchedule(tiers,label){
+ if(!Array.isArray(tiers)||!tiers.length)return `Agrega al menos un rango para ${label}.`;
+ const rows=cloneTiers(tiers);
+ for(let i=0;i<rows.length;i++){
+  const t=rows[i],prev=rows[i-1],min=Number(t.minQty),max=t.maxQty===null?null:Number(t.maxQty),rate=Number(t.rate);
+  if(t.minQty===''||!Number.isInteger(min)||min<1)return `Completa «Desde» con un entero mayor que cero en cada rango de ${label}.`;
+  if(t.maxQty!==null&&(!Number.isInteger(max)||max<min))return `Completa «Hasta» con un entero igual o mayor que «Desde» en cada rango de ${label}.`;
+  if(t.rate===''||!Number.isFinite(rate)||rate<0)return `Completa la bonificación por balón de cada rango de ${label} con un importe igual o mayor que cero.`;
+  if(prev&&prev.maxQty===null)return `El rango abierto «a más» de ${label} debe ser el último. Completa «Hasta» antes de agregar otro rango.`;
+  if(prev&&min<Number(prev.maxQty))return `Los rangos de ${label} se superponen. Revisa los límites: el inicio del nuevo rango no puede ser menor que el final del anterior.`;
+ }
+ return '';
+}
+function validateProductRules(rules,calculationMode){
+ for(const r of rules){
+  if(r.mode==='fixed'){
+   if(!Number.isFinite(r.rate)||r.rate<=0)return `La bonificación fija de ${r.product} debe ser mayor que cero.`;
+   if(calculationMode==='independent'&&(!Number.isInteger(r.targetQty)||r.targetQty<=0))return `La meta mensual de ${r.product} debe ser un número entero mayor que cero.`;
+  }else{const err=validateTierSchedule(r.tiers,r.product);if(err)return err}
+ }
+ return '';
+}
+function saveCondition(){
+ captureCombinedDraft();
+ const code=$('clientCode').value,c=clientByCode(code),group=clientGroupForCode(code),groupCodes=selectedClientCodes.length?selectedClientCodes:(group?.codes||[]),groupAlias=selectedClientAlias||group?.alias||'',products=selectedProducts(),effectiveFrom=$('effectiveFrom').value,calculationMode=$('calculationMode').value==='independent'?'independent':'combined';
+ if(!c||!group)return $('conditionMsg').textContent='Selecciona un cliente válido de la base de datos.';
+ if(!products.length)return $('conditionMsg').textContent='Selecciona al menos un producto.';
+ if(products.some(p=>!productListForGroup(group).some(x=>norm(x)===norm(p))))return $('conditionMsg').textContent='Hay un producto que no pertenece al cliente unificado. Vuelve a seleccionarlo.';
+ const productRules=parseRulesFromEditor();
+ if(calculationMode==='independent'){const validation=validateProductRules(productRules,'independent');if(validation)return $('conditionMsg').textContent=validation;}
+ const sharedRule=normalizedCombinedRule(combinedRuleDraft);
+ if(calculationMode==='combined'){
+  if(sharedRule.mode==='fixed'&&(!Number.isInteger(sharedRule.targetQty)||sharedRule.targetQty<=0))return $('conditionMsg').textContent='La meta conjunta debe ser un número entero mayor que cero.';
+  if(sharedRule.mode==='fixed'&&(!Number.isFinite(sharedRule.rate)||sharedRule.rate<=0))return $('conditionMsg').textContent='La bonificación conjunta debe ser mayor que cero.';
+  if(sharedRule.mode==='tiers'){const err=validateTierSchedule(sharedRule.tiers,'el acumulado conjunto');if(err)return $('conditionMsg').textContent=err;}
+ }
+ const savedTarget=calculationMode==='combined'&&sharedRule.mode==='fixed'?sharedRule.targetQty:0;
+ if(!/^\d{4}-\d{2}$/.test(effectiveFrom))return $('conditionMsg').textContent='Selecciona el mes desde el que rige la condición.';
+ archiveClosedMonths();
+ const selectedKeys=new Set(groupCodes.map(normCode));
+ const duplicate=conditions.find(x=>x.id!==editingId&&conditionClientCodes(x).some(v=>selectedKeys.has(normCode(v))));if(duplicate)return $('conditionMsg').textContent=`Este cliente o uno de sus códigos ya tiene una condición (código ${duplicate.clientCode}). Usa “Editar” en esa condición para incluir todos los registros unificados.`;
+ const old=conditions.find(x=>x.id===editingId),first=productRules[0];
+ const groupResponsibles=[...new Set(group.records.map(x=>x.responsible).filter(Boolean))].join(' / ');
+ const item={...(old||{}),id:old?.id||('bon-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)),clientCode:String(c.code),clientCodes:[...groupCodes],clientAlias:groupAlias,clientName:groupAlias||c.name||'',responsible:groupResponsibles||c.responsible||'',products,product:products.join(' + '),calculationMode,combinedRule:calculationMode==='combined'?{...sharedRule,tiers:cloneTiers(sharedRule.tiers)}:(old?.combinedRule||null),productRules:productRules.map(r=>({...r,tiers:cloneTiers(r.tiers)})),targetQty:savedTarget,rate:calculationMode==='combined'&&sharedRule.mode==='fixed'?sharedRule.rate:(first?.mode==='fixed'?first.rate:0),effectiveFrom,active:$('active').value==='true',inactiveFrom:$('active').value==='true'?null:(old?.inactiveFrom||currentMonth()),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+ conditions=old?conditions.map(x=>x.id===old.id?item:x):[...conditions,item];
+ storeConditions();renderConditions();renderClientFilter();renderProgress();resetConditionForm();$('conditionMsg').textContent='Condición guardada correctamente.';
+}
+function editCondition(id){
+ const c=conditions.find(x=>x.id===id);if(!c)return;
+ const rules=Array.isArray(c.productRules)&&c.productRules.length?c.productRules:legacyRulesForEdit(c);
+ editingId=id;$('calculationMode').value=c.calculationMode==='independent'?'independent':'combined';setCombinedRuleForm(combinedRuleForCondition(c));selectClient(c.clientCode,ruleProducts(c),rules);updateCalculationModeUi();$('effectiveFrom').value=c.effectiveFrom||currentMonth();$('active').value=c.active===false?'false':'true';$('saveCondition').textContent='Actualizar condición';$('cancelEdit').style.display='inline-block';$('conditionMsg').textContent='Editando condición de '+(c.clientName||'cliente')+'. En conjunto se usará una sola tarifa; verifica la meta o los rangos.';$('conditionView').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deleteCondition(id){
+ const c=conditions.find(x=>x.id===id);if(!c)return;
+ const archivesCount=archives.filter(a=>a.conditionId===id).length,redemptionsCount=redemptions.filter(r=>r.conditionId===id).length;
+ const history=archivesCount||redemptionsCount?`\n\nSe conservarán ${archivesCount} archivo(s) mensual(es) y ${redemptionsCount} canje(s) ya registrados como historial.`:'\n\nNo se eliminarán los datos del cliente ni sus ventas.';
+ if(!confirm(`¿Eliminar la condición de bonificación de ${conditionClientName(c)} (código ${c.clientCode})?\n\nLa condición dejará de calcular bonificaciones futuras.${history}`))return;
+ conditions=conditions.filter(x=>x.id!==id);storeConditions();
+ if(editingId===id)resetConditionForm();renderConditions();renderClientFilter();renderProgress();
+ $('conditionMsg').textContent='Condición eliminada. Los datos del cliente, ventas y el historial de canjes se conservaron.';
+}
+function conditionRuleMarkup(c,kind){
+ const rules=Array.isArray(c.productRules)&&c.productRules.length?c.productRules:null;
+ if(!rules){return `<div class="rule-summary"><span>${kind==='target'?'Meta: '+qtyFmt(c.targetQty)+' balones':money(c.rate)+' por balón'}</span></div>`}
+ if(c.calculationMode!=='independent'){
+  const shared=combinedRuleForCondition(c);
+  if(kind==='target')return shared.mode==='fixed'?`<div class="rule-summary"><span><b>Acumulado conjunto</b></span><span>Meta fija: ${qtyFmt(shared.targetQty)} balones</span></div>`:`<div class="rule-summary"><span><b>Acumulado conjunto por rangos</b></span>${cloneTiers(shared.tiers).map((t,i)=>`<span>${tierRangeLabel(shared.tiers,i)} balones</span>`).join('')}</div>`;
+  return shared.mode==='fixed'?`<div class="rule-summary"><span><b>Todos los productos:</b> ${money(shared.rate)} por balón</span></div>`:`<div class="rule-summary">${cloneTiers(shared.tiers).map((t,i)=>`<span>${tierRangeLabel(shared.tiers,i)}: ${money(t.rate)} / balón</span>`).join('')}</div>`;
+ }
+ if(kind==='target')return `<div class="rule-summary"><span><b>Independiente por marca</b></span>${rules.map(r=>`<span>${esc(r.product)}: ${r.mode==='fixed'?'meta '+qtyFmt(r.targetQty||0)+' balones':'escala propia'}</span>`).join('')}</div>`;
+ return '<div class="rule-summary">'+rules.map(r=>`<span><b>${esc(r.product)}:</b> ${r.mode==='fixed'?money(r.rate)+' / balón':'escala '+cloneTiers(r.tiers).map((t,i)=>tierRangeLabel(r.tiers,i)+' → '+money(t.rate)).join(' · ')}</span>`).join('')+'</div>';
+}
+function renderConditions(){
+ $('conditionRows').innerHTML=conditions.map(c=>{const codes=conditionClientCodes(c);return `<tr><td>${esc(c.clientCode)}${codes.length>1?`<div class="muted-text">+ ${esc(codes.filter(x=>normCode(x)!==normCode(c.clientCode)).join(', '))}</div>`:''}</td><td class="left"><b>${esc(conditionClientName(c))}</b><div class="muted-text">${esc(conditionClientDetail(c))}</div></td><td>${esc(ruleProducts(c).join(' + '))}</td><td>${conditionRuleMarkup(c,'target')}</td><td>${conditionRuleMarkup(c,'rate')}</td><td>${esc(c.effectiveFrom||'—')}</td><td><span class="badge ${c.active===false?'off':'yes'}">${c.active===false?'INACTIVA':'ACTIVA'}</span></td><td><div class="actions"><button type="button" data-edit="${esc(c.id)}">Editar</button><button type="button" class="danger" data-delete-condition="${esc(c.id)}">Eliminar</button></div></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Todavía no registras condiciones de bonificación.</td></tr>';
+ $('conditionRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCondition(b.dataset.edit));$('conditionRows').querySelectorAll('[data-delete-condition]').forEach(b=>b.onclick=()=>deleteCondition(b.dataset.deleteCondition));
+}
+function renderClientFilter(){
+ const old=$('clientFilter').value,keys=[...new Set(conditions.map(c=>normCode(c.clientCode)))];
+ $('clientFilter').innerHTML='<option value="">Todos los clientes</option>'+keys.map(k=>{const c=clientByCode(k),stored=conditions.find(x=>normCode(x.clientCode)===k);return `<option value="${esc(k)}">${esc(c?.name||stored?.clientName||k)} · ${esc(k)}</option>`}).join('');if(keys.includes(old))$('clientFilter').value=old;
+}
+function renderProgress(){
+ const month=$('month').value||currentMonth(),range=monthRange(month);if(!range)return;
+ $('periodTitle').textContent='Periodo: '+monthTitle(month);$('periodRange').textContent=`Desde ${range.start} hasta ${range.end}`;
+ const filter=$('clientFilter').value,all=getProgressItems(month),items=all.filter(x=>!filter||normCode(x.clientCode)===normCode(filter));
+ $('progressRows').innerHTML=items.map(x=>{
+  const status=!x.active?'<span class="badge off">INACTIVA</span>':x.eligible?'<span class="badge yes">SÍ BONIFICA</span>':'<span class="badge no">NO BONIFICA</span>';
+  const action=x.eligible&&x.pending>0?`<button type="button" class="primary" data-redeem="${esc(x.id)}">Registrar canje</button>`:'<span class="muted-text">—</span>';
+  return `<tr><td class="left"><b>${esc(conditionClientName(x))}</b><div class="muted-text">${esc(conditionClientDetail(x))}</div></td><td>${esc(x.productLabel)}</td><td><b>${qtyFmt(x.quantity)}</b></td><td>${x.targetHtml}</td><td>${x.progressHtml}</td><td>${x.rateHtml}</td><td><b class="money">${money(x.generated)}</b></td><td>${money(x.redeemed)}</td><td><b>${money(x.pending)}</b></td><td>${status}</td><td>${action}</td></tr>`;
+ }).join('')||'<tr><td colspan="11" class="empty">No hay condiciones registradas para este cliente y periodo, o todavía no se han registrado compras.</td></tr>';
+ $('progressRows').querySelectorAll('[data-redeem]').forEach(b=>b.onclick=()=>openRedeem(b.dataset.redeem,month));
+ renderRedemptions(month,filter);
+}
+function renderRedemptions(month,filter=''){
+ const rows=redemptions.filter(r=>r.month===month&&(!filter||normCode(r.clientCode)===normCode(filter))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ const target=$('redemptionRows');if(!target)return;
+ target.innerHTML=rows.map(r=>`<tr><td>${esc(r.date||'—')}</td><td class="left"><b>${esc(clientByCode(r.clientCode)?.name||r.clientName||'Cliente')}</b><div class="muted-text">Código ${esc(r.clientCode)}</div></td><td>${esc(r.product)}</td><td><b>${money(r.amount)}</b></td><td>${esc(r.method||'—')}</td><td>${esc(r.note||'—')}</td><td><button type="button" class="danger" data-delete-redemption="${esc(r.id)}">Anular</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No hay canjes registrados para este mes.</td></tr>';
+ target.querySelectorAll('[data-delete-redemption]').forEach(b=>b.onclick=()=>deleteRedemption(b.dataset.deleteRedemption));
+}
+function openRedeem(id,month){
+ const item=getProgressItems(month).find(x=>x.id===id);if(!item||!item.eligible||item.pending<=0)return;
+ redeemingItem=item;$('redeemDescription').textContent=`${conditionClientName(item)} · ${item.productLabel} · ${monthTitle(month)}. Bonificación generada: ${money(item.generated)}.`;
+ $('redeemAmount').value=item.pending.toFixed(2);$('redeemAmount').max=item.pending.toFixed(2);$('redeemDate').value=today();$('redeemMethod').value='Efectivo';$('redeemNote').value='';$('redeemLimit').textContent=`Importe pendiente máximo: ${money(item.pending)}. Puedes registrar un canje parcial o el total.`;$('redeemModal').classList.add('show');
+}
+function closeRedeem(){$('redeemModal').classList.remove('show');redeemingItem=null}
+function confirmRedeem(){
+ if(!redeemingItem)return;
+ const amount=round2($('redeemAmount').value),date=$('redeemDate').value,fresh=getProgressItems(redeemingItem.month).find(x=>x.id===redeemingItem.id);
+ if(!fresh||!fresh.eligible)return alert('La condición ya no cumple los requisitos de bonificación. Actualiza el avance.');
+ if(!date)return alert('Selecciona la fecha del canje.');
+ if(amount<=0||amount>fresh.pending+0.009)return alert('El importe debe ser mayor a cero y no puede superar el saldo pendiente de '+money(fresh.pending)+'.');
+ const record={id:'canje-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),conditionId:fresh.id,month:fresh.month,clientCode:fresh.clientCode,clientName:conditionClientName(fresh),clientCodes:conditionClientCodes(fresh),clientAlias:fresh.clientAlias||'',product:fresh.productLabel,products:fresh.products,productBreakdown:fresh.productLines||[],quantity:fresh.quantity,rate:fresh.rate||null,generated:fresh.generated,amount,date,method:$('redeemMethod').value,note:$('redeemNote').value.trim(),createdAt:new Date().toISOString()};
+ redemptions=[...redemptions,record];storeRedemptions();closeRedeem();renderProgress();
+}
+function deleteRedemption(id){if(!confirm('¿Anular este canje? El importe volverá a aparecer como pendiente.'))return;redemptions=redemptions.filter(r=>r.id!==id);storeRedemptions();renderProgress()}
+function setTab(progress){$('conditionView').style.display=progress?'none':'block';$('progressView').style.display=progress?'block':'none';$('tabCondition').classList.toggle('primary',!progress);$('tabProgress').classList.toggle('primary',progress);if(progress)renderProgress()}
+function refreshAll(){loadData();archiveClosedMonths();renderConditions();renderClientFilter();renderProgress()}
+$('saveCondition').onclick=saveCondition;$('cancelEdit').onclick=resetConditionForm;$('calculationMode').value='combined';setCombinedRuleForm({mode:'fixed',targetQty:'',rate:'',tiers:[]});$('calculationMode').addEventListener('change',()=>{captureDraftRules();captureCombinedDraft();updateCalculationModeUi();renderProductRulesEditor(selectedProducts())});$('combinedRuleMode').addEventListener('change',()=>{captureCombinedDraft();combinedRuleDraft.mode=$('combinedRuleMode').value==='tiers'?'tiers':'fixed';updateCombinedRuleUi();updateCalculationModeUi()});$('targetQty').addEventListener('input',captureCombinedDraft);$('combinedRate').addEventListener('input',captureCombinedDraft);updateCalculationModeUi();$('tabCondition').onclick=()=>setTab(false);$('tabProgress').onclick=()=>setTab(true);$('month').onchange=renderProgress;$('clientFilter').onchange=renderProgress;$('refreshProgress').onclick=refreshProgress;
+function refreshProgress(){loadData();archiveClosedMonths();renderConditions();renderClientFilter();renderProgress()}
+$('cancelRedeem').onclick=closeRedeem;$('confirmRedeem').onclick=confirmRedeem;$('redeemModal').addEventListener('click',e=>{if(e.target===$('redeemModal'))closeRedeem()});
+window.addEventListener('storage',e=>{if(!e.key||Object.values(KEYS).includes(e.key))refreshAll()});
+window.addEventListener('message',e=>{if(['refresh-bonificacion','glp-clients-updated','glp-liquidation-saved','glp-liquidation-updated','glp-backup-restored','glp-bonus-updated'].includes(e.data))refreshAll()});
+refreshAll();
+
+</script>
+</body></html>

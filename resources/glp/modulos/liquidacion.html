@@ -1,0 +1,409 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquidación diaria</title><style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f5f8;color:#24364b;font:12px Arial}h1{font-size:20px;margin:0 0 4px}.sub{color:#718096;margin-bottom:14px}.panel{background:white;border:1px solid #d8e0e8;border-radius:8px;padding:14px;margin-bottom:13px}.bar{background:#142b46;color:white;padding:9px;border-radius:5px;text-align:center;font-weight:bold;margin-bottom:12px}.tabs,.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}button{border:1px solid #cbd5e1;background:white;color:#142b46;border-radius:5px;padding:8px 12px;font-weight:bold;cursor:pointer}button.primary{background:#203d27;color:white}.danger{color:#a12626;border-color:#e4b5b5}label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:bold;color:#53657a}input,select{border:1px solid #cbd5e1;border-radius:5px;padding:7px;min-width:0;width:100%;font:12px Arial}label input,label select{width:auto;min-width:140px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.card{background:#f8fafc;border:1px solid #dbe3eb;border-radius:7px;padding:10px}.card span{display:block;color:#66778a;font-size:10px;font-weight:bold;margin-bottom:5px}.card b{font-size:18px;font-variant-numeric:tabular-nums}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th{background:#eaf0f5;font-size:10px;padding:8px 5px;white-space:nowrap}td{border-bottom:1px solid #e5eaf0;padding:5px;text-align:center;white-space:nowrap}td input,td select{min-width:65px}.small{font-size:10px;color:#718096;line-height:1.5}.hidden{display:none}@media(max-width:1000px){.summary-six{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:520px){.summary-six{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}body{padding:8px}}
+</style><style>.credit-filled{background:#fee2e2!important;border:1px solid #dc2626!important;color:#991b1b!important;font-weight:700!important}</style></head><body><h1>Liquidación diaria</h1><div class="sub">Registro diario por cliente y responsable, con control del efectivo que debe ingresar a caja.</div><div class="panel"><div class="tabs"><button id="tabL" class="primary">Liquidación</button><button id="tabH">Historial</button></div>
+<div id="viewL">
+<div class="panel"><div class="bar" style="background:#203d27">LIQUIDACIÓN POR CLIENTE</div><div class="small">Registra cada producto que llevó el cliente. Al escribir el código se completan responsable, cliente y precio.</div><div class="toolbar"><label>Fecha de liquidación<input id="date" type="date"></label><button id="add" class="primary">＋ Agregar cliente</button></div>
+<div class="tablewrap"><table><thead><tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>CLIENTE</th><th>PRODUCTO</th><th>PRECIO</th><th>LLENOS SACADOS</th><th>VACÍOS RECIBIDOS</th><th>BALONES PENDIENTES</th><th>TOTAL VENTA</th><th></th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th colspan="8">TOTAL VENTA</th><th id="sales">—</th><th></th></tr></tfoot></table></div><p class="small">Venta = balones llenos sacados × precio. Se permiten productos con precio S/ 0.00 para movimientos de almacén y registrar 0 llenos / vacíos recibidos. Los vacíos solo controlan el saldo de envases: si sacó más de los que devolvió, quedan pendientes; si devolvió más, queda saldo a favor para la siguiente entrega. No modifica la venta ni el efectivo.</p></div>
+<div class="panel"><div class="bar" style="background:#203d27">PAGOS Y AJUSTES POR CLIENTE</div><div class="small">Al ingresar un código en la tabla de ventas, el cliente aparece aquí automáticamente. También puedes agregar un cliente que solo tenga una cobranza, bonificación o flete de deuda anterior.</div>
+<div class="toolbar" style="margin-top:9px;align-items:flex-end">
+<label style="position:relative;min-width:280px;flex:1">Buscar cliente por código o nombre
+<span style="display:flex;position:relative"><input id="extraPaymentClient" type="text" placeholder="Escribe el nombre o código..." autocomplete="off" style="width:100%;padding-right:34px"><button id="clearPaymentSearch" type="button" title="Limpiar búsqueda" aria-label="Limpiar búsqueda" style="position:absolute;right:4px;top:3px;border:0;background:transparent;color:#64748b;font-size:20px;padding:2px 8px;line-height:1">×</button></span>
+<div id="extraPaymentOptions" style="display:none;position:absolute;z-index:1000;left:0;right:0;top:100%;max-height:230px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 22px rgba(15,23,42,.16)"></div>
+</label>
+<button id="addPaymentClient" type="button">＋ Agregar solo cobranza / ajuste</button>
+</div>
+<div class="tablewrap"><table><thead><tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>CLIENTE</th><th>VENTA DEL CLIENTE</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE 20 / 43 / 63 (CANT.)</th><th>CRÉDITO</th><th style="background:#f4e5ce;color:#754a16">COBRANZA TOTAL*</th><th style="background:#f4e5ce;color:#754a16">BONIFICACIÓN*</th><th style="background:#dbeafe;color:#1d4ed8">PERCEPCIÓN</th><th style="background:#f4e5ce;color:#754a16">FLETE*</th><th>EFECTIVO NETO DE VENTA</th><th></th></tr></thead><tbody id="paymentRows"></tbody><tfoot><tr><th colspan="4">TOTALES</th><th id="sumYape">—</th><th id="sumDeposit">—</th><th id="sumFise">—</th><th id="sumCredit">—</th><th id="sumCobranza">—</th><th id="sumBonif">—</th><th id="sumPercepcion">—</th><th id="sumFlete">—</th><th id="sumCash">—</th><th></th></tr></tfoot></table></div><p class="small" style="color:#87591d">La <b>cobranza</b> paga deuda anterior y se suma al efectivo a entregar; no cancela la carga nueva. La columna <b>EFECTIVO NETO DE VENTA</b> muestra solo el saldo de la venta actual. La <b>percepción</b> se suma al efectivo, pero no modifica la deuda del cliente. Las <b>bonificaciones y los fletes</b> se descuentan del efectivo a entregar y también reducen la deuda anterior en Créditos y cobranzas.</p>
+<div class="panel" style="background:#dce8f5;border:1px solid #9fb6d1;margin-top:8px;padding:9px"><b style="color:#193b60">PAGOS NO EFECTIVOS GENERALES DEL CHOFER</b><p class="small">Registra aquí Yape/Plin, depósitos, FISE y fierro recibidos por ventas o cobranzas que no hayas asignado a una fila de cliente. El fierro se calcula como cantidad × precio unitario y se descuenta una sola vez del efectivo a entregar; no altera las ventas ni la deuda de los clientes.</p><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<label>Yape / Plin total<input id="gYape" type="number" min="0" step=".01" placeholder="—"></label><label>Depósitos totales<input id="gDeposit" type="number" min="0" step=".01" placeholder="—"></label><label>FISE S/ 20 (cantidad)<input id="gFise20" type="number" min="0" step="1" placeholder="—"></label><label>FISE S/ 43 (cantidad)<input id="gFise43" type="number" min="0" step="1" placeholder="—"></label><label>FISE S/ 63 (cantidad)<input id="gFise63" type="number" min="0" step="1" placeholder="—"></label><label>Fierro (cantidad)<input id="gFierroQty" type="number" min="0" step=".01" placeholder="—"></label><label>Fierro · precio unitario (S/)<input id="gFierroPrice" type="number" min="0" step=".01" placeholder="—"></label><label>Total fierro (S/)<span id="gFierroTotal" class="card" style="display:block;padding:7px 9px;font-size:13px;background:#fff">—</span></label></div><div class="small right">FISE general: <b id="gFiseTotal">—</b></div></div>
+<div class="panel" style="background:#f1f5f9;border:1px solid #cbd5e1;margin-top:12px;padding:10px">
+<div style="font-weight:700;color:#193b60;margin-bottom:8px">RESUMEN DE LIQUIDACIÓN</div>
+<div class="grid summary-six" style="grid-template-columns:repeat(7,minmax(0,1fr));gap:7px">
+<div class="card"><span>TOTAL VENTA</span><b id="salesBig">—</b></div>
+<div class="card"><span>COBRANZA DE DEUDA PASADA</span><b id="sumCobranzaAll">—</b></div>
+<div class="card"><span>YAPE / PLIN</span><b id="sumYapeAll">—</b></div>
+<div class="card"><span>DEPÓSITOS</span><b id="sumDepositAll">—</b></div>
+<div class="card"><span>FISE</span><b id="sumFiseAll">—</b></div><div class="card"><span>FIERRO GENERAL</span><b id="sumFierroAll">—</b></div>
+<div class="card"><span>CRÉDITO NUEVO</span><b id="credit">—</b></div>
+<div class="card" style="border-color:#93c5fd;background:#eff6ff"><span style="color:#1d4ed8">PERCEPCIÓN (INFORMATIVA)</span><b id="sumPercepcionAll" style="color:#1d4ed8">—</b></div>
+</div>
+
+<div style="margin-top:8px;background:#dce8f5;border:1px solid #9fb6d1;border-radius:7px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div><div style="font-size:11px;font-weight:700;color:#193b60">EFECTIVO QUE DEBE ENTREGAR EL CHOFER</div><div class="small">Venta + cobranza de deuda pasada + percepción − crédito nuevo − medios no efectivos − bonificaciones − fletes. La cobranza y percepción se muestran aparte: no cancelan ni reducen la venta nueva del cliente.</div></div>
+<b id="cash" style="font-size:24px;color:#173b60;white-space:nowrap">—</b>
+</div></div>
+<div class="toolbar" style="margin-top:12px"><button id="save" class="primary">Guardar liquidación</button><button id="clear">Limpiar</button><span id="msg" class="small"></span></div></div></div>
+<div id="viewH" class="hidden"><div class="bar">HISTORIAL Y RESUMEN POR FECHA</div><div class="toolbar"><label>Desde<input id="from" type="date"></label><label>Hasta<input id="to" type="date"></label><button id="query" class="primary">Consultar</button><button id="csv">Descargar reporte</button><button id="delAll" class="danger">Borrar todo</button></div><div class="grid"><div class="card"><span>RESPONSABLES</span><b id="nDrivers">—</b></div><div class="card"><span>TOTAL VENTAS</span><b id="hSales">—</b></div><div class="card"><span>COBRANZAS DE DEUDA</span><b id="hCob">—</b></div><div class="card"><span>YAPE / DEPÓSITO / FISE</span><b id="hDigital">—</b></div><div class="card"><span>FIERRO GENERAL</span><b id="hFierro">—</b></div><div class="card"><span>CRÉDITO NUEVO</span><b id="hCredit">—</b></div><div class="card"><span>AJUSTES DE DEUDA (BONIF. + FLETE)</span><b id="hAdjust">—</b></div><div class="card"><span>PERCEPCIÓN (INFORMATIVA)</span><b id="hPercepcion">—</b></div><div class="card"><span>EFECTIVO PARA CAJA</span><b id="hCash">—</b></div><div class="card"><span>BALONES SACADOS / ENTREGADOS</span><b id="hCylinders">— / —</b></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>FECHA</th><th>RESPONSABLE</th><th>VENTA</th><th>COBRANZA</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE</th><th>FIERRO</th><th>CRÉDITO NUEVO</th><th>BONIF. + FLETE</th><th>PERCEPCIÓN</th><th>EFECTIVO CAJA</th><th>DETALLE</th><th>ELIMINAR</th></tr></thead><tbody id="histRows"></tbody></table></div><div id="detail" class="panel hidden"></div></div></div>
+<script>
+
+const $=id=>document.getElementById(id);
+const R=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const K='glp_liquidations_v2';
+const M=n=>Math.abs(Number(n)||0)<0.005?'—':'S/ '+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+let clients=[],data=[],payments=[];
+const paymentKeys=['yape','deposit','credit','cobranza','bonificacion','flete'];
+
+function base(){
+  const saved=R('glp_clients_v3',[]);clients=(Array.isArray(saved)?saved:[]).map(c=>({...c,code:String(c.code??'').trim(),name:String(c.name??''),responsible:String(c.responsible??''),zone:String(c.zone??''),products:Array.isArray(c.products)?c.products:[]}));
+}
+function normCode(v){return String(v??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();}
+function findClient(code){const key=normCode(code);return clients.find(c=>normCode(c.code)===key);}
+function refreshClientRows(){base();draw();}
+function add(){data.push({code:'',product:'',price:0,sacados:0,vacios:0});draw();}
+function amount(r){return round2(Math.max(0,Number(r.sacados)||0)*(Number(r.price)||0));}
+function moneySum(values){return round2(values.reduce((s,v)=>s+(Number(v)||0),0));}
+function isFierro(r){return String(r.product||'').trim().toUpperCase().includes('FIERRO');}
+function pendingCylinders(r){return isFierro(r)?0:(+r.sacados||0)-(+r.vacios||0);}
+function pendingLabel(r){const n=pendingCylinders(r);return n>0?String(n):n<0?`${Math.abs(n)} a favor`:'—';}
+function fise(p){return (+p.fise20||0)*20+(+p.fise43||0)*43+(+p.fise63||0)*63;}
+function num(id){const el=$(id);if(!el)return 0;const raw=String(el.value??'').trim().replace(/,/g,'');const v=Number(raw);return raw!==''&&Number.isFinite(v)?Math.max(0,v):0}
+function salesForClient(code){const key=normCode(code);return moneySum(data.filter(r=>normCode(r.code)===key).map(amount));}
+function cashForClient(p){return round2(salesForClient(p.code)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0));}
+function syncPayments(){
+  const old=new Map(payments.map(p=>[normCode(p.code),p]));
+  const unique=new Map();
+  data.forEach(r=>{
+    const c=findClient(r.code);if(!c)return;
+    const key=normCode(c.code);
+    if(!unique.has(key))unique.set(key,{code:String(c.code),client:c.name||'',responsible:c.responsible||'Sin responsable'});
+  });
+  // Retain debt-only rows and any entered payments until the user saves or clears them.
+  old.forEach((p,key)=>{
+    const hasValues=['yape','deposit','fise20','fise43','fise63','credit','cobranza','bonificacion','flete','percepcion'].some(k=>(Number(p[k])||0)>0);
+    if(!unique.has(key)&&hasValues)unique.set(key,{code:String(p.code),client:p.client||'',responsible:p.responsible||'Sin responsable'});
+  });
+  payments=[...unique.values()].map(identity=>{
+    const previous=old.get(normCode(identity.code))||{};
+    const row={...identity};
+    ['yape','deposit','fise20','fise43','fise63','credit','cobranza','bonificacion','flete','percepcion'].forEach(k=>row[k]=Math.max(0,Number(previous[k])||0));
+    return row;
+  });
+  renderExtraPaymentClientOptions();
+}
+function totals(){
+  const sale=moneySum(data.map(amount));
+  const sum=k=>moneySum(payments.map(p=>p[k]));
+  const gy=num('gYape'),gd=num('gDeposit');
+  const gf=round2(num('gFise20')*20+num('gFise43')*43+num('gFise63')*63);
+  const gFierro=round2(num('gFierroQty')*num('gFierroPrice'));
+  const fy=sum('yape'),fd=sum('deposit'),fc=sum('credit'),cob=sum('cobranza'),per=sum('percepcion');
+  const bonus=sum('bonificacion'),freight=sum('flete');
+  const fClient=moneySum(payments.map(fise));
+  const fTotal=round2(fClient+gf),yTotal=round2(fy+gy),dTotal=round2(fd+gd);
+  // La cobranza suma efectivo recuperado; crédito, medios no efectivos, bonificaciones y fletes se restan una sola vez.
+  const cash=round2(sale+cob+per-fc-yTotal-dTotal-fTotal-gFierro-bonus-freight);
+  const clientCash=moneySum(payments.map(cashForClient));
+  const put=(id,val)=>{const el=$(id);if(el)el.textContent=M(val);};
+  put('sales',sale);put('salesBig',sale);
+  put('sumCobranzaAll',cob);put('sumYapeAll',yTotal);put('sumDepositAll',dTotal);put('sumFiseAll',fTotal);put('sumPercepcionAll',per);
+  put('credit',fc);put('cash',cash);
+  put('sumYape',fy);put('sumDeposit',fd);put('sumFise',fClient);put('sumFierroAll',gFierro);put('gFierroTotal',gFierro);
+  put('sumCredit',fc);put('sumCobranza',sum('cobranza'));
+  put('sumBonif',sum('bonificacion'));put('sumPercepcion',per);put('sumFlete',sum('flete'));
+  put('sumCash',clientCash);put('gFiseTotal',gf);
+}
+function draw(){
+  $('rows').innerHTML=data.map((r,i)=>{
+    const c=findClient(r.code);
+    const productOptions=(c?.products||[]).map(p=>`<option value="${E(p.name)}" ${p.name===r.product?'selected':''}>${E(p.name)}</option>`).join('');
+    return `<tr>
+      <td><input class="code" value="${E(r.code)}" placeholder="Código" style="width:75px"></td>
+      <td>${E(c?.responsible||'—')}</td><td>${E(c?.name||'—')}</td>
+      <td><select class="pr" ${c?'':'disabled'}><option value="">Producto</option>${productOptions}</select></td>
+      <td>${M(r.price)}</td>
+      <td><input class="sacados" type="number" min="0" step="1" value="${r.sacados||''}" placeholder="—" style="width:55px"></td>
+      <td><input class="vacios" type="number" min="0" step="1" value="${r.vacios||''}" placeholder="—" style="width:55px"></td>
+      <td class="pending">${pendingLabel(r)}</td><td class="lineTotal">${M(amount(r))}</td>
+      <td><button class="danger rm" type="button">×</button></td>
+    </tr>`;
+  }).join('');
+  [...$('rows').querySelectorAll('tr')].forEach((tr,i)=>{
+    const codeInput=tr.querySelector('.code');
+    function resolveCode(){
+      base();
+      const raw=codeInput.value.trim();
+      const c=findClient(raw);
+      const nextCode=c?String(c.code):raw;
+      const changed=normCode(nextCode)!==normCode(data[i].code);
+      if(changed){data[i].product='';data[i].price=0;data[i].sacados=0;data[i].vacios=0;}
+      if(c){
+        data[i].code=String(c.code);
+        tr.children[1].textContent=c.responsible||'—';
+        tr.children[2].textContent=c.name||'—';
+        const sel=tr.querySelector('.pr');
+        sel.disabled=false;
+        sel.innerHTML='<option value="">Producto</option>'+(c.products||[]).map(p=>`<option value="${E(p.name)}">${E(p.name)}</option>`).join('');
+        sel.value=data[i].product||'';
+        tr.children[4].textContent=M(data[i].price);
+      }else{
+        data[i].code=raw;data[i].product='';data[i].price=0;
+        tr.children[1].textContent='—';tr.children[2].textContent=raw?'Código no encontrado':'—';
+        const sel=tr.querySelector('.pr');sel.innerHTML='<option value="">Producto</option>';sel.disabled=true;
+        tr.children[4].textContent=M(0);
+      }
+      syncPayments();renderPayments();totals();
+    }
+    codeInput.oninput=resolveCode;
+    codeInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();resolveCode();}};
+    tr.querySelector('.pr').onchange=e=>{
+      base();const c=findClient(data[i].code);
+      data[i].product=e.target.value;
+      const p=(c?.products||[]).find(x=>String(x.name).trim()===String(e.target.value).trim());
+      data[i].price=Number(p?.price)||0;
+      tr.children[4].textContent=M(data[i].price);
+      tr.querySelector('.lineTotal').textContent=M(amount(data[i]));
+      syncPayments();renderPayments();totals();
+    };
+    ['sacados','vacios'].forEach(k=>tr.querySelector('.'+k).oninput=e=>{
+      data[i][k]=Math.max(0,Number(e.target.value)||0);
+      tr.querySelector('.lineTotal').textContent=M(amount(data[i]));
+      tr.querySelector('.pending').textContent=pendingLabel(data[i]);
+      syncPayments();renderPayments();totals();
+    });
+    tr.querySelector('.rm').onclick=()=>{data.splice(i,1);draw();};
+  });
+  syncPayments();renderPayments();totals();
+}
+function availablePaymentClients(){
+ const used=new Set(payments.map(p=>normCode(p.code)));
+ return clients.filter(c=>c.code&&!used.has(normCode(c.code)));
+}
+function renderExtraPaymentClientOptions(){
+ const input=$('extraPaymentClient'),box=$('extraPaymentOptions');if(!input||!box)return;
+ const q=input.value.trim().toLocaleLowerCase('es');
+ const matches=availablePaymentClients().filter(c=>!q||String(c.code).toLocaleLowerCase('es').includes(q)||String(c.name||'').toLocaleLowerCase('es').includes(q)||String(c.responsible||'').toLocaleLowerCase('es').includes(q)).slice(0,30);
+ box.innerHTML=matches.map(c=>`<button type="button" class="payment-client-option" data-code="${E(c.code)}" style="display:block;width:100%;text-align:left;padding:9px 11px;border:0;border-bottom:1px solid #e2e8f0;background:#fff;color:#172554;cursor:pointer"><b>${E(c.name||'Sin nombre')}</b><span style="display:block;color:#64748b;font-size:11px">Código ${E(c.code)} · ${E(c.responsible||'Sin responsable')}</span></button>`).join('')||(q?'<div style="padding:10px;color:#64748b;font-size:12px">No se encontraron clientes disponibles.</div>':'');
+ box.style.display=q?'block':'none';
+ $('addPaymentClient').disabled=!matches.length;
+}
+function addPaymentClient(codeArg){
+ base();const raw=String(codeArg??$('extraPaymentClient').value).trim();
+ const c=clients.find(x=>normCode(x.code)===normCode(raw))||clients.find(x=>String(x.name||'').trim().toLocaleLowerCase('es')===raw.toLocaleLowerCase('es'));
+ if(!c){renderExtraPaymentClientOptions();return;}
+ if(payments.some(p=>normCode(p.code)===normCode(c.code))){$('extraPaymentClient').value='';$('extraPaymentOptions').style.display='none';return alert('Ese cliente ya aparece en Pagos y ajustes.');}
+ payments.push({code:String(c.code),client:c.name||'',responsible:c.responsible||'Sin responsable',yape:0,deposit:0,fise20:0,fise43:0,fise63:0,credit:0,cobranza:0,bonificacion:0,flete:0,percepcion:0});
+ $('extraPaymentClient').value='';$('extraPaymentOptions').style.display='none';
+ renderPayments();totals();renderExtraPaymentClientOptions();
+}
+$('extraPaymentClient').oninput=renderExtraPaymentClientOptions;
+$('extraPaymentClient').onfocus=renderExtraPaymentClientOptions;
+$('clearPaymentSearch').onclick=()=>{$('extraPaymentClient').value='';$('extraPaymentOptions').style.display='none';$('extraPaymentClient').focus();};
+$('extraPaymentOptions').onclick=e=>{const b=e.target.closest('[data-code]');if(b)addPaymentClient(b.dataset.code);};
+$('addPaymentClient').onclick=()=>addPaymentClient();
+document.addEventListener('click',e=>{if(!e.target.closest('#extraPaymentClient')&&!e.target.closest('#extraPaymentOptions'))$('extraPaymentOptions').style.display='none';});
+function renderPayments(){
+  $('paymentRows').innerHTML=payments.map((p,i)=>`<tr>
+    <td>${E(p.code)}</td><td>${E(p.responsible)}</td><td><b>${E(p.client)}</b></td>
+    <td>${M(salesForClient(p.code))}</td>
+    ${['yape','deposit'].map(k=>`<td><input class="${k}" data-i="${i}" type="number" min="0" step=".01" value="${p[k]||''}" style="width:76px"></td>`).join('')}
+    <td><div style="display:flex;gap:2px">
+      <input class="fise20" data-i="${i}" type="number" min="0" step="1" value="${p.fise20||''}" placeholder="—" style="width:34px">
+      <input class="fise43" data-i="${i}" type="number" min="0" step="1" value="${p.fise43||''}" placeholder="—" style="width:34px">
+      <input class="fise63" data-i="${i}" type="number" min="0" step="1" value="${p.fise63||''}" placeholder="—" style="width:34px">
+    </div></td>
+    ${['credit','cobranza','bonificacion'].map(k=>`<td><input class="${k} ${k==='credit' && (+p[k]||0)>0 ? 'credit-filled' : ''}" data-i="${i}" type="number" min="0" step=".01" value="${p[k]||''}" style="width:70px"></td>`).join('')}<td style="background:#eff6ff"><input class="percepcion" data-i="${i}" type="number" min="0" step=".01" value="${p.percepcion||''}" style="width:70px;border-color:#93c5fd;background:#dbeafe;color:#1d4ed8;font-weight:700"></td><td><input class="flete" data-i="${i}" type="number" min="0" step=".01" value="${p.flete||''}" style="width:70px"></td>
+    <td class="clientCash">${M(cashForClient(p))}</td><td><button type="button" class="removePaymentClient" data-i="${i}" title="Quitar cliente" style="border:1px solid #fecaca;background:#fff;color:#dc2626;border-radius:6px;padding:3px 9px;font-weight:700">×</button></td>
+  </tr>`).join('')||'<tr><td colspan="14">Ingresa un código en la tabla superior para que aparezca el cliente y puedas registrar sus pagos.</td></tr>';
+  [...$('paymentRows').querySelectorAll('.removePaymentClient')].forEach(btn=>btn.onclick=()=>{
+    const i=Number(btn.dataset.i);if(!payments[i])return;
+    if(!confirm('¿Quitar este cliente de la liquidación? Sus ventas no se eliminarán.'))return;
+    payments.splice(i,1);renderPayments();totals();renderExtraPaymentClientOptions();
+  });
+  [...$('paymentRows').querySelectorAll('input')].forEach(inp=>inp.oninput=e=>{
+    const i=Number(e.target.dataset.i),k=[...e.target.classList].find(x=>x!=='credit-filled');
+    if(!payments[i])return;
+    payments[i][k]=Math.max(0,Number(e.target.value)||0);
+    if(k==='credit')e.target.classList.toggle('credit-filled',payments[i][k]>0);
+    const tr=e.target.closest('tr');tr.querySelector('.clientCash').textContent=M(cashForClient(payments[i]));
+    totals();
+  });
+}
+function globalFise(g){return (+g?.fise20||0)*20+(+g?.fise43||0)*43+(+g?.fise63||0)*63;}
+function globalFierro(g){const computed=round2((+g?.fierroQty||0)*(+g?.fierroPrice||0));return computed||round2(+g?.fierroTotal||0);}
+function recordPayments(x){
+  let source=[];
+  if(Array.isArray(x.clientPayments)&&x.clientPayments.length){source=x.clientPayments.map(p=>({...p}));}
+  else{
+    const seen=new Map();
+    (x.rows||[]).forEach(r=>{
+      const key=normCode(r.code);if(!key||seen.has(key))return;
+      seen.set(key,{code:r.code,client:r.client||'',responsible:r.responsible||'',yape:+r.yape||0,deposit:+r.deposit||0,fise20:+r.fise20||0,fise43:+r.fise43||0,fise63:+r.fise63||0,credit:+r.credit||0,cobranza:+r.cobranza||0,bonificacion:+r.bonificacion||0,flete:+r.flete||0,percepcion:+r.percepcion||0});
+    });
+    source=[...seen.values()];
+  }
+  const saleByCode=new Map();
+  (x.rows||[]).forEach(r=>{const k=normCode(r.code);if(!k)return;saleByCode.set(k,round2((saleByCode.get(k)||0)+(Number(r.total)||amount(r))));});
+  return source.map(p=>{
+    const sale=Number.isFinite(Number(p.sale))?Number(p.sale):(saleByCode.get(normCode(p.code))||0);
+    const cash=round2(sale-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0));
+    return {...p,sale,cash};
+  });
+}
+function recordTotals(x){
+  const ps=recordPayments(x),sum=k=>moneySum(ps.map(p=>p[k]));
+  const sale=moneySum((x.rows||[]).map(r=>r.total??amount(r)));
+  const yape=round2(sum('yape')+(+x.global?.yape||0));
+  const deposit=round2(sum('deposit')+(+x.global?.deposit||0));
+  const fiseAmount=round2(moneySum(ps.map(fise)) + globalFise(x.global));
+  const fierro=globalFierro(x.global);
+  const credit=sum('credit'),cobranza=sum('cobranza'),bonificacion=sum('bonificacion'),flete=sum('flete');
+  // La cobranza suma; crédito, medios no efectivos, bonificaciones y fletes reducen el efectivo a entregar.
+  const percepcion=sum('percepcion');
+  return {sale,yape,deposit,fise:fiseAmount,fierro,credit,cobranza,bonificacion,flete,percepcion,cash:round2(sale+cobranza+percepcion-yape-deposit-fiseAmount-fierro-credit-bonificacion-flete),payments:ps};
+}
+function reset(showMessage=false){
+  data=[];payments=[];add();
+  ['gYape','gDeposit','gFise20','gFise43','gFise63','gFierroQty','gFierroPrice'].forEach(id=>$(id).value='');
+  if(!showMessage)$('msg').textContent='';
+  totals();
+}
+function save(){
+  const date=$('date').value;
+  // Se guardan también movimientos de envases sin venta: 0 llenos / N vacíos,
+  // y entregas de almacén con producto de precio S/ 0.00.
+  const valid=data.filter(r=>r.code&&findClient(r.code)&&((+r.sacados||0)>0||(+r.vacios||0)>0));
+  const attempted=data.filter(r=>r.code&&(r.product||(+r.sacados||0)>0||(+r.vacios||0)>0));
+  if(!date)return alert('Selecciona la fecha de la liquidación.');
+  for(const r of attempted){
+    if(!findClient(r.code))return alert('Hay un código que no existe en la base de clientes. Corrígelo antes de guardar.');
+    if(!r.product)return alert('Selecciona el producto para identificar qué tipo de balón se entregó o recibió.');
+    const c=findClient(r.code),product=(c?.products||[]).find(p=>String(p.name).trim()===String(r.product).trim());
+    if(!product)return alert('El producto seleccionado no pertenece a este cliente. Revisa el código y vuelve a elegir el producto.');
+    if(!Number.isInteger(Number(r.sacados))||!Number.isInteger(Number(r.vacios))||Number(r.sacados)<0||Number(r.vacios)<0)return alert('Los balones sacados y vacíos recibidos deben ser números enteros iguales o mayores que cero.');
+    if((+r.sacados||0)===0&&(+r.vacios||0)===0)return alert('Ingresa una cantidad de balones sacados o vacíos recibidos.');
+    if(!Number.isFinite(Number(r.price))||Number(r.price)<0)return alert('El precio debe ser cero o mayor. Para almacenes se permite S/ 0.00.');
+  }
+  const adjustmentFields=['cobranza','bonificacion','flete'];
+  const clientPaymentFields=['yape','deposit','fise20','fise43','fise63','credit','percepcion',...adjustmentFields];
+  const withPayment=payments.filter(p=>clientPaymentFields.some(k=>(Number(p[k])||0)>0));
+  if(!valid.length&&!withPayment.some(p=>adjustmentFields.some(k=>(Number(p[k])||0)>0)||(Number(p.percepcion)||0)>0))return alert('Registra al menos una venta, una cobranza/ajuste o una percepción informativa.')
+  for(const p of payments){
+    for(const k of ['fise20','fise43','fise63'])if(!Number.isInteger(Number(p[k])||0)||(Number(p[k])||0)<0)return alert('Las cantidades FISE deben ser números enteros iguales o mayores que cero.');
+    const sale=salesForClient(p.code),available=sale+(+p.cobranza||0);
+    const allocated=(+p.yape||0)+(+p.deposit||0)+fise(p)+(+p.credit||0);
+    if(allocated>available+0.009)return alert(`Los pagos no efectivos y el crédito de ${p.client||p.code} superan la venta más su cobranza por ${M(allocated-available)}. Revisa los importes para no duplicar pagos.`);
+  }
+  const global={yape:num('gYape'),deposit:num('gDeposit'),fise20:num('gFise20'),fise43:num('gFise43'),fise63:num('gFise63'),fierroQty:num('gFierroQty'),fierroPrice:num('gFierroPrice')};global.fierroTotal=globalFierro(global);
+  if((global.fierroQty>0&&global.fierroPrice<=0)||(global.fierroPrice>0&&global.fierroQty<=0))return alert('Para registrar fierro, ingresa cantidad y precio unitario mayores que cero.');
+  for(const k of ['fise20','fise43','fise63'])if(!Number.isInteger(Number(global[k])||0))return alert('Las cantidades FISE generales deben ser números enteros.');
+  const saleTotal=moneySum(valid.map(amount)),collectionTotal=moneySum(payments.map(p=>+p.cobranza||0));
+  const clientAllocated=moneySum(payments.map(p=>(+p.yape||0)+(+p.deposit||0)+fise(p)+(+p.credit||0)));
+  const globalAllocated=global.yape+global.deposit+globalFise(global)+globalFierro(global);
+  if(globalAllocated>0&&!valid.length&&!collectionTotal)return alert('Registra una venta o una cobranza de deuda anterior antes de añadir pagos generales.');
+  const availableTotal=saleTotal+collectionTotal;
+  if(clientAllocated+globalAllocated>availableTotal+0.009)return alert(`Los pagos no efectivos y el crédito (${M(clientAllocated+globalAllocated)}) superan la venta más las cobranzas (${M(availableTotal)}). Revisa si algún pago está duplicado.`);
+  const codes=new Set([...valid.map(r=>normCode(r.code)),...withPayment.map(p=>normCode(p.code))]);
+  const savedRows=valid.map(r=>{
+    const c=findClient(r.code);
+    return {code:String(c?.code||r.code),product:r.product,price:Number(r.price)||0,sacados:Math.max(0,+r.sacados||0),vacios:Math.max(0,+r.vacios||0),qty:Math.max(0,+r.sacados||0),pendingCylinders:pendingCylinders(r),client:c?.name||'',responsible:c?.responsible||'Sin responsable',zone:c?.zone||'',total:amount(r)};
+  });
+  const clientPayments=payments.filter(p=>codes.has(normCode(p.code))).map(p=>({
+    code:String(p.code),client:p.client,responsible:p.responsible,zone:findClient(p.code)?.zone||'',
+    yape:+p.yape||0,deposit:+p.deposit||0,
+    fise20:+p.fise20||0,fise43:+p.fise43||0,fise63:+p.fise63||0,fise:fise(p),
+    credit:+p.credit||0,cobranza:+p.cobranza||0,bonificacion:+p.bonificacion||0,flete:+p.flete||0,percepcion:+p.percepcion||0,
+    sale:salesForClient(p.code),cash:cashForClient(p)
+  }));
+  const debtMovements=clientPayments.filter(p=>p.cobranza>0||p.bonificacion>0||p.flete>0).map(p=>({code:p.code,client:p.client,responsible:p.responsible,cobranza:p.cobranza,bonificacion:p.bonificacion,flete:p.flete}));
+  const driverList=[...new Set([...savedRows.map(r=>r.responsible),...clientPayments.map(p=>p.responsible)].filter(Boolean))];
+  const rec={id:'liq4-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),createdAt:new Date().toISOString(),saleDate:date,driver:driverList.join(', ')||'Sin responsable',rows:savedRows,clientPayments,global,debtMovements};
+  try{
+    const all=R(K,[]);if(!Array.isArray(all))throw new Error('El historial guardado no tiene un formato válido. Descarga un respaldo antes de continuar.');
+    all.push(rec);localStorage.setItem(K,JSON.stringify(all));
+  }catch(err){return alert('No se pudo guardar la liquidación. Verifica el espacio disponible del navegador y descarga un respaldo. Detalle: '+err.message);}
+  reset(true);$('msg').textContent='Liquidación guardada correctamente. Los pagos se registraron una sola vez por cliente.';
+  try{parent.postMessage('glp-liquidation-saved','*');}catch(e){}
+}
+function detailRecordKey(x){return String(x.id||x.createdAt||`${x.saleDate||''}|${x.driver||''}`);}
+function closeDetail(){
+  const box=$('detail');
+  box.classList.add('hidden');
+  box.innerHTML='';
+  box.dataset.recordKey='';
+}
+function showDetail(x){
+  const box=$('detail');
+  const key=detailRecordKey(x);
+  // Un segundo clic sobre el mismo registro contrae el detalle sin recargar la página.
+  if(!box.classList.contains('hidden') && box.dataset.recordKey===key){
+    closeDetail();
+    return false;
+  }
+  const t=recordTotals(x);
+  box.dataset.recordKey=key;
+  box.classList.remove('hidden');
+  box.innerHTML=`<b>${E(x.driver)} · ${E(x.saleDate)}</b>
+  <h3 style="margin:12px 0 6px">VENTAS POR PRODUCTO</h3><div class="tablewrap"><table>
+  <tr><th>CÓDIGO</th><th>CLIENTE</th><th>PRODUCTO</th><th>LLENOS SACADOS</th><th>VACÍOS RECIBIDOS</th><th>PENDIENTES</th><th>VENTA</th></tr>
+  ${(x.rows||[]).map(r=>`<tr><td>${E(r.code)}</td><td>${E(r.client)}</td><td>${E(r.product)}</td><td>${Number(r.sacados)||0?Number(r.sacados):'—'}</td><td>${Number(r.vacios)||0?Number(r.vacios):'—'}</td><td>${(Number(r.pendingCylinders??((+r.sacados||0)-(+r.vacios||0)))||0)===0?'—':(r.pendingCylinders??((+r.sacados||0)-(+r.vacios||0)))}</td><td>${M(r.total)}</td></tr>`).join('')}
+  <tr><th colspan="6">TOTAL VENTA</th><th>${M(t.sale)}</th></tr></table></div>
+  <h3 style="margin:12px 0 6px">PAGOS Y AJUSTES POR CLIENTE</h3><div class="tablewrap"><table>
+  <tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>CLIENTE</th><th>VENTA</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE</th><th>CRÉDITO</th><th>COBRANZA</th><th>BONIFICACIÓN</th><th>PERCEPCIÓN</th><th>FLETE</th><th>EFECTIVO NETO DE VENTA</th></tr>
+  ${t.payments.map(p=>`<tr><td>${E(p.code)}</td><td>${E(p.responsible)}</td><td><b>${E(p.client)}</b></td><td>${M(p.sale??0)}</td><td>${M(p.yape)}</td><td>${M(p.deposit)}</td><td>${M(p.fise??fise(p))}</td><td>${M(p.credit)}</td><td>${M(p.cobranza)}</td><td>${M(p.bonificacion)}</td><td>${M(p.percepcion||0)}</td><td>${M(p.flete)}</td><td>${M(p.cash??0)}</td></tr>`).join('')}
+  </table></div><div class="small">Pagos no efectivos generales sin asignar a cliente: Yape/Plin ${M(x.global?.yape)} · Depósitos ${M(x.global?.deposit)} · FISE ${M(globalFise(x.global))} · Fierro: ${Number(x.global?.fierroQty)||0} × ${M(x.global?.fierroPrice)} = ${M(t.fierro)}</div>
+  <div style="margin-top:10px;padding:12px;border:1px solid #9fb6d1;background:#dce8f5;border-radius:7px"><div style="font-weight:700;color:#193b60;margin-bottom:6px">RESUMEN DEL EFECTIVO</div><div class="small">Venta ${M(t.sale)} + cobranza de deuda pasada ${M(t.cobranza)} + percepción informativa ${M(t.percepcion)} − crédito nuevo ${M(t.credit)} − Yape/Plin ${M(t.yape)} − depósitos ${M(t.deposit)} − FISE ${M(t.fise)} − fierro general ${M(t.fierro)} − bonificaciones ${M(t.bonificacion)} − fletes ${M(t.flete)}.</div><div class="small">Las bonificaciones y los fletes reducen el efectivo a entregar y disminuyen la deuda anterior del cliente. La percepción se suma al efectivo y no modifica Créditos y cobranzas.</div><b style="display:block;text-align:right;font-size:20px;color:#173b60;margin-top:8px">EFECTIVO A ENTREGAR: ${M(t.cash)}</b></div>`;
+}
+function history(){
+  closeDetail();
+  const from=$('from').value,to=$('to').value;
+  const list=R(K,[]).filter(x=>(!from||x.saleDate>=from)&&(!to||x.saleDate<=to)).sort((a,b)=>String(b.saleDate||'').localeCompare(String(a.saleDate||''))||String(b.createdAt||b.id||'').localeCompare(String(a.createdAt||a.id||'')));
+  const totalsBy=list.map(x=>({x,t:recordTotals(x)}));
+  $('nDrivers').textContent=new Set(list.map(x=>x.driver)).size;
+  $('hSales').textContent=M(moneySum(totalsBy.map(z=>z.t.sale)));
+  $('hCob').textContent=M(moneySum(totalsBy.map(z=>z.t.cobranza)));
+  $('hDigital').textContent=M(moneySum(totalsBy.map(z=>z.t.yape+z.t.deposit+z.t.fise)));$('hFierro').textContent=M(moneySum(totalsBy.map(z=>z.t.fierro)));
+  $('hCredit').textContent=M(moneySum(totalsBy.map(z=>z.t.credit)));
+  $('hAdjust').textContent=M(moneySum(totalsBy.map(z=>z.t.bonificacion+z.t.flete)));$('hPercepcion').textContent=M(moneySum(totalsBy.map(z=>z.t.percepcion)));
+  $('hCash').textContent=M(moneySum(totalsBy.map(z=>z.t.cash)));
+  const hFull=moneySum(list.flatMap(x=>(x.rows||[]).map(r=>+r.sacados||0))),hEmpty=moneySum(list.flatMap(x=>(x.rows||[]).map(r=>+r.vacios||0)));$('hCylinders').textContent=(hFull===0?'—':hFull)+' / '+(hEmpty===0?'—':hEmpty);
+  $('histRows').innerHTML=totalsBy.map(({x,t})=>`<tr><td>${E(x.saleDate)}</td><td>${E(x.driver)}</td><td>${M(t.sale)}</td><td>${M(t.cobranza)}</td><td>${M(t.yape)}</td><td>${M(t.deposit)}</td><td>${M(t.fise)}</td><td>${M(t.fierro)}</td><td>${M(t.credit)}</td><td>${M(t.bonificacion+t.flete)}</td><td>${M(t.percepcion)}</td><td><b>${M(t.cash)}</b></td><td><button class="det" type="button">Ver detalle</button></td><td><button class="danger del" type="button">Borrar</button></td></tr>`).join('')||'<tr><td colspan="14">No hay liquidaciones en el periodo.</td></tr>';
+  [...$('histRows').querySelectorAll('tr')].forEach((tr,i)=>{
+    if(!list[i])return;
+    const detailButton=tr.querySelector('.det');
+    detailButton.onclick=()=>{
+      const box=$('detail');
+      const sameOpen=!box.classList.contains('hidden') && box.dataset.recordKey===detailRecordKey(list[i]);
+      if(sameOpen){
+        closeDetail();
+        detailButton.textContent='Ver detalle';
+      }else{
+        $('histRows').querySelectorAll('.det').forEach(btn=>btn.textContent='Ver detalle');
+        showDetail(list[i]);
+        if(!box.classList.contains('hidden'))detailButton.textContent='Ocultar detalle';
+      }
+    };
+    tr.querySelector('.del').onclick=()=>{if(confirm('¿Eliminar esta liquidación? Sus movimientos dejarán de contar en Créditos y cobranzas.')){if($('detail').dataset.recordKey===detailRecordKey(list[i]))closeDetail();localStorage.setItem(K,JSON.stringify(R(K,[]).filter(x=>x.id!==list[i].id)));history();try{parent.postMessage('glp-liquidation-updated','*')}catch(e){};}};
+  });
+}
+function tab(h){$('viewL').classList.toggle('hidden',h);$('viewH').classList.toggle('hidden',!h);$('tabL').classList.toggle('primary',!h);$('tabH').classList.toggle('primary',h);if(h)history();}
+function csvExport(){
+  const from=$('from').value,to=$('to').value;
+  const list=R(K,[]).filter(x=>(!from||x.saleDate>=from)&&(!to||x.saleDate<=to)).sort((a,b)=>String(a.saleDate||'').localeCompare(String(b.saleDate||'')));
+  const q=v=>{const shown=typeof v==='number'&&Math.abs(v)<0.0000001?'—':(v??'');return '"' + String(shown).replace(/"/g,'""') + '"' } ;
+  const header=['FECHA','TIPO','RESPONSABLE','CODIGO','CLIENTE','PRODUCTO','CANTIDAD','VACIOS','VENTA','YAPE/PLIN','DEPOSITO','FISE','FIERRO_CANTIDAD','FIERRO_PRECIO_UNITARIO','FIERRO_TOTAL','CREDITO','COBRANZA','BONIFICACION','PERCEPCION','FLETE','EFECTIVO_NETO_VENTA','EFECTIVO_A_ENTREGAR_CHOFER'];
+  const out=[header.map(q).join(';')];
+  list.forEach(x=>{
+    const ps=recordPayments(x),byCode=new Map(ps.map(p=>[normCode(p.code),p])),seen=new Set();
+    (x.rows||[]).forEach(r=>{
+      const key=normCode(r.code),p=byCode.get(key)||{};const first=!seen.has(key);seen.add(key);
+      const clientSale=first?(p.sale??(x.rows||[]).filter(z=>normCode(z.code)===key).reduce((s,z)=>s+(Number(z.total)||amount(z)),0)):0;
+      const clientCash=first?(p.cash??(clientSale+(+p.cobranza||0)+(+p.percepcion||0)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0))):0;
+      out.push([x.saleDate,'VENTA',r.responsible,r.code,r.client,r.product,r.sacados,r.vacios,r.total,first?p.yape||0:0,first?p.deposit||0:0,first?(p.fise??fise(p)):0,0,0,0,first?p.credit||0:0,first?p.cobranza||0:0,first?p.bonificacion||0:0,first?p.percepcion||0:0,first?p.flete||0:0,clientCash,''].map(q).join(';'));
+    });
+    ps.filter(p=>!seen.has(normCode(p.code))).forEach(p=>{const sale=Number(p.sale)||0,cash=Number(p.cash??(sale+(+p.cobranza||0)+(+p.percepcion||0)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0)))||0;out.push([x.saleDate,'AJUSTE SIN VENTA',p.responsible,p.code,p.client,'',0,0,sale,p.yape||0,p.deposit||0,p.fise??fise(p),0,0,0,p.credit||0,p.cobranza||0,p.bonificacion||0,p.percepcion||0,p.flete||0,cash,''].map(q).join(';'));});
+    const g=x.global||{};if(+g.yape||+g.deposit||globalFise(g)||globalFierro(g))out.push([x.saleDate,'PAGO GENERAL DEL CHOFER','','','','','','','',g.yape||0,g.deposit||0,globalFise(g),g.fierroQty||0,g.fierroPrice||0,globalFierro(g),0,0,0,0,0,'',''].map(q).join(';'));
+    const t=recordTotals(x);out.push([x.saleDate,'RESUMEN EFECTIVO CHOFER',x.driver,'','','','','','','','','','','','','','','','','','',t.cash].map(q).join(';'));
+  });
+  const blob=new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='historial_liquidaciones.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+$('tabL').onclick=()=>tab(false);$('tabH').onclick=()=>tab(true);$('add').onclick=add;$('save').onclick=save;$('clear').onclick=()=>reset();$('query').onclick=history;$('from').onchange=history;$('to').onchange=history;$('delAll').onclick=()=>{if(confirm('¿Borrar todas las liquidaciones nuevas?')){localStorage.setItem(K,'[]');history();try{parent.postMessage('glp-liquidation-updated','*')}catch(e){};}};$('csv').onclick=csvExport;
+['gYape','gDeposit','gFise20','gFise43','gFise63','gFierroQty','gFierroPrice'].forEach(id=>{const el=$(id);if(el){const update=()=>{const value=Number(el.value);if(el.value!==''&&(!Number.isFinite(value)||value<0)){el.value='0';}totals();};el.addEventListener('input',update);el.addEventListener('change',update);}});
+const now=new Date();
+const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+$('date').value=iso(now);$('from').value=iso(new Date(now.getFullYear(),now.getMonth(),1));$('to').value=iso(now);
+base();add();history();
+window.addEventListener('storage',e=>{if(!e.key||e.key==='glp_clients_v3')refreshClientRows();});
+window.addEventListener('message',e=>{if(e.data==='refresh-liquidation'||e.data==='glp-clients-updated'){refreshClientRows();renderExtraPaymentClientOptions();}});
+
+</script></body></html>

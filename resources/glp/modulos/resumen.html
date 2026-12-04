@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resumen general GLP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f5f8;color:#24364b;font:13px Arial,sans-serif}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}h1{font-size:21px;margin:0 0 4px;color:#18324d}.sub{color:#718096;font-size:11px}.filters{display:flex;gap:8px;align-items:center;font-size:12px;color:#53657a}input,button{border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;background:white;color:#24364b;font:inherit}button{font-weight:700;cursor:pointer}button:hover{background:#f8fafc}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:11px}.kpi,.panel{background:#fff;border:1px solid #d9e1ea;border-radius:8px}.kpi{padding:11px 13px;min-height:76px}.kpi span{display:block;color:#64748b;font-size:10px;font-weight:700;letter-spacing:.035em;margin-bottom:7px}.kpi strong{display:block;font-size:20px;color:#18324d;font-variant-numeric:tabular-nums}.kpi small{display:block;margin-top:4px;color:#718096;font-size:10px}.middle{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;margin-bottom:10px}.panel{padding:12px 14px;min-width:0}.panel h2{margin:0 0 10px;font-size:13px;color:#243b53}.mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mini{background:#f1f5f9;border-radius:6px;padding:9px;min-width:0}.mini span{display:block;font-size:10px;color:#64748b;margin-bottom:5px}.mini strong{display:block;font-size:17px;color:#243b53;font-variant-numeric:tabular-nums}.mini small{display:block;margin-top:3px;color:#718096;font-size:10px}.bonus-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #edf1f5;font-size:11px}.bonus-line:last-child{border-bottom:0}.bonus-line span{color:#64748b}.bonus-line b{color:#243b53;font-size:13px;font-variant-numeric:tabular-nums}.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}.section-head h2{margin:0;font-size:13px}.hint{color:#718096;font-size:10px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:450px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e5eaf0;white-space:nowrap}th{background:#f1f5f9;color:#53657a;font-size:10px}td{font-size:11px;color:#33475b}td.num{text-align:right;font-variant-numeric:tabular-nums}.empty{padding:18px!important;text-align:center;color:#8793a2}.cashline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:10px 13px;background:#e8eef5;border:1px solid #cbd8e6;border-radius:7px}.cashline span{font-size:11px;font-weight:700;color:#53657a}.cashline strong{font-size:18px;color:#18324d;font-variant-numeric:tabular-nums}.footnote{color:#8491a1;font-size:10px;margin:8px 1px 0;line-height:1.4}@media(max-width:850px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.middle{grid-template-columns:1fr}}@media(max-width:520px){body{padding:9px}.kpi{padding:9px}.kpi strong{font-size:17px}.mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mini{padding:7px}.mini strong{font-size:15px}.panel{padding:10px}.cashline strong{font-size:16px}}
+</style></head><body>
+<div class="top"><div><h1>Resumen general</h1><div class="sub">Indicadores principales para revisar cómo va la operación.</div></div><div class="filters"><label>Mes <input id="month" type="month"></label><button id="refresh" type="button">Actualizar</button></div></div>
+<section class="kpis">
+ <div class="kpi"><span>VENTA DEL MES</span><strong id="sales">—</strong><small id="salesCount">—</small></div>
+ <div class="kpi"><span>CRÉDITO NUEVO</span><strong id="credit">—</strong><small>Crédito generado en el mes</small></div>
+ <div class="kpi"><span>COBRANZA DE DEUDA</span><strong id="collections">—</strong><small>Deudas anteriores recuperadas</small></div>
+ <div class="kpi"><span>CRÉDITO PENDIENTE</span><strong id="pendingCredit">—</strong><small id="pendingCreditCount">—</small></div>
+</section>
+<div class="middle">
+ <section class="panel"><h2>Control de balones</h2><div class="mini-grid">
+  <div class="mini"><span>POR RECOGER</span><strong id="due">—</strong></div>
+  <div class="mini"><span>A FAVOR</span><strong id="favor">—</strong></div>
+  <div class="mini"><span>SALDO NETO</span><strong id="net">—</strong></div>
+ </div><div class="footnote">Saldo acumulado hasta el último día del mes seleccionado, incluyendo los recojos registrados.</div></section>
+ <section class="panel"><h2>Bonificaciones del mes</h2>
+  <div class="bonus-line"><span>Bonificación generada</span><b id="bonusGenerated">—</b></div>
+  <div class="bonus-line"><span>Bonificación canjeada</span><b id="bonusRedeemed">—</b></div>
+  <div class="bonus-line"><span>Pendiente de canje</span><b id="bonusPending">—</b></div>
+  <div class="footnote" id="bonusMeta">Según las metas y condiciones activas del mes.</div>
+ </section>
+</div>
+<section class="panel"><div class="section-head"><h2>Productos vendidos y precio promedio</h2><span class="hint" id="productPeriod">Acumulado hasta la fecha</span></div>
+ <div class="tablewrap"><table><thead><tr><th>PRODUCTO</th><th class="num">CANTIDAD</th><th class="num">PRECIO PROMEDIO</th><th class="num">TOTAL VENDIDO</th></tr></thead><tbody id="productRows"></tbody></table></div>
+ <div class="footnote">Cantidades y precios promedio ponderados acumulados hasta el cierre del mes seleccionado. Fierro anotado como pago general de chofer se muestra aparte y no se mezcla con las ventas de productos.</div>
+</section>
+<div class="cashline"><span>EFECTIVO NETO PARA CAJA EN EL MES</span><strong id="cash">—</strong></div>
+<div class="footnote">El crédito pendiente es acumulado a la fecha con crédito pasado + crédito nuevo − cobranzas − bonificaciones − fletes. Los pagos generales de Fierro se descuentan del efectivo de caja, no de la deuda del cliente.</div>
+<script>
+
+const $=id=>document.getElementById(id);
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const money=n=>'S/ '+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+const normCode=v=>String(v??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+const cleanAlias=v=>{const a=String(v??'').trim(),n=norm(a);return (!n||['—','-','N/A','NA','NINGUNO'].includes(n))?'':a};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const globalF=g=>(+g?.fise20||0)*20+(+g?.fise43||0)*43+(+g?.fise63||0)*63;
+const globalFierro=x=>{const g=x?.global||{};const computed=round2((Number(g.fierroQty)||0)*(Number(g.fierroPrice)||0));return computed||round2(Number(g.fierroTotal)||0)};
+const fise=p=>Number(p?.fise)||((+p?.fise20||0)*20+(+p?.fise43||0)*43+(+p?.fise63||0)*63);
+function paymentsOf(liq){
+ if(Array.isArray(liq.clientPayments)&&liq.clientPayments.length)return liq.clientPayments;
+ const seen=new Map();(Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{const key=normCode(r.code);if(key&&!seen.has(key))seen.set(key,{...r});});return [...seen.values()];
+}
+function paymentSum(liq,key){return paymentsOf(liq).reduce((s,p)=>s+(Number(p[key])||0),0)}
+function salesOf(liq){return round2((Array.isArray(liq.rows)?liq.rows:[]).reduce((s,r)=>s+(r.total!==undefined&&r.total!==null?Number(r.total)||0:(Number(r.price)||0)*(Number(r.sacados??r.qty)||0)),0))}
+function monthEnd(month){const [y,m]=month.split('-').map(Number);return `${y}-${String(m).padStart(2,'0')}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`}
+function cylinderIdentity(code,responsible,client,zone=''){
+ const raw=normCode(code);if(raw)return 'code:'+raw;
+ return 'name:'+norm(responsible)+'|'+norm(zone)+'|'+norm(client);
+}
+function cylinderBalances(all,end){
+ const byClient=new Map(),productKey=value=>norm(value||'Producto');
+ const add=(code,responsible,client,zone,product,quantity)=>{const key=cylinderIdentity(code,responsible,client,zone)+'|product:'+productKey(product);byClient.set(key,(byClient.get(key)||0)+(Number(quantity)||0));};
+ const opening=read('glp_cylinder_opening_v1',[]);if(Array.isArray(opening))opening.forEach(o=>add(o.code,o.responsible,o.client,o.zone,o.product,o.qty));
+ all.filter(x=>String(x.saleDate||x.liqDate||'')<=end).forEach(x=>(Array.isArray(x.rows)?x.rows:[]).forEach(r=>{if(r.general||norm(r.product).includes('FIERRO'))return;const delta=Number(r.pendingCylinders??((+r.sacados||0)-(+r.vacios||0)))||0;add(r.code,r.responsible||x.driver,r.client,r.zone,r.product,delta)}));
+ const returns=read('glp_cylinder_movements_v1',[]);if(Array.isArray(returns))returns.filter(m=>String(m.date||'')<=end).forEach(m=>{const key=(m.customerKey||cylinderIdentity(m.code,m.responsible,m.client,m.zone))+'|product:'+productKey(m.product);byClient.set(key,(byClient.get(key)||0)-(Number(m.qty)||0));});
+ const values=[...byClient.values()],due=values.reduce((s,v)=>s+Math.max(0,v),0),favor=values.reduce((s,v)=>s+Math.max(0,-v),0);return {due,favor,net:due-favor};
+}
+function outstandingCredit(all){
+ const clientsRaw=read('glp_clients_v3',[]),clients=Array.isArray(clientsRaw)?clientsRaw:[],openRaw=read('glp_opening_balances_v1',[]),openings=Array.isArray(openRaw)?openRaw:[];
+ const clientsByCode=new Map(),clientsByName=new Map();
+ clients.forEach(c=>{const k=normCode(c.code);if(k&&!clientsByCode.has(k))clientsByCode.set(k,c);const n=norm(c.name);if(n){if(!clientsByName.has(n))clientsByName.set(n,[]);clientsByName.get(n).push(c);}});
+ const findCurrent=(code,responsible,name,zone='')=>{
+  const key=normCode(code);if(key&&clientsByCode.has(key))return clientsByCode.get(key);
+  if(!name)return null;const candidates=clientsByName.get(norm(name))||[];let found=null,count=0;
+  for(const c of candidates){if((!responsible||norm(c.responsible)===norm(responsible))&&(!zone||norm(c.zone)===norm(zone))){found=c;count++;if(count>1)break;}}
+  return count===1?found:null;
+ };
+ const accountKey=(code,responsible,name,zone='',accountAlias='')=>{
+  const explicit=String(accountAlias||'').trim();if(explicit)return 'alias:'+norm(explicit);
+  const c=findCurrent(code,responsible,name,zone),alias=cleanAlias(c?.alias??c?.knownAs??c?.known_as??'');
+  if(alias)return 'alias:'+norm(alias);
+  const actual=normCode(c?.code||code);return actual?'code:'+actual:'name:'+norm(c?.responsible||responsible)+'|'+norm(c?.zone||zone)+'|'+norm(c?.name||name);
+ };
+ const map=new Map();
+ const add=(code,responsible,name,zone='',accountAlias='')=>{
+  const c=findCurrent(code,responsible,name,zone),id=accountKey(code,responsible,name,zone,accountAlias);
+  if(!map.has(id))map.set(id,{id,opening:0,credit:0,cob:0,bon:0,freight:0});
+  return map.get(id);
+ };
+ clients.forEach(c=>add(c.code,c.responsible,c.name,c.zone));
+ openings.forEach(o=>{const item=add(o.code,o.responsible,o.client,o.zone,o.accountAlias);item.opening+=Number(o.amount)||0;});
+ all.forEach(l=>paymentsOf(l).forEach(p=>{
+  const item=add(p.code,p.responsible||l.driver,p.client||p.name,p.zone,p.accountAlias||p.alias);
+  item.credit+=Number(p.credit)||0;item.cob+=Number(p.cobranza)||0;item.bon+=Number(p.bonificacion)||0;item.freight+=Number(p.flete)||0;
+ }));
+ const balances=[...map.values()].map(x=>round2(x.opening+x.credit-x.cob-x.bon-x.freight));
+ const debt=round2(balances.reduce((sum,value)=>sum+Math.max(0,value),0)),favor=round2(balances.reduce((sum,value)=>sum+Math.max(0,-value),0)),count=balances.filter(value=>value>0.005).length;
+ return {debt,favor,count};
+}
+function bonusSummary(liqs,month){
+ const conditionsRaw=read('glp_bonus_conditions_v1',[]),conditions=Array.isArray(conditionsRaw)?conditionsRaw:[];
+ const archivesRaw=read('glp_bonus_month_archive_v1',[]),archives=Array.isArray(archivesRaw)?archivesRaw:[];
+ const redemptionsRaw=read('glp_bonus_redemptions_v1',[]),redemptions=Array.isArray(redemptionsRaw)?redemptionsRaw:[];
+ const clientsRaw=read('glp_clients_v3',[]),clients=Array.isArray(clientsRaw)?clientsRaw:[];
+ const aliasOf=c=>{const a=String(c?.alias??c?.knownAs??c?.known_as??'').trim(),n=norm(a);return (!n||['—','-','N/A','NA','NINGUNO'].includes(n))?'':a};
+ const codeSetFor=c=>{
+  const out=new Set(),add=v=>{const k=normCode(v);if(k)out.add(k)};
+  add(c?.clientCode);(Array.isArray(c?.clientCodes)?c.clientCodes:[]).forEach(add);
+  const primary=clients.find(x=>normCode(x.code)===normCode(c?.clientCode));
+  const alias=norm(c?.clientAlias||aliasOf(primary));
+  if(alias)clients.forEach(x=>{if(norm(aliasOf(x))===alias||norm(x.name)===alias)add(x.code)});
+  return out;
+ };
+ const liqId=(liq,index)=>{
+  const explicit=String(liq?.id||liq?.createdAt||'').trim();if(explicit)return explicit;
+  const date=String(liq?.saleDate||liq?.liqDate||'').slice(0,10),driver=norm(liq?.driver||'');
+  const sig=(Array.isArray(liq?.rows)?liq.rows:[]).map(r=>[normCode(r.code),norm(r.product),r.sacados??r.qty??'',r.vacios??'',r.total??''].join(':')).join('|');
+  return `legacy:${date}:${driver}:${sig}:${index}`;
+ };
+ const tiersOf=raw=>{
+  const source=Array.isArray(raw)?raw:[];
+  return source.map((t,i)=>{
+   const min=t?.minQty===''||t?.minQty==null?'':Number(t.minQty);
+   let max=null;
+   if(Object.prototype.hasOwnProperty.call(t||{},'maxQty'))max=t.maxQty===null||t.maxQty===''?null:Number(t.maxQty);
+   else max=source[i+1]&&source[i+1].minQty!==''&&source[i+1].minQty!==undefined?Number(source[i+1].minQty)-1:null;
+   return {minQty:min,maxQty:max,rate:t?.rate===''||t?.rate==null?0:Number(t.rate)||0};
+  });
+ };
+ const tierFor=(tiers,qty)=>tiersOf(tiers).sort((a,b)=>Number(a.minQty)-Number(b.minQty)).reverse().find(t=>qty>=Number(t.minQty)&&(t.maxQty===null||qty<=Number(t.maxQty)))||null;
+ const quantityFor=(condition,products,excluded)=>{
+  const accepted=new Set(products.map(norm)),codes=codeSetFor(condition);let qty=0;
+  liqs.forEach((liq,index)=>{
+   const date=String(liq.saleDate||liq.liqDate||'').slice(0,10);if(!date.startsWith(month)||excluded.has(liqId(liq,index)))return;
+   (Array.isArray(liq.rows)?liq.rows:[]).forEach(r=>{
+    if(!codes.has(normCode(r.code))||!accepted.has(norm(r.product))||(Number(r.price)||0)<=0)return;
+    qty+=Math.max(0,Number(r.sacados??r.qty)||0);
+   });
+  });return round2(qty);
+ };
+ let generated=0,redeemed=0,pending=0,eligibleCount=0,activeCount=0;
+ conditions.forEach(c=>{
+  const a=archives.find(x=>x.conditionId===c.id&&x.month===month)||null;
+  if(!(month>=String(c.effectiveFrom||'')||a))return;
+  const active=a?a.active!==false:(c.active!==false||!!(c.inactiveFrom&&month<String(c.inactiveFrom)));
+  if(active)activeCount++;
+  const excluded=new Set(a?.sourceLiqIds||[]);
+  const isLegacy=!Array.isArray(c.productRules)||!c.productRules.length||(a&&!Array.isArray(a.productQuantities));
+  let made=0,isEligible=false;
+  if(isLegacy){
+   const products=Array.isArray(a?.products)&&a.products.length?a.products:(a?.product?[a.product]:(Array.isArray(c.products)?c.products:(c.product?[c.product]:[])));
+   const qty=round2((Number(a?.quantity)||0)+quantityFor(c,products,excluded));
+   const target=Number(a?.targetQty??c.targetQty)||0,rate=Number(a?.rate??c.rate)||0;
+   isEligible=active&&target>0&&qty>=target;made=isEligible?round2(qty*rate):0;
+  }else{
+   const rules=a?.productRules?.length?a.productRules:c.productRules;
+   const products=rules.map(r=>String(r.product||'').trim()).filter(Boolean);
+   const archived=Array.isArray(a?.productQuantities)?a.productQuantities:[];
+   const lines=products.map(product=>{
+    const archivedQty=Number(archived.find(x=>norm(x.product)===norm(product))?.quantity)||0;
+    const liveQty=quantityFor(c,[product],excluded);
+    return {product,rule:rules.find(x=>norm(x.product)===norm(product)),qty:round2(archivedQty+liveQty)};
+   });
+   const totalQty=round2(lines.reduce((sum,x)=>sum+x.qty,0));
+   const mode=(a?.calculationMode||c.calculationMode)==='independent'?'independent':'combined';
+   if(mode==='combined'&&(!a||a.combinedRule)){
+    const first=rules[0]||{};
+    const shared=a?.combinedRule||c.combinedRule||{mode:first.mode==='tiers'?'tiers':'fixed',targetQty:c.targetQty??first.targetQty??'',rate:first.rate??c.rate??'',tiers:first.tiers};
+    if(shared.mode==='tiers'){
+     const selected=tierFor(shared.tiers,totalQty);isEligible=active&&!!selected;
+     made=isEligible?round2(totalQty*(Number(selected.rate)||0)):0;
+    }else{
+     const target=Number(shared.targetQty)||0,rate=Number(shared.rate)||0;
+     isEligible=active&&target>0&&totalQty>=target;made=isEligible?round2(totalQty*rate):0;
+    }
+   }else{
+    lines.forEach(line=>{
+     const r=line.rule||{},q=mode==='independent'?line.qty:totalQty;
+     if(r.mode==='tiers'){
+      const selected=tierFor(r.tiers,q);if(active&&selected){isEligible=true;made=round2(made+line.qty*(Number(selected.rate)||0));}
+     }else{
+      const target=mode==='independent'?(Number(r.targetQty)||0):(Number(a?.targetQty??c.targetQty)||0),rate=Number(r.rate)||0;
+      if(active&&target>0&&q>=target){isEligible=true;made=round2(made+line.qty*rate);}
+     }
+    });
+   }
+  }
+  const paid=round2(redemptions.filter(r=>r.conditionId===c.id&&r.month===month).reduce((sum,r)=>sum+(Number(r.amount)||0),0));
+  generated=round2(generated+made);redeemed=round2(redeemed+paid);pending=round2(pending+Math.max(0,made-paid));if(isEligible&&made>0)eligibleCount++;
+ });
+ return {generated,redeemed,pending,eligibleCount,activeCount};
+}
+function productSummary(liqs){
+ const map=new Map();
+ liqs.forEach(l=>(Array.isArray(l.rows)?l.rows:[]).forEach(r=>{
+  if(r.general||!String(r.product||'').trim())return;
+  const name=String(r.product).trim(),key=norm(name),qty=Math.max(0,Number(r.sacados??r.qty)||0),amount=round2(r.total!==undefined&&r.total!==null?(Number(r.total)||0):(Number(r.price)||0)*qty);
+  if(!map.has(key))map.set(key,{name,qty:0,total:0});const x=map.get(key);x.qty+=qty;x.total=round2(x.total+amount);
+ }));
+ const rows=[...map.values()].map(x=>({...x,avg:x.qty>0?x.total/x.qty:0})).sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'es'));
+ let fierroQty=0,fierroTotal=0;liqs.forEach(l=>{const g=l.global||{};const qty=Math.max(0,Number(g.fierroQty)||0),price=Math.max(0,Number(g.fierroPrice)||0);fierroQty+=qty;fierroTotal+=round2(qty*price||Number(g.fierroTotal)||0)});
+ if(fierroQty>0||fierroTotal>0)rows.push({name:'Fierro general (registrado por chofer)',qty:fierroQty,total:round2(fierroTotal),avg:fierroQty>0?fierroTotal/fierroQty:0,isGeneral:true});
+ return rows;
+}
+function render(){
+ const month=$('month').value;if(!/^\d{4}-\d{2}$/.test(month))return;
+ const raw=read('glp_liquidations_v2',[]),all=Array.isArray(raw)?raw:[];
+ const list=all.filter(x=>String(x.saleDate||x.liqDate||'').slice(0,7)===month);
+ const total=fn=>round2(list.reduce((s,x)=>s+fn(x),0));
+ const s=total(salesOf),cr=total(x=>paymentSum(x,'credit')),co=total(x=>paymentSum(x,'cobranza'));
+ const yape=total(x=>paymentSum(x,'yape')+(Number(x.global?.yape)||0)),deposit=total(x=>paymentSum(x,'deposit')+(Number(x.global?.deposit)||0));
+ const fiseTotal=total(x=>round2(paymentsOf(x).reduce((s,p)=>s+fise(p),0)+globalF(x.global)));
+ const perception=total(x=>paymentSum(x,'percepcion'));
+ const fierro=total(x=>globalFierro(x));
+ const bonusAdjust=total(x=>paymentSum(x,'bonificacion')),freightAdjust=total(x=>paymentSum(x,'flete'));
+ const cash=round2(s+co+perception-yape-deposit-fiseTotal-cr-fierro-bonusAdjust-freightAdjust);
+ const end=monthEnd(month),throughDate=all.filter(x=>String(x.saleDate||x.liqDate||'')<=end);
+ const debt=outstandingCredit(all),bal=cylinderBalances(all,end),bonus=bonusSummary(all,month),products=productSummary(throughDate);
+ $('sales').textContent=money(s);$('salesCount').textContent=`${list.length} liquidación(es)`;
+ $('credit').textContent=money(cr);$('collections').textContent=money(co);
+ $('pendingCredit').textContent=money(debt.debt);$('pendingCreditCount').textContent=`${debt.count} cliente(s) con saldo · A favor ${money(debt.favor)}`;
+ $('due').textContent=(Number(bal.due)||0).toLocaleString('es-PE');$('favor').textContent=(Number(bal.favor)||0).toLocaleString('es-PE');$('net').textContent=(bal.net>0?'+':'')+(Number(bal.net)||0).toLocaleString('es-PE');
+ $('bonusGenerated').textContent=money(bonus.generated);$('bonusRedeemed').textContent=money(bonus.redeemed);$('bonusPending').textContent=money(bonus.pending);
+ $('bonusMeta').textContent=`Metas cumplidas: ${bonus.eligibleCount} de ${bonus.activeCount} condiciones activas.`;
+ $('productPeriod').textContent=`Acumulado hasta ${end}`;
+ $('productRows').innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${(Number(p.qty)||0).toLocaleString('es-PE',{maximumFractionDigits:2})}</td><td class="num">${p.avg>0?money(p.avg):'—'}</td><td class="num">${money(p.total)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No hay productos vendidos en este mes.</td></tr>';
+ $('cash').textContent=money(cash);
+}
+const d=new Date();$('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+$('refresh').onclick=render;$('month').onchange=render;
+const WATCH=['glp_liquidations_v2','glp_cylinder_movements_v1','glp_cylinder_opening_v1','glp_opening_balances_v1','glp_clients_v3','glp_bonus_conditions_v1','glp_bonus_redemptions_v1','glp_bonus_month_archive_v1'];
+window.addEventListener('storage',e=>{if(!e.key||WATCH.includes(e.key))render()});
+window.addEventListener('message',e=>{if(['refresh-dashboard','glp-liquidation-saved','glp-liquidation-updated','glp-cylinder-updated','glp-clients-updated','glp-bonus-updated','glp-backup-restored'].includes(e.data))render()});
+render();
+
+</script></body></html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{{GLP_HEAD}}
+<title>DURASOL Gestión GLP | Liquidaciones, Créditos y Balones</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1e2937;font-family:Arial,sans-serif}
+:root{--header-height:112px}
+.app{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:var(--header-height) minmax(0,1fr)}
+.topbar{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(112deg,#10243a 0%,#173b5d 52%,#142b46 100%);color:#fff;display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(150px,205px);align-items:center;gap:20px;padding:10px 24px;box-shadow:0 3px 12px #0003;z-index:2;border-bottom:1px solid #36516e}
+.topbar:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 54% 0%,#ffffff12,transparent 42%),linear-gradient(90deg,transparent 0%,#ffffff04 100%)}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#ed963e 0%,#ffc36c 28%,#ed963e 56%,#d87929 100%)}
+.brand-lockup,.topbar-heading,.header-seal{position:relative;z-index:1}
+.brand-lockup{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mascot{width:82px;height:82px;flex:0 0 82px;border:2px solid #f3a34b;border-radius:17px;background:#fff;overflow:hidden;box-shadow:0 4px 12px #0003}
+.brand-mascot img{display:block;width:100%;height:100%;object-fit:contain}
+.brand-copy{min-width:0}
+.brand-name{font-size:25px;line-height:1.02;font-weight:900;letter-spacing:.035em;color:#fff;white-space:nowrap}
+.brand-name span{color:#f5a34b}
+.brand-descriptor{margin-top:6px;color:#dce8f3;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.brand-subtitle{margin-top:4px;color:#aebfd0;font-size:10px;white-space:nowrap}
+.topbar-heading{text-align:center;min-width:0}
+.topbar-eyebrow{margin-bottom:7px;color:#f2a14a;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.main-heading{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,22px);font-size:clamp(20px,1.9vw,30px);line-height:1.12;font-weight:900;letter-spacing:.035em;white-space:nowrap;text-shadow:0 2px 4px #0003}
+.main-heading .heading-accent{color:#ffb45f}
+.main-heading .heading-dot{color:#f0a04a;font-size:1.15em}
+.heading-caption{margin-top:7px;color:#c1d0df;font-size:11px;letter-spacing:.035em}
+.header-seal{justify-self:end;display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0b;color:#eaf2f9;max-width:205px}
+.header-seal-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#ed963e;color:#142b46;font-size:18px;font-weight:900}
+.header-seal-copy{min-width:0}
+.header-seal-copy strong{display:block;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.header-seal-copy span{display:block;margin-top:3px;color:#adc0d2;font-size:9px;white-space:nowrap}
+.sidebar{background:#fff;border-right:1px solid #dce2e9;padding:18px 12px;display:flex;flex-direction:column;gap:7px}
+.side-title{font-size:10px;color:#8792a0;font-weight:700;letter-spacing:.08em;padding:5px 10px 9px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#3b4a5c;text-align:left;padding:12px 11px;border-radius:7px;font-weight:700;font-size:13px;cursor:pointer}
+.navbtn .ico{width:22px;text-align:center;font-size:16px}
+.navbtn.active{background:#142b46;color:white;box-shadow:inset 3px 0 #ed963e}
+.navbtn:hover:not(.active){background:#f1f4f7}
+.side-note{margin-top:auto;padding:10px;color:#8994a1;font-size:10px;line-height:1.5}
+.content{min-width:0;min-height:0;position:relative}
+.module{display:none;width:100%;height:calc(100vh - var(--header-height));border:0;background:#f3f5f8}
+.module.active{display:block}
+@media(max-width:1100px){.topbar{grid-template-columns:minmax(215px,250px) minmax(0,1fr);gap:14px;padding:9px 16px}.brand-mascot{width:70px;height:70px;flex-basis:70px}.brand-name{font-size:22px}.header-seal{display:none}.main-heading{font-size:clamp(18px,2.3vw,27px)}}
+@media(max-width:760px){:root{--header-height:98px}.app{grid-template-columns:66px minmax(0,1fr)}.topbar{grid-template-columns:165px minmax(0,1fr);gap:8px;padding:7px 10px}.brand-lockup{gap:8px}.brand-mascot{width:58px;height:58px;flex-basis:58px;border-radius:12px}.brand-name{font-size:18px}.brand-descriptor{font-size:9px;letter-spacing:.09em;margin-top:4px}.brand-subtitle,.topbar-eyebrow,.heading-caption{display:none}.main-heading{font-size:clamp(13px,2.45vw,19px);gap:6px;white-space:normal;flex-wrap:wrap}.sidebar{padding:12px 7px;align-items:center}.side-title,.navbtn .txt,.side-note{display:none}.navbtn{justify-content:center;padding:12px 5px}.navbtn .ico{font-size:19px;width:auto}}
+@media(max-width:420px){:root{--header-height:88px}.topbar{grid-template-columns:125px minmax(0,1fr);padding:6px 8px}.brand-mascot{width:48px;height:48px;flex-basis:48px}.brand-name{font-size:15px}.brand-descriptor{font-size:8px}.main-heading{font-size:12px;gap:4px}.main-heading .heading-dot{font-size:1em}}
+</style></head><body><div class="app">
+<header class="topbar">
+  <div class="brand-lockup">
+    <div class="brand-mascot"><img src="{{ASSET_LOGO}}" alt="Mr. Durasol, mascota de la marca"></div>
+    <div class="brand-copy">
+      <div class="brand-name">DURA<span>SOL</span></div>
+      <div class="brand-descriptor">GESTIÓN GLP</div>
+      <div class="brand-subtitle">Sistema integral de operaciones</div>
+    </div>
+  </div>
+  <div class="topbar-heading">
+    <div class="topbar-eyebrow">PLATAFORMA DE GESTIÓN COMERCIAL</div>
+    <div class="main-heading"><span>LIQUIDACIONES</span><span class="heading-dot">·</span><span>CRÉDITOS</span><span class="heading-dot">·</span><span class="heading-accent">BALONES</span></div>
+    <div class="heading-caption">Control de ventas · cobranzas · envases · clientes</div>
+  </div>
+  <div class="header-seal"><div class="header-seal-icon">✦</div><div class="header-seal-copy"><strong>DURASOL PERÚ</strong><span>Gestión comercial GLP</span></div></div>
+</header>
+<aside class="sidebar"><div class="side-title">MENÚ PRINCIPAL</div>
+<button class="navbtn active" id="dashBtn" type="button"><span class="ico">📊</span><span class="txt">Resumen general</span></button>
+<button class="navbtn" id="clientsBtn" type="button"><span class="ico">👥</span><span class="txt">Clientes</span></button>
+<button class="navbtn" id="zonesBtn" type="button"><span class="ico">📍</span><span class="txt">Zonas</span></button>
+
+<button class="navbtn" id="liqBtn" type="button"><span class="ico">🧾</span><span class="txt">Liquidación diaria</span></button>
+<button class="navbtn" id="bonusBtn" type="button"><span class="ico">🎁</span><span class="txt">Bonificación</span></button>
+<button class="navbtn" id="creditsBtn" type="button"><span class="ico">💳</span><span class="txt">Créditos y cobranzas</span></button>
+<button class="navbtn" id="cylindersBtn" type="button"><span class="ico">🛢️</span><span class="txt">Control de balones</span></button>
+<button class="navbtn" id="preventionBtn" type="button"><span class="ico">🎯</span><span class="txt">Prevención de clientes</span></button>
+<button class="navbtn" id="backupBtn" type="button"><span class="ico">💾</span><span class="txt">Respaldo</span></button>
+<div class="side-note">GLP Gestión<br>Administración local</div></aside>
+<main class="content"><iframe id="dashFrame" class="module active" title="Resumen general"></iframe><iframe id="clientsFrame" class="module" title="Módulo Clientes"></iframe><iframe id="zonesFrame" class="module" title="Módulo Zonas"></iframe>
+<iframe id="liqFrame" class="module" title="Módulo Liquidación diaria"></iframe><iframe id="bonusFrame" class="module" title="Módulo Bonificaciones"></iframe><iframe id="creditsFrame" class="module" title="Módulo Créditos y cobranzas"></iframe><iframe id="cylindersFrame" class="module" title="Control de balones"></iframe><iframe id="preventionFrame" class="module" title="Prevención de clientes"></iframe><iframe id="backupFrame" class="module" title="Respaldo y restauración"></iframe></main>
+</div><script>
+const frames={dashboard:document.getElementById('dashFrame'),clients:document.getElementById('clientsFrame'),zones:document.getElementById('zonesFrame'),liquidation:document.getElementById('liqFrame'),bonification:document.getElementById('bonusFrame'),credits:document.getElementById('creditsFrame'),cylinders:document.getElementById('cylindersFrame'),prevention:document.getElementById('preventionFrame'),backup:document.getElementById('backupFrame')};
+const nav={dashboard:'dashBtn',clients:'clientsBtn',zones:'zonesBtn',liquidation:'liqBtn',bonification:'bonusBtn',credits:'creditsBtn',cylinders:'cylindersBtn',prevention:'preventionBtn',backup:'backupBtn'};
+const moduleKey={dashboard:'resumen',clients:'clientes',zones:'zonas',liquidation:'liquidacion',bonification:'bonificacion',credits:'creditos',cylinders:'balones',prevention:'prevencion',backup:'respaldo'};
+const startedModules=new Set(),readyModules=new Set(),pendingModuleMessages=new Map();
+function loadModule(name){
+ if(startedModules.has(name))return false;
+ const frame=frames[name];if(!frame)return false;
+ startedModules.add(name);
+ frame.addEventListener('load',()=>{readyModules.add(name);const pending=pendingModuleMessages.get(name);if(pending){pendingModuleMessages.delete(name);try{frame.contentWindow.postMessage(pending,'*')}catch(e){}}},{once:true});
+ try{frame.src=GLP_CONFIG.modulesUrl+'/'+moduleKey[name];}
+ catch(err){console.error('No se pudo cargar el módulo '+name,err);frame.srcdoc='<p style="padding:20px;color:#a12626;font:14px Arial">No se pudo abrir este módulo. Descarga un respaldo y vuelve a cargar el sistema.</p>';}
+ return true;
+}
+function postToModule(name,message){if(!startedModules.has(name))return;if(!readyModules.has(name)){pendingModuleMessages.set(name,message);return}try{frames[name].contentWindow.postMessage(message,'*')}catch(e){}}
+// El panel principal es el único que se prepara al inicio. Los demás se cargan al abrirlos.
+loadModule('dashboard');
+function show(which){
+ for(const [name,frame] of Object.entries(frames)){frame.classList.toggle('active',name===which);document.getElementById(nav[name]).classList.toggle('active',name===which);}
+ // Los módulos permanecen cargados y reciben actualizaciones al cambiar los datos;
+ // volver a una pestaña no debe repetir todos sus cálculos.
+ loadModule(which);
+}
+for(const [name,id] of Object.entries(nav))document.getElementById(id).onclick=()=>show(name);
+function refreshAll(){
+ const messages={dashboard:'refresh-dashboard',clients:'refresh-clients',zones:'refresh-zones',liquidation:'refresh-liquidation',bonification:'refresh-bonification',credits:'refresh-credits',cylinders:'refresh-cylinders',prevention:'refresh-prevention'};
+ for(const [name,msg] of Object.entries(messages))postToModule(name,msg);
+}
+window.addEventListener('message',e=>{
+ if(e.data==='glp-backup-restored'){refreshAll();return;}
+ if(e.data==='glp-clients-updated'){const m={dashboard:'refresh-dashboard',clients:'refresh-clients',zones:'refresh-zones',liquidation:'refresh-liquidation',bonification:'refresh-bonification',credits:'refresh-credits',cylinders:'refresh-cylinders',prevention:'refresh-prevention'};Object.entries(m).forEach(([n,v])=>postToModule(n,v));return;}
+ if(e.data==='glp-zones-updated'){const m={clients:'refresh-clients',liquidation:'refresh-liquidation',bonification:'refresh-bonification',cylinders:'refresh-cylinders',prevention:'refresh-prevention'};Object.entries(m).forEach(([n,v])=>postToModule(n,v));return;}
+ if(e.data==='glp-liquidation-saved'||e.data==='glp-liquidation-updated'){const m={dashboard:'refresh-dashboard',credits:'refresh-credits',cylinders:'refresh-cylinders',prevention:'refresh-prevention',bonification:'refresh-bonification'};Object.entries(m).forEach(([n,v])=>postToModule(n,v));return;}
+ if(e.data==='glp-cylinder-updated'){const m={dashboard:'refresh-dashboard',cylinders:'refresh-cylinders',prevention:'refresh-prevention'};Object.entries(m).forEach(([n,v])=>postToModule(n,v));return;}
+ if(e.data==='glp-prevention-updated')postToModule('prevention','refresh-prevention');
+ if(e.data==='glp-bonus-updated')postToModule('bonification','refresh-bonification');
+});
+</script></body></html>
