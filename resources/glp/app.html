@@ -3,57 +3,74 @@
 {{GLP_HEAD}}
 <title>DURASOL Gestión GLP | Liquidaciones, Créditos y Balones</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f2f3f5;color:#1f2933;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13px}
-:root{--header-height:52px}
-.app{min-height:100vh;display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:var(--header-height) minmax(0,1fr)}
-.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px 0 14px;background:#1b3a5c;color:#fff;border-bottom:1px solid #132a43}
-.brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff;text-decoration:none}
-.brand img{width:34px;height:34px;border-radius:4px;background:#fff;object-fit:contain;flex:0 0 34px}
-.brand-name{font-size:16px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
-.brand-sub{font-size:12px;color:#b8c6d6;white-space:nowrap;padding-left:10px;margin-left:2px;border-left:1px solid #3d5a7a}
-.session{display:flex;align-items:center;gap:14px;font-size:12px;color:#c9d4e0;white-space:nowrap}
-.session a{color:#fff;text-decoration:none;border:1px solid #4a6585;border-radius:3px;padding:5px 10px}
-.session a:hover{background:#24496f}
-.sidebar{background:#fff;border-right:1px solid #d8dde3;padding:10px 0;display:flex;flex-direction:column;overflow-y:auto}
-.side-title{font-size:11px;color:#7b8794;font-weight:600;padding:14px 18px 5px}
-.side-title:first-child{padding-top:6px}
-.navbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;border-left:3px solid transparent;background:transparent;color:#3e4c59;text-align:left;padding:8px 15px;font:inherit;font-size:13px;cursor:pointer}
-.navbtn .ico{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
-.navbtn:hover:not(.active){background:#f4f5f7;color:#1f2933}
-.navbtn.active{background:#eef2f6;color:#1b3a5c;border-left-color:#1b3a5c;font-weight:600}
-.navbtn.active .ico{opacity:1}
-.side-note{margin-top:auto;padding:14px 18px 6px;color:#9aa5b1;font-size:11px;line-height:1.5;border-top:1px solid #eceef1}
+*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1e2937;font-family:Arial,sans-serif}
+:root{--header-height:112px}
+.app{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:var(--header-height) minmax(0,1fr)}
+.topbar{grid-column:1/-1;position:relative;overflow:hidden;background:linear-gradient(112deg,#10243a 0%,#173b5d 52%,#142b46 100%);color:#fff;display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(150px,205px);align-items:center;gap:20px;padding:10px 24px;box-shadow:0 3px 12px #0003;z-index:2;border-bottom:1px solid #36516e}
+.topbar:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 54% 0%,#ffffff12,transparent 42%),linear-gradient(90deg,transparent 0%,#ffffff04 100%)}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#ed963e 0%,#ffc36c 28%,#ed963e 56%,#d87929 100%)}
+.brand-lockup,.topbar-heading,.header-seal{position:relative;z-index:1}
+.brand-lockup{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mascot{width:82px;height:82px;flex:0 0 82px;border:2px solid #f3a34b;border-radius:17px;background:#fff;overflow:hidden;box-shadow:0 4px 12px #0003}
+.brand-mascot img{display:block;width:100%;height:100%;object-fit:contain}
+.brand-copy{min-width:0}
+.brand-name{font-size:25px;line-height:1.02;font-weight:900;letter-spacing:.035em;color:#fff;white-space:nowrap}
+.brand-name span{color:#f5a34b}
+.brand-descriptor{margin-top:6px;color:#dce8f3;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+.brand-subtitle{margin-top:4px;color:#aebfd0;font-size:10px;white-space:nowrap}
+.topbar-heading{text-align:center;min-width:0}
+.topbar-eyebrow{margin-bottom:7px;color:#f2a14a;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.main-heading{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.2vw,22px);font-size:clamp(20px,1.9vw,30px);line-height:1.12;font-weight:900;letter-spacing:.035em;white-space:nowrap;text-shadow:0 2px 4px #0003}
+.main-heading .heading-accent{color:#ffb45f}
+.main-heading .heading-dot{color:#f0a04a;font-size:1.15em}
+.heading-caption{margin-top:7px;color:#c1d0df;font-size:11px;letter-spacing:.035em}
+.header-seal{justify-self:end;display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0b;color:#eaf2f9;max-width:205px}
+.header-seal-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#ed963e;color:#142b46;font-size:18px;font-weight:900}
+.header-seal-copy{min-width:0}
+.header-seal-copy strong{display:block;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.header-seal-copy span{display:block;margin-top:3px;color:#adc0d2;font-size:9px;white-space:nowrap}
+.sidebar{background:#fff;border-right:1px solid #dce2e9;padding:18px 12px;display:flex;flex-direction:column;gap:7px}
+.side-title{font-size:10px;color:#8792a0;font-weight:700;letter-spacing:.08em;padding:5px 10px 9px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#3b4a5c;text-align:left;padding:12px 11px;border-radius:7px;font-weight:700;font-size:13px;cursor:pointer}
+.navbtn .ico{width:22px;text-align:center;font-size:16px}
+.navbtn.active{background:#142b46;color:white;box-shadow:inset 3px 0 #ed963e}
+.navbtn:hover:not(.active){background:#f1f4f7}
+.side-note{margin-top:auto;padding:10px;color:#8994a1;font-size:10px;line-height:1.5}
 .content{min-width:0;min-height:0;position:relative}
-.module{display:none;width:100%;height:calc(100vh - var(--header-height));border:0;background:#f2f3f5}
+.module{display:none;width:100%;height:calc(100vh - var(--header-height));border:0;background:#f3f5f8}
 .module.active{display:block}
-@media(max-width:760px){
-  .app{grid-template-columns:54px minmax(0,1fr)}
-  .brand-sub,.session span,.side-title,.side-note,.navbtn .txt{display:none}
-  .navbtn{justify-content:center;padding:11px 0}
-  .navbtn .ico{width:18px;height:18px}
-  .topbar{padding:0 10px}
-}
+@media(max-width:1100px){.topbar{grid-template-columns:minmax(215px,250px) minmax(0,1fr);gap:14px;padding:9px 16px}.brand-mascot{width:70px;height:70px;flex-basis:70px}.brand-name{font-size:22px}.header-seal{display:none}.main-heading{font-size:clamp(18px,2.3vw,27px)}}
+@media(max-width:760px){:root{--header-height:98px}.app{grid-template-columns:66px minmax(0,1fr)}.topbar{grid-template-columns:165px minmax(0,1fr);gap:8px;padding:7px 10px}.brand-lockup{gap:8px}.brand-mascot{width:58px;height:58px;flex-basis:58px;border-radius:12px}.brand-name{font-size:18px}.brand-descriptor{font-size:9px;letter-spacing:.09em;margin-top:4px}.brand-subtitle,.topbar-eyebrow,.heading-caption{display:none}.main-heading{font-size:clamp(13px,2.45vw,19px);gap:6px;white-space:normal;flex-wrap:wrap}.sidebar{padding:12px 7px;align-items:center}.side-title,.navbtn .txt,.side-note{display:none}.navbtn{justify-content:center;padding:12px 5px}.navbtn .ico{font-size:19px;width:auto}}
+@media(max-width:420px){:root{--header-height:88px}.topbar{grid-template-columns:125px minmax(0,1fr);padding:6px 8px}.brand-mascot{width:48px;height:48px;flex-basis:48px}.brand-name{font-size:15px}.brand-descriptor{font-size:8px}.main-heading{font-size:12px;gap:4px}.main-heading .heading-dot{font-size:1em}}
 </style></head><body><div class="app">
 <header class="topbar">
-  <div class="brand"><img src="{{ASSET_LOGO}}" alt=""><span class="brand-name">DURASOL</span><span class="brand-sub">Gestión GLP</span></div>
-  <div class="session"><span>{{USER_NAME}}</span><a href="{{LOGOUT_URL}}">Salir</a></div>
+  <div class="brand-lockup">
+    <div class="brand-mascot"><img src="{{ASSET_LOGO}}" alt="Mr. Durasol, mascota de la marca"></div>
+    <div class="brand-copy">
+      <div class="brand-name">DURA<span>SOL</span></div>
+      <div class="brand-descriptor">GESTIÓN GLP</div>
+      <div class="brand-subtitle">Sistema integral de operaciones</div>
+    </div>
+  </div>
+  <div class="topbar-heading">
+    <div class="topbar-eyebrow">PLATAFORMA DE GESTIÓN COMERCIAL</div>
+    <div class="main-heading"><span>LIQUIDACIONES</span><span class="heading-dot">·</span><span>CRÉDITOS</span><span class="heading-dot">·</span><span class="heading-accent">BALONES</span></div>
+    <div class="heading-caption">Control de ventas · cobranzas · envases · clientes</div>
+  </div>
+  <div class="header-seal"><div class="header-seal-icon">✦</div><div class="header-seal-copy"><strong>DURASOL PERÚ</strong><span>Gestión comercial GLP</span></div></div>
 </header>
-<aside class="sidebar">
-<div class="side-title">Operación</div>
-<button class="navbtn" id="liqBtn" type="button" title="Liquidación diaria"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2" width="9" height="12" rx="1"/><path d="M6 5.5h4M6 8h4M6 10.5h2.5"/></svg><span class="txt">Liquidación diaria</span></button>
-<button class="navbtn" id="creditsBtn" type="button" title="Créditos y cobranzas"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="4" width="12" height="8.5" rx="1"/><path d="M2 7h12M4.5 10h2.5"/></svg><span class="txt">Créditos y cobranzas</span></button>
-<button class="navbtn" id="cylindersBtn" type="button" title="Control de balones"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="4" rx="4" ry="1.5"/><path d="M4 4v8c0 .8 1.8 1.5 4 1.5s4-.7 4-1.5V4"/></svg><span class="txt">Control de balones</span></button>
-<button class="navbtn" id="bonusBtn" type="button" title="Bonificación"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="5" r="1.5"/><circle cx="11" cy="11" r="1.5"/><path d="M12 4 4 12"/></svg><span class="txt">Bonificación</span></button>
-<div class="side-title">Consulta</div>
-<button class="navbtn active" id="dashBtn" type="button" title="Resumen general"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V8M8 13.5V3M13 13.5V10"/></svg><span class="txt">Resumen general</span></button>
-<button class="navbtn" id="preventionBtn" type="button" title="Prevención de clientes"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.2v.3"/></svg><span class="txt">Prevención de clientes</span></button>
-<div class="side-title">Registros</div>
-<button class="navbtn" id="clientsBtn" type="button" title="Clientes"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"/></svg><span class="txt">Clientes</span></button>
-<button class="navbtn" id="zonesBtn" type="button" title="Zonas"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s-4.5-4.2-4.5-7.5a4.5 4.5 0 0 1 9 0C12.5 9.8 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.5"/></svg><span class="txt">Zonas</span></button>
-<div class="side-title">Sistema</div>
-<button class="navbtn" id="backupBtn" type="button" title="Respaldo"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7M5 6.5l3 3 3-3M3 11v2h10v-2"/></svg><span class="txt">Respaldo</span></button>
-<div class="side-note">DURASOL Perú<br>Distribución de GLP</div></aside>
+<aside class="sidebar"><div class="side-title">MENÚ PRINCIPAL</div>
+<button class="navbtn active" id="dashBtn" type="button"><span class="ico">📊</span><span class="txt">Resumen general</span></button>
+<button class="navbtn" id="clientsBtn" type="button"><span class="ico">👥</span><span class="txt">Clientes</span></button>
+<button class="navbtn" id="zonesBtn" type="button"><span class="ico">📍</span><span class="txt">Zonas</span></button>
+
+<button class="navbtn" id="liqBtn" type="button"><span class="ico">🧾</span><span class="txt">Liquidación diaria</span></button>
+<button class="navbtn" id="bonusBtn" type="button"><span class="ico">🎁</span><span class="txt">Bonificación</span></button>
+<button class="navbtn" id="creditsBtn" type="button"><span class="ico">💳</span><span class="txt">Créditos y cobranzas</span></button>
+<button class="navbtn" id="cylindersBtn" type="button"><span class="ico">🛢️</span><span class="txt">Control de balones</span></button>
+<button class="navbtn" id="preventionBtn" type="button"><span class="ico">🎯</span><span class="txt">Prevención de clientes</span></button>
+<button class="navbtn" id="backupBtn" type="button"><span class="ico">💾</span><span class="txt">Respaldo</span></button>
+<div class="side-note">GLP Gestión<br>Administración local</div></aside>
 <main class="content"><iframe id="dashFrame" class="module active" title="Resumen general"></iframe><iframe id="clientsFrame" class="module" title="Módulo Clientes"></iframe><iframe id="zonesFrame" class="module" title="Módulo Zonas"></iframe>
 <iframe id="liqFrame" class="module" title="Módulo Liquidación diaria"></iframe><iframe id="bonusFrame" class="module" title="Módulo Bonificaciones"></iframe><iframe id="creditsFrame" class="module" title="Módulo Créditos y cobranzas"></iframe><iframe id="cylindersFrame" class="module" title="Control de balones"></iframe><iframe id="preventionFrame" class="module" title="Prevención de clientes"></iframe><iframe id="backupFrame" class="module" title="Respaldo y restauración"></iframe></main>
 </div><script>
