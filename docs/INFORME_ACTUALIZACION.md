@@ -1,6 +1,6 @@
 # Actualización: pestaña Detalle y correcciones (05/12/2026)
 
-Versión anterior respaldada en GitHub con la etiqueta **`respaldo-antes-detalle`**.
+Versión anterior respaldada en GitHub en la rama **`respaldo-antes-detalle`**.
 
 ## Cambios
 - **Liquidación diaria › Detalle (nuevo):** filtros por fechas, responsable (lista) y cliente (con sugerencias). Los resultados aparecen solo al presionar Buscar y se ocultan al cambiar un filtro. Muestra un resumen único: 5 tarjetas, pagos y ajustes, FISE por tipo (clientes y chofer por separado) y ventas por producto con precio promedio ponderado.
