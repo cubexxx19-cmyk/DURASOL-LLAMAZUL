@@ -573,7 +573,7 @@ $('saveCondition').onclick=saveCondition;$('cancelEdit').onclick=resetConditionF
 function refreshProgress(){loadData();archiveClosedMonths();renderConditions();renderClientFilter();renderProgress()}
 $('cancelRedeem').onclick=closeRedeem;$('confirmRedeem').onclick=confirmRedeem;$('redeemModal').addEventListener('click',e=>{if(e.target===$('redeemModal'))closeRedeem()});
 window.addEventListener('storage',e=>{if(!e.key||Object.values(KEYS).includes(e.key))refreshAll()});
-window.addEventListener('message',e=>{if(['refresh-bonificacion','glp-clients-updated','glp-liquidation-saved','glp-liquidation-updated','glp-backup-restored','glp-bonus-updated'].includes(e.data))refreshAll()});
+window.addEventListener('message',e=>{if(['refresh-bonificacion','refresh-bonification','glp-clients-updated','glp-liquidation-saved','glp-liquidation-updated','glp-backup-restored','glp-bonus-updated'].includes(e.data))refreshAll()});
 refreshAll();
 
 </script>

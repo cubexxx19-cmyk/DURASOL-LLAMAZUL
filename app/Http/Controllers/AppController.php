@@ -24,6 +24,7 @@ class AppController extends Controller
         $config = [
             'csrf' => csrf_token(),
             'apiUrl' => url('/api/datos'),
+            'archiveUrl' => url('/api/archivo'),
             'modulesUrl' => url('/modulos'),
             'loginUrl' => route('login'),
             'pollMs' => (int) config('glp.poll_ms', 15000),

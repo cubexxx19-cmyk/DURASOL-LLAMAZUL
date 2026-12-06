@@ -15,11 +15,19 @@
 <script>
 
 const $=id=>document.getElementById(id);let chosen=null;
+// Conexión con el servidor (archivo histórico de liquidaciones). Si el sistema se abre sin servidor, se omite.
+function glpCfg(){try{return window.parent&&window.parent!==window?window.parent.GLP_CONFIG:null}catch(e){return null}}
+async function archiveRequest(method,body){
+ const cfg=glpCfg();if(!cfg||!cfg.archiveUrl)return null;
+ const res=await fetch(cfg.archiveUrl,{method,credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json','Content-Type':'application/json','X-Requested-With':'XMLHttpRequest','X-CSRF-TOKEN':cfg.csrf||''},body:body?JSON.stringify(body):undefined});
+ if(!res.ok)throw new Error(res.status===401||res.status===419?'la sesión expiró; vuelve a ingresar':'el servidor respondió '+res.status);
+ return res.json();
+}
 function all(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('glp_'))data[k]=localStorage.getItem(k);}return data;}
 function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());}
-$('backup').onclick=()=>{try{const data=all(),count=Object.keys(data).length;if(!count){$('status').textContent='No se encontraron datos GLP para respaldar.';return;}const payload={app:'GLP Gestion',backupVersion:2,createdAt:new Date().toISOString(),storage:data};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo_GLP_'+stamp()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('status').textContent='Respaldo generado correctamente. Incluye '+count+' grupos de datos.';}catch(err){$('status').textContent='No se pudo generar el respaldo: '+err.message;}};
+$('backup').onclick=async()=>{let archive=null,archiveNote='';try{const r=await archiveRequest('GET');if(r&&Array.isArray(r.liquidations)){archive=r.liquidations;archiveNote=' y '+archive.length+' liquidaciones archivadas de meses anteriores';}}catch(e){archiveNote='. No se pudo incluir el archivo de meses anteriores ('+e.message+')';}try{const data=all(),count=Object.keys(data).length;if(!count&&!archive?.length){$('status').textContent='No se encontraron datos GLP para respaldar.';return;}const payload={app:'GLP Gestion',backupVersion:2,createdAt:new Date().toISOString(),storage:data};if(archive)payload.archive=archive;const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='respaldo_GLP_'+stamp()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('status').textContent='Respaldo generado correctamente. Incluye '+count+' grupos de datos'+archiveNote+'.';}catch(err){$('status').textContent='No se pudo generar el respaldo: '+err.message;}};
 $('file').onchange=async e=>{chosen=null;$('restore').disabled=true;const f=e.target.files?.[0];if(!f)return;try{if(f.size>25*1024*1024)throw Error('El archivo supera el tamaño máximo de 25 MB.');const x=JSON.parse(await f.text());if(x.app!=='GLP Gestion'||!x.storage||typeof x.storage!=='object'||Array.isArray(x.storage))throw Error('Formato de respaldo no válido.');const entries=Object.entries(x.storage);if(!entries.length)throw Error('El respaldo no contiene datos.');for(const [k,v] of entries){if(!k.startsWith('glp_')||typeof v!=='string')throw Error('El respaldo contiene una clave o dato inválido.');}const keys=entries.map(([k])=>k);chosen={payload:x,keys};$('restore').disabled=false;$('status').textContent='Archivo válido: '+keys.length+' grupos de datos. Fecha: '+(x.createdAt||'no indicada')+'. Al restaurar se reemplazarán los datos GLP actuales.';}catch(err){$('status').textContent='No se pudo leer el respaldo: '+err.message;}};
-$('restore').onclick=()=>{if(!chosen)return;if(!confirm('¿Restaurar este respaldo? Los datos GLP actuales serán reemplazados. Las condiciones maestras de bonificación y su historial se conservarán y se combinarán con el respaldo. Descarga primero una copia actual para poder volver atrás.'))return;const previous={};try{Object.keys(localStorage).filter(k=>k.startsWith('glp_')).forEach(k=>previous[k]=localStorage.getItem(k));const restoredStorage={...chosen.payload.storage};preserveBonusData(restoredStorage);Object.keys(previous).forEach(k=>localStorage.removeItem(k));Object.entries(restoredStorage).forEach(([k,v])=>localStorage.setItem(k,v));$('status').textContent='Respaldo restaurado correctamente. Se conservaron las condiciones de bonificación y su historial. Los módulos se actualizarán automáticamente.';chosen=null;$('restore').disabled=true;try{parent.postMessage('glp-backup-restored','*')}catch(e){}}catch(err){try{Object.keys(localStorage).filter(k=>k.startsWith('glp_')).forEach(k=>localStorage.removeItem(k));Object.entries(previous).forEach(([k,v])=>localStorage.setItem(k,v));}catch(rollbackError){}$('status').textContent='No se pudo restaurar el respaldo. Se intentó recuperar los datos anteriores. Detalle: '+err.message;}};
+$('restore').onclick=()=>{if(!chosen)return;if(!confirm('¿Restaurar este respaldo? Los datos GLP actuales serán reemplazados. Las condiciones maestras de bonificación y su historial se conservarán y se combinarán con el respaldo. Descarga primero una copia actual para poder volver atrás.'))return;const previous={};try{Object.keys(localStorage).filter(k=>k.startsWith('glp_')).forEach(k=>previous[k]=localStorage.getItem(k));const restoredStorage={...chosen.payload.storage};preserveBonusData(restoredStorage);Object.keys(previous).forEach(k=>localStorage.removeItem(k));Object.entries(restoredStorage).forEach(([k,v])=>localStorage.setItem(k,v));$('status').textContent='Respaldo restaurado correctamente. Se conservaron las condiciones de bonificación y su historial. Los módulos se actualizarán automáticamente.';const restoredArchive=Array.isArray(chosen.payload.archive)?chosen.payload.archive:null;chosen=null;$('restore').disabled=true;if(restoredArchive&&restoredArchive.length){archiveRequest('POST',{liquidations:restoredArchive}).then(r=>{if(r)$('status').textContent+=' Archivo de meses anteriores: '+r.nuevas+' liquidaciones recuperadas ('+r.existentes+' ya estaban).';}).catch(e=>{$('status').textContent+=' No se pudo recuperar el archivo de meses anteriores: '+e.message+'.';});}try{parent.postMessage('glp-backup-restored','*')}catch(e){}}catch(err){try{Object.keys(localStorage).filter(k=>k.startsWith('glp_')).forEach(k=>localStorage.removeItem(k));Object.entries(previous).forEach(([k,v])=>localStorage.setItem(k,v));}catch(rollbackError){}$('status').textContent='No se pudo restaurar el respaldo. Se intentó recuperar los datos anteriores. Detalle: '+err.message;}};
 
 function safeArray(raw){try{const x=JSON.parse(raw||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function mergeBonusArray(currentRaw,incomingRaw,keyFn){
@@ -192,12 +200,36 @@ function archiveBonusBeforeReset(){
  }));
  if(changed)localStorage.setItem('glp_bonus_month_archive_v1',JSON.stringify(next));
 }
-function performMonthReset(){
+function liquidationsWithIds(){
+ let liqs;try{liqs=JSON.parse(localStorage.getItem('glp_liquidations_v2')||'[]')}catch(e){liqs=[]}
+ if(!Array.isArray(liqs))return [];
+ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+ const normCode=s=>String(s??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
+ const used=new Set(liqs.map(x=>String(x?.id||'').trim()).filter(Boolean));
+ return liqs.map((x,index)=>{
+  if(!x||typeof x!=='object')return x;if(String(x.id||'').trim())return x;
+  const date=String(x.saleDate||x.liqDate||'').slice(0,10),driver=norm(x.driver||'');
+  const sig=(Array.isArray(x.rows)?x.rows:[]).map(r=>[normCode(r.code),norm(r.product),r.sacados??r.qty??'',r.vacios??'',r.total??''].join(':')).join('|');
+  let id=String(x.createdAt||'').trim()||`legacy:${date}:${driver}:${sig}:${index}`;const baseId=id;let n=2;while(used.has(id))id=baseId+'#'+(n++);used.add(id);
+  return {...x,id};
+ }).filter(Boolean);
+}
+async function performMonthReset(){
  if(normReset($('resetConfirmWord').value)!=='BORRAR'){
   $('resetStatus').textContent='Escribe exactamente BORRAR para habilitar el reinicio.';return;
  }
  if(!confirm('¿Iniciar un nuevo mes? Se descargará un respaldo y se borrarán las liquidaciones, cobranzas históricas, recojos y seguimientos. Se conservarán clientes, zonas, responsables y los saldos pendientes de crédito y balones.'))return;
  try{archiveBonusBeforeReset();}catch(err){$('resetStatus').textContent='No se pudo guardar el avance de bonificaciones antes del reinicio. No se borró ninguna información. Detalle: '+err.message;return;}
+ // Las liquidaciones del periodo se guardan en el archivo histórico del servidor antes de limpiarlas.
+ let archivedCount=null;
+ try{
+  $('resetMonth').disabled=true;$('resetStatus').textContent='Guardando las liquidaciones del periodo en el archivo histórico...';
+  const liqs=liquidationsWithIds();
+  if(liqs.length){const r=await archiveRequest('POST',{liquidations:liqs});if(r)archivedCount=(Number(r.nuevas)||0)+(Number(r.existentes)||0);}
+ }catch(err){
+  $('resetMonth').disabled=false;
+  $('resetStatus').textContent='No se pudo guardar el archivo histórico de liquidaciones en el servidor ('+err.message+'). No se borró ninguna información. Revisa la conexión e inténtalo de nuevo.';return;
+ }
  const previous={};const allKeys=[];
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('glp_')){allKeys.push(k);previous[k]=localStorage.getItem(k);}}
  if(!allKeys.length){$('resetStatus').textContent='No hay información del sistema para reiniciar.';return;}
@@ -211,7 +243,7 @@ function performMonthReset(){
   ['glp_liquidations_v2','glp_cylinder_movements_v1','glp_cylinder_followups_v1','glp_prevention_followups_v1'].forEach(k=>localStorage.removeItem(k));
   $('resetConfirmWord').value='';
   $('resetMonth').disabled=true;$('resetMonth').style.opacity='.55';
-  $('resetStatus').textContent='Mes reiniciado correctamente. Respaldo automático descargado. Se conservaron '+creditOpening.length+' saldos de crédito y '+cylinderOpening.length+' saldos de balones, junto con la base de clientes, zonas, responsables y las condiciones e historial de bonificaciones.';
+  $('resetStatus').textContent='Mes reiniciado correctamente. Respaldo automático descargado. Se conservaron '+creditOpening.length+' saldos de crédito y '+cylinderOpening.length+' saldos de balones, junto con la base de clientes, zonas, responsables y las condiciones e historial de bonificaciones.'+(archivedCount!==null?' '+archivedCount+' liquidaciones quedaron en el archivo histórico y se pueden consultar en Liquidación diaria › Detalle.':'');
   $('status').textContent='Reinicio mensual completado. Se conservaron los saldos pendientes y la base maestra.';
   try{parent.postMessage('glp-backup-restored','*');parent.postMessage('glp-liquidation-updated','*');parent.postMessage('glp-cylinder-updated','*');parent.postMessage('glp-prevention-updated','*')}catch(e){}
  }catch(err){

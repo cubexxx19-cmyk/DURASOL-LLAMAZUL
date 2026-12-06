@@ -49,7 +49,15 @@
     try { if (t && t.GLPSync) t.GLPSync.schedule(); } catch (e) { /* ignorar */ }
   }
 
+  // Claves que no se pudieron cargar completas en el navegador (falta de espacio):
+  // sus cambios no se envían al servidor para no reemplazar la información guardada.
+  function isBlocked(key) {
+    var t = topWindow();
+    try { return !!(t && t.GLPSync && t.GLPSync.isBlocked(key)); } catch (e) { return false; }
+  }
+
   function markDirty(keys) {
+    keys = keys.filter(function (k) { return !isBlocked(k); });
     if (!keys.length) return;
     var p = readPending();
     for (var i = 0; i < keys.length; i++) p[keys[i]] = 1;
@@ -92,7 +100,7 @@
   var revision = Number(cfg.revision) || 0;
   var pollMs = Math.max(3000, Number(cfg.pollMs) || 15000);
   var flushTimer = null, pollTimer = null, flushing = false, polling = false;
-  var failures = 0, stopped = false;
+  var failures = 0, stopped = false, blocked = {};
 
   // ---- 1) Cargar en el navegador los datos de la base de datos ----
   (function initialLoad() {
@@ -104,10 +112,22 @@
       if (!isGlpKey(k) || pending[k]) return;
       if (nGet.call(ls, k) !== data[k]) {
         try { nSet.call(ls, k, data[k]); }
-        catch (e) { console.error('[GLP] No hay espacio en el navegador para ' + k, e); }
+        catch (e) {
+          console.error('[GLP] No hay espacio en el navegador para ' + k, e);
+          blocked[k] = true;
+          try { nRem.call(ls, k); } catch (e2) { }
+        }
       }
     });
     cfg.data = null;
+    var lost = Object.keys(blocked);
+    if (lost.length) {
+      setTimeout(function () {
+        alert('El navegador no tiene espacio suficiente para cargar toda la información (' + lost.join(', ') + ').\n\n' +
+          'Para no perder datos, los cambios en esa sección NO se guardarán en el servidor hasta resolverlo. ' +
+          'Descarga un respaldo e inicia un nuevo mes en Respaldo, o usa otro navegador.');
+      }, 300);
+    }
   })();
 
   // ---- Comunicación con Laravel ----
@@ -154,7 +174,7 @@
 
   function flush(useKeepalive) {
     if (stopped || flushing) return;
-    var keys = Object.keys(readPending()).filter(isGlpKey);
+    var keys = Object.keys(readPending()).filter(function (k) { return isGlpKey(k) && !blocked[k]; });
     if (!keys.length) { writePending({}); return; }
     var items = keys.map(function (k) { return { key: k, value: nGet.call(ls, k) }; });
     flushing = true;
@@ -176,12 +196,12 @@
     var pending = readPending(), last = {}, changed = false;
     items.forEach(function (it) { last[it.key] = it.value; });
     Object.keys(last).forEach(function (k) {
-      if (!isGlpKey(k) || pending[k]) return;
+      if (!isGlpKey(k) || pending[k] || blocked[k]) return;
       var v = last[k], cur = nGet.call(ls, k);
       try {
         if (v === null) { if (cur !== null) { nRem.call(ls, k); changed = true; } }
         else if (cur !== v) { nSet.call(ls, k, v); changed = true; }
-      } catch (e) { console.error('[GLP] No se pudo aplicar ' + k, e); }
+      } catch (e) { console.error('[GLP] No se pudo aplicar ' + k, e); blocked[k] = true; }
     });
     // Los módulos ya escuchan el evento "storage"; además se usa el mismo
     // aviso de actualización que la interfaz usa al restaurar un respaldo.
@@ -227,6 +247,8 @@
     flush: flush,
     poll: poll,
     pending: function () { return Object.keys(readPending()); },
+    isBlocked: function (k) { return !!blocked[k]; },
+    blocked: function () { return Object.keys(blocked); },
     revision: function () { return revision; }
   };
 

@@ -161,7 +161,7 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim
 const normCode=v=>String(v??'').trim().replace(/^0+(?=\d)/,'').toUpperCase();
 const cleanAlias=v=>{const a=String(v??'').trim(),n=norm(a);return (!n||['—','-','N/A','NA','NINGUNO'].includes(n))?'':a};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const globalF=g=>(+g?.fise20||0)*20+(+g?.fise43||0)*43+(+g?.fise63||0)*63;
+const globalF=g=>{const byType=(+g?.fise20||0)*20+(+g?.fise43||0)*43+(+g?.fise63||0)*63;return byType>0?byType:Math.max(0,Number(g?.fise)||Number(g?.fiseTotal)||0)};
 const globalFierro=x=>{const g=x?.global||{};const computed=round2((Number(g.fierroQty)||0)*(Number(g.fierroPrice)||0));return computed||round2(Number(g.fierroTotal)||0)};
 const fise=p=>Number(p?.fise)||((+p?.fise20||0)*20+(+p?.fise43||0)*43+(+p?.fise63||0)*63);
 function paymentsOf(liq){
@@ -179,7 +179,7 @@ function cylinderBalances(all,end){
  const byClient=new Map(),productKey=value=>norm(value||'Producto');
  const add=(code,responsible,client,zone,product,quantity)=>{const key=cylinderIdentity(code,responsible,client,zone)+'|product:'+productKey(product);byClient.set(key,(byClient.get(key)||0)+(Number(quantity)||0));};
  const opening=read('glp_cylinder_opening_v1',[]);if(Array.isArray(opening))opening.forEach(o=>add(o.code,o.responsible,o.client,o.zone,o.product,o.qty));
- all.filter(x=>String(x.saleDate||x.liqDate||'')<=end).forEach(x=>(Array.isArray(x.rows)?x.rows:[]).forEach(r=>{if(r.general||norm(r.product).includes('FIERRO'))return;const delta=Number(r.pendingCylinders??((+r.sacados||0)-(+r.vacios||0)))||0;add(r.code,r.responsible||x.driver,r.client,r.zone,r.product,delta)}));
+ all.filter(x=>String(x.saleDate||x.liqDate||'')<=end).forEach(x=>(Array.isArray(x.rows)?x.rows:[]).forEach(r=>{if(r.general||norm(r.product).includes('FIERRO'))return;const delta=Number(r.pendingCylinders??((Number(r.sacados??r.qty)||0)-(Number(r.vacios)||0)))||0;add(r.code,r.responsible||x.driver,r.client,r.zone,r.product,delta)}));
  const returns=read('glp_cylinder_movements_v1',[]);if(Array.isArray(returns))returns.filter(m=>String(m.date||'')<=end).forEach(m=>{const key=(m.customerKey||cylinderIdentity(m.code,m.responsible,m.client,m.zone))+'|product:'+productKey(m.product);byClient.set(key,(byClient.get(key)||0)-(Number(m.qty)||0));});
  const values=[...byClient.values()],due=values.reduce((s,v)=>s+Math.max(0,v),0),favor=values.reduce((s,v)=>s+Math.max(0,-v),0);return {due,favor,net:due-favor};
 }

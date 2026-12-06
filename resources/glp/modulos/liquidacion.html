@@ -1,6 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liquidación diaria</title><style>
 *{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f5f8;color:#24364b;font:12px Arial}h1{font-size:20px;margin:0 0 4px}.sub{color:#718096;margin-bottom:14px}.panel{background:white;border:1px solid #d8e0e8;border-radius:8px;padding:14px;margin-bottom:13px}.bar{background:#142b46;color:white;padding:9px;border-radius:5px;text-align:center;font-weight:bold;margin-bottom:12px}.tabs,.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:12px}button{border:1px solid #cbd5e1;background:white;color:#142b46;border-radius:5px;padding:8px 12px;font-weight:bold;cursor:pointer}button.primary{background:#203d27;color:white}.danger{color:#a12626;border-color:#e4b5b5}label{display:flex;flex-direction:column;gap:4px;font-size:10px;font-weight:bold;color:#53657a}input,select{border:1px solid #cbd5e1;border-radius:5px;padding:7px;min-width:0;width:100%;font:12px Arial}label input,label select{width:auto;min-width:140px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.card{background:#f8fafc;border:1px solid #dbe3eb;border-radius:7px;padding:10px}.card span{display:block;color:#66778a;font-size:10px;font-weight:bold;margin-bottom:5px}.card b{font-size:18px;font-variant-numeric:tabular-nums}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1050px}th{background:#eaf0f5;font-size:10px;padding:8px 5px;white-space:nowrap}td{border-bottom:1px solid #e5eaf0;padding:5px;text-align:center;white-space:nowrap}td input,td select{min-width:65px}.small{font-size:10px;color:#718096;line-height:1.5}.hidden{display:none}@media(max-width:1000px){.summary-six{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:520px){.summary-six{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}body{padding:8px}}
-</style><style>.credit-filled{background:#fee2e2!important;border:1px solid #dc2626!important;color:#991b1b!important;font-weight:700!important}</style></head><body><h1>Liquidación diaria</h1><div class="sub">Registro diario por cliente y responsable, con control del efectivo que debe ingresar a caja.</div><div class="panel"><div class="tabs"><button id="tabL" class="primary">Liquidación</button><button id="tabH">Historial</button></div>
+.dfilters{align-items:flex-end;background:#f8fafc;border:1px solid #dbe3eb;border-radius:7px;padding:10px}.dfilters label input,.dfilters label select{min-width:150px}.dclient{position:relative;flex:1;min-width:260px}.dwrap{display:flex;position:relative}.dwrap input{width:100%;padding-right:30px}.dwrap button{position:absolute;right:3px;top:2px;border:0;background:transparent;color:#64748b;font-size:18px;padding:2px 8px;line-height:1}.dopts{position:absolute;z-index:1000;left:0;right:0;top:100%;max-height:260px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 22px rgba(15,23,42,.16)}.dopts button{display:block;width:100%;text-align:left;padding:8px 11px;border:0;border-bottom:1px solid #e2e8f0;border-radius:0;background:#fff;color:#172554;font-weight:normal}.dopts button:hover,.dopts button.on{background:#eef4fb}.dopts b{display:block;font-size:12px}.dopts small{display:block;color:#64748b;font-size:10px;margin-top:2px}.dopts .dnone{padding:10px;color:#64748b}.dmsg{margin:4px 0 10px;min-height:14px}.dmsg.err{color:#a12626;font-weight:bold}.dhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#142b46;color:#fff;border-radius:6px;padding:9px 12px;margin-bottom:10px;font-size:11px}.dhead b{color:#ffc36c}.dkpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:10px}.dkpis .card{background:#fff;border-top:3px solid #142b46}.dkpis .card:nth-child(2){border-top-color:#2f6f9f}.dkpis .card:nth-child(3){border-top-color:#ed963e}.dkpis .card:nth-child(4){border-top-color:#1f8a5b}.dkpis .card:nth-child(5){border-top-color:#193b60;background:#eef4fb}.dkpis .card small{display:block;color:#718096;font-size:10px;margin-top:4px}.dcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-bottom:10px}.dbox{background:#fff;border:1px solid #dbe3eb;border-radius:7px;padding:10px 12px;min-width:0}.dbox h3{margin:0 0 8px;font-size:12px;color:#193b60}.dpay{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.dpay div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #edf1f5;font-size:11px}.dpay span{color:#53657a}.dpay b{font-variant-numeric:tabular-nums;color:#173b60}.dpay .neg b{color:#8a2d2d}.dpay .pos b{color:#1f6b45}.dtable{min-width:0!important}.dtable th,.dtable td{padding:6px 7px;font-size:11px}.dtable td{text-align:right;font-variant-numeric:tabular-nums}.dtable td:first-child,.dtable th:first-child{text-align:left}.dtable tfoot td{font-weight:bold;background:#f1f5f9}.dempty{padding:22px;text-align:center;color:#64748b;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:7px}.dnote{color:#718096;font-size:10px;line-height:1.5;margin-top:6px}@media(max-width:1000px){.dkpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dcols{grid-template-columns:1fr}}@media(max-width:560px){.dkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dpay{grid-template-columns:1fr}.dfilters label input,.dfilters label select{min-width:0;width:100%}.dfilters label{flex:1 1 140px}}
+</style><style>.credit-filled{background:#fee2e2!important;border:1px solid #dc2626!important;color:#991b1b!important;font-weight:700!important}</style></head><body><h1>Liquidación diaria</h1><div class="sub">Registro diario por cliente y responsable, con control del efectivo que debe ingresar a caja.</div><div class="panel"><div class="tabs"><button id="tabL" class="primary">Liquidación</button><button id="tabH">Historial</button><button id="tabD">Detalle</button></div>
 <div id="viewL">
 <div class="panel"><div class="bar" style="background:#203d27">LIQUIDACIÓN POR CLIENTE</div><div class="small">Registra cada producto que llevó el cliente. Al escribir el código se completan responsable, cliente y precio.</div><div class="toolbar"><label>Fecha de liquidación<input id="date" type="date"></label><button id="add" class="primary">＋ Agregar cliente</button></div>
 <div class="tablewrap"><table><thead><tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>CLIENTE</th><th>PRODUCTO</th><th>PRECIO</th><th>LLENOS SACADOS</th><th>VACÍOS RECIBIDOS</th><th>BALONES PENDIENTES</th><th>TOTAL VENTA</th><th></th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th colspan="8">TOTAL VENTA</th><th id="sales">—</th><th></th></tr></tfoot></table></div><p class="small">Venta = balones llenos sacados × precio. Se permiten productos con precio S/ 0.00 para movimientos de almacén y registrar 0 llenos / vacíos recibidos. Los vacíos solo controlan el saldo de envases: si sacó más de los que devolvió, quedan pendientes; si devolvió más, queda saldo a favor para la siguiente entrega. No modifica la venta ni el efectivo.</p></div>
@@ -32,7 +33,10 @@
 <b id="cash" style="font-size:24px;color:#173b60;white-space:nowrap">—</b>
 </div></div>
 <div class="toolbar" style="margin-top:12px"><button id="save" class="primary">Guardar liquidación</button><button id="clear">Limpiar</button><span id="msg" class="small"></span></div></div></div>
-<div id="viewH" class="hidden"><div class="bar">HISTORIAL Y RESUMEN POR FECHA</div><div class="toolbar"><label>Desde<input id="from" type="date"></label><label>Hasta<input id="to" type="date"></label><button id="query" class="primary">Consultar</button><button id="csv">Descargar reporte</button><button id="delAll" class="danger">Borrar todo</button></div><div class="grid"><div class="card"><span>RESPONSABLES</span><b id="nDrivers">—</b></div><div class="card"><span>TOTAL VENTAS</span><b id="hSales">—</b></div><div class="card"><span>COBRANZAS DE DEUDA</span><b id="hCob">—</b></div><div class="card"><span>YAPE / DEPÓSITO / FISE</span><b id="hDigital">—</b></div><div class="card"><span>FIERRO GENERAL</span><b id="hFierro">—</b></div><div class="card"><span>CRÉDITO NUEVO</span><b id="hCredit">—</b></div><div class="card"><span>AJUSTES DE DEUDA (BONIF. + FLETE)</span><b id="hAdjust">—</b></div><div class="card"><span>PERCEPCIÓN (INFORMATIVA)</span><b id="hPercepcion">—</b></div><div class="card"><span>EFECTIVO PARA CAJA</span><b id="hCash">—</b></div><div class="card"><span>BALONES SACADOS / ENTREGADOS</span><b id="hCylinders">— / —</b></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>FECHA</th><th>RESPONSABLE</th><th>VENTA</th><th>COBRANZA</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE</th><th>FIERRO</th><th>CRÉDITO NUEVO</th><th>BONIF. + FLETE</th><th>PERCEPCIÓN</th><th>EFECTIVO CAJA</th><th>DETALLE</th><th>ELIMINAR</th></tr></thead><tbody id="histRows"></tbody></table></div><div id="detail" class="panel hidden"></div></div></div>
+<div id="viewH" class="hidden"><div class="bar">HISTORIAL Y RESUMEN POR FECHA</div><div class="toolbar"><label>Desde<input id="from" type="date"></label><label>Hasta<input id="to" type="date"></label><button id="query" class="primary">Consultar</button><button id="csv">Descargar reporte</button><button id="delAll" class="danger">Borrar todo</button></div><div class="grid"><div class="card"><span>RESPONSABLES</span><b id="nDrivers">—</b></div><div class="card"><span>TOTAL VENTAS</span><b id="hSales">—</b></div><div class="card"><span>COBRANZAS DE DEUDA</span><b id="hCob">—</b></div><div class="card"><span>YAPE / DEPÓSITO / FISE</span><b id="hDigital">—</b></div><div class="card"><span>FIERRO GENERAL</span><b id="hFierro">—</b></div><div class="card"><span>CRÉDITO NUEVO</span><b id="hCredit">—</b></div><div class="card"><span>AJUSTES DE DEUDA (BONIF. + FLETE)</span><b id="hAdjust">—</b></div><div class="card"><span>PERCEPCIÓN (INFORMATIVA)</span><b id="hPercepcion">—</b></div><div class="card"><span>EFECTIVO PARA CAJA</span><b id="hCash">—</b></div><div class="card"><span>BALONES SACADOS / ENTREGADOS</span><b id="hCylinders">— / —</b></div></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>FECHA</th><th>RESPONSABLE</th><th>VENTA</th><th>COBRANZA</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE</th><th>FIERRO</th><th>CRÉDITO NUEVO</th><th>BONIF. + FLETE</th><th>PERCEPCIÓN</th><th>EFECTIVO CAJA</th><th>DETALLE</th><th>ELIMINAR</th></tr></thead><tbody id="histRows"></tbody></table></div><div id="detail" class="panel hidden"></div></div>
+<div id="viewD" class="hidden"><div class="bar">DETALLE DE VENTAS, PAGOS Y FISE</div><div class="small" style="margin-bottom:8px">Elige el periodo y, si quieres, un responsable o un cliente. Los resultados aparecen al presionar <b>Buscar</b>. Los clientes con el mismo CONOCIDO COMO se consultan como una sola cuenta unificada.</div>
+<div class="toolbar dfilters"><label>Fecha desde<input id="dFrom" type="date"></label><label>Fecha hasta<input id="dTo" type="date"></label><label>Responsable<select id="dResp"><option value="">Todos los responsables</option></select></label><label class="dclient">Cliente (nombre, conocido como, alias o código)<span class="dwrap"><input id="dClient" type="text" autocomplete="off" placeholder="Todos los clientes"><button id="dClientClear" type="button" title="Quitar cliente" aria-label="Quitar cliente">×</button></span><div id="dClientOptions" class="dopts" hidden></div></label><button id="dSearch" class="primary" type="button">Buscar</button><button id="dClear" type="button">Limpiar</button></div>
+<div id="dMsg" class="small dmsg"></div><div id="dResult" class="hidden"></div></div></div>
 <script>
 
 const $=id=>document.getElementById(id);
@@ -42,6 +46,12 @@ const M=n=>Math.abs(Number(n)||0)<0.005?'—':'S/ '+Number(n).toLocaleString('en
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round2=n=>Math.round((Number(n)||0)*100)/100;
 let clients=[],data=[],payments=[];
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+// Fecha, cantidades y total de una fila, compatibles con registros antiguos (liqDate / qty).
+function liqDateOf(x){return String(x?.saleDate||x?.liqDate||'').slice(0,10);}
+function rowQty(r){return Math.max(0,Number(r?.sacados??r?.qty)||0);}
+function rowEmpty(r){return Math.max(0,Number(r?.vacios)||0);}
+function rowTotal(r){const t=r?.total;return t!==undefined&&t!==null&&t!==''&&Number.isFinite(Number(t))?round2(Number(t)):round2(rowQty(r)*(Number(r?.price)||0));}
 const paymentKeys=['yape','deposit','credit','cobranza','bonificacion','flete'];
 
 function base(){
@@ -56,7 +66,8 @@ function moneySum(values){return round2(values.reduce((s,v)=>s+(Number(v)||0),0)
 function isFierro(r){return String(r.product||'').trim().toUpperCase().includes('FIERRO');}
 function pendingCylinders(r){return isFierro(r)?0:(+r.sacados||0)-(+r.vacios||0);}
 function pendingLabel(r){const n=pendingCylinders(r);return n>0?String(n):n<0?`${Math.abs(n)} a favor`:'—';}
-function fise(p){return (+p.fise20||0)*20+(+p.fise43||0)*43+(+p.fise63||0)*63;}
+// Si el registro tiene cantidades por tipo se usan esas; si solo trae el importe (versiones anteriores), se usa el importe. Nunca se suman ambos.
+function fise(p){const byType=(+p?.fise20||0)*20+(+p?.fise43||0)*43+(+p?.fise63||0)*63;return byType>0?round2(byType):round2(Math.max(0,Number(p?.fise)||Number(p?.fiseTotal)||0));}
 function num(id){const el=$(id);if(!el)return 0;const raw=String(el.value??'').trim().replace(/,/g,'');const v=Number(raw);return raw!==''&&Number.isFinite(v)?Math.max(0,v):0}
 function salesForClient(code){const key=normCode(code);return moneySum(data.filter(r=>normCode(r.code)===key).map(amount));}
 function cashForClient(p){return round2(salesForClient(p.code)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0));}
@@ -219,7 +230,7 @@ function renderPayments(){
     totals();
   });
 }
-function globalFise(g){return (+g?.fise20||0)*20+(+g?.fise43||0)*43+(+g?.fise63||0)*63;}
+function globalFise(g){const byType=(+g?.fise20||0)*20+(+g?.fise43||0)*43+(+g?.fise63||0)*63;return byType>0?round2(byType):round2(Math.max(0,Number(g?.fise)||Number(g?.fiseTotal)||0));}
 function globalFierro(g){const computed=round2((+g?.fierroQty||0)*(+g?.fierroPrice||0));return computed||round2(+g?.fierroTotal||0);}
 function recordPayments(x){
   let source=[];
@@ -228,12 +239,12 @@ function recordPayments(x){
     const seen=new Map();
     (x.rows||[]).forEach(r=>{
       const key=normCode(r.code);if(!key||seen.has(key))return;
-      seen.set(key,{code:r.code,client:r.client||'',responsible:r.responsible||'',yape:+r.yape||0,deposit:+r.deposit||0,fise20:+r.fise20||0,fise43:+r.fise43||0,fise63:+r.fise63||0,credit:+r.credit||0,cobranza:+r.cobranza||0,bonificacion:+r.bonificacion||0,flete:+r.flete||0,percepcion:+r.percepcion||0});
+      seen.set(key,{code:r.code,client:r.client||'',responsible:r.responsible||'',zone:r.zone||'',yape:+r.yape||0,deposit:+r.deposit||0,fise20:+r.fise20||0,fise43:+r.fise43||0,fise63:+r.fise63||0,fise:+r.fise||0,credit:+r.credit||0,cobranza:+r.cobranza||0,bonificacion:+r.bonificacion||0,flete:+r.flete||0,percepcion:+r.percepcion||0});
     });
     source=[...seen.values()];
   }
   const saleByCode=new Map();
-  (x.rows||[]).forEach(r=>{const k=normCode(r.code);if(!k)return;saleByCode.set(k,round2((saleByCode.get(k)||0)+(Number(r.total)||amount(r))));});
+  (x.rows||[]).forEach(r=>{const k=normCode(r.code);if(!k)return;saleByCode.set(k,round2((saleByCode.get(k)||0)+rowTotal(r)));});
   return source.map(p=>{
     const sale=Number.isFinite(Number(p.sale))?Number(p.sale):(saleByCode.get(normCode(p.code))||0);
     const cash=round2(sale-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0));
@@ -242,7 +253,7 @@ function recordPayments(x){
 }
 function recordTotals(x){
   const ps=recordPayments(x),sum=k=>moneySum(ps.map(p=>p[k]));
-  const sale=moneySum((x.rows||[]).map(r=>r.total??amount(r)));
+  const sale=moneySum((x.rows||[]).map(rowTotal));
   const yape=round2(sum('yape')+(+x.global?.yape||0));
   const deposit=round2(sum('deposit')+(+x.global?.deposit||0));
   const fiseAmount=round2(moneySum(ps.map(fise)) + globalFise(x.global));
@@ -263,16 +274,24 @@ function save(){
   // Se guardan también movimientos de envases sin venta: 0 llenos / N vacíos,
   // y entregas de almacén con producto de precio S/ 0.00.
   const valid=data.filter(r=>r.code&&findClient(r.code)&&((+r.sacados||0)>0||(+r.vacios||0)>0));
-  const attempted=data.filter(r=>r.code&&(r.product||(+r.sacados||0)>0||(+r.vacios||0)>0));
   if(!date)return alert('Selecciona la fecha de la liquidación.');
-  for(const r of attempted){
-    if(!findClient(r.code))return alert('Hay un código que no existe en la base de clientes. Corrígelo antes de guardar.');
-    if(!r.product)return alert('Selecciona el producto para identificar qué tipo de balón se entregó o recibió.');
-    const c=findClient(r.code),product=(c?.products||[]).find(p=>String(p.name).trim()===String(r.product).trim());
-    if(!product)return alert('El producto seleccionado no pertenece a este cliente. Revisa el código y vuelve a elegir el producto.');
-    if(!Number.isInteger(Number(r.sacados))||!Number.isInteger(Number(r.vacios))||Number(r.sacados)<0||Number(r.vacios)<0)return alert('Los balones sacados y vacíos recibidos deben ser números enteros iguales o mayores que cero.');
-    if((+r.sacados||0)===0&&(+r.vacios||0)===0)return alert('Ingresa una cantidad de balones sacados o vacíos recibidos.');
-    if(!Number.isFinite(Number(r.price))||Number(r.price)<0)return alert('El precio debe ser cero o mayor. Para almacenes se permite S/ 0.00.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('La fecha de la liquidación no es válida.');
+  for(const [idx,r] of data.entries()){
+    const n=idx+1,code=String(r.code||'').trim(),hasQty=(+r.sacados||0)>0||(+r.vacios||0)>0;
+    if(!code){
+      if(hasQty)return alert(`Fila ${n} de ventas: tiene balones registrados, pero falta el código del cliente. Escribe un código válido o quita la fila con ×.`);
+      continue;
+    }
+    const c=findClient(code);
+    if(!c)return alert(`Fila ${n} de ventas: el código «${code}» no existe en la base de clientes. Corrígelo o quita la fila antes de guardar.`);
+    if(!r.product&&!hasQty)continue;
+    const who=c.name?` (${c.name})`:'';
+    if(!r.product)return alert(`Fila ${n} de ventas${who}: selecciona el producto para identificar qué tipo de balón se entregó o recibió.`);
+    const product=(c.products||[]).find(p=>String(p.name).trim()===String(r.product).trim());
+    if(!product)return alert(`Fila ${n} de ventas${who}: el producto seleccionado no pertenece a este cliente. Revisa el código y vuelve a elegir el producto.`);
+    if(!Number.isInteger(Number(r.sacados||0))||!Number.isInteger(Number(r.vacios||0))||Number(r.sacados)<0||Number(r.vacios)<0)return alert(`Fila ${n} de ventas${who}: los balones sacados y vacíos recibidos deben ser números enteros iguales o mayores que cero.`);
+    if(!hasQty)return alert(`Fila ${n} de ventas${who}: ingresa una cantidad de balones sacados o vacíos recibidos.`);
+    if(!Number.isFinite(Number(r.price))||Number(r.price)<0)return alert(`Fila ${n} de ventas${who}: el precio debe ser cero o mayor. Para almacenes se permite S/ 0.00.`);
   }
   const adjustmentFields=['cobranza','bonificacion','flete'];
   const clientPaymentFields=['yape','deposit','fise20','fise43','fise63','credit','percepcion',...adjustmentFields];
@@ -315,6 +334,41 @@ function save(){
   reset(true);$('msg').textContent='Liquidación guardada correctamente. Los pagos se registraron una sola vez por cliente.';
   try{parent.postMessage('glp-liquidation-saved','*');}catch(e){}
 }
+// Firma usada por Bonificaciones y Respaldo para registros antiguos sin id: se reutiliza
+// exactamente igual para que el avance de bonificaciones ya archivado siga coincidiendo.
+function legacyLiqId(liq,index){
+  const date=liqDateOf(liq),driver=norm(liq?.driver||'');
+  const sig=(Array.isArray(liq?.rows)?liq.rows:[]).map(r=>[normCode(r.code),norm(r.product),r.sacados??r.qty??'',r.vacios??'',r.total??''].join(':')).join('|');
+  return `legacy:${date}:${driver}:${sig}:${index}`;
+}
+// Asigna un id permanente a las liquidaciones antiguas que no lo tienen (sin cambiar nada más).
+function ensureLiquidationIds(){
+  const raw=localStorage.getItem(K)||'[]';
+  if(ensureLiquidationIds.checked===raw)return false; // ya revisado: no se vuelve a leer todo el historial
+  let all;try{all=JSON.parse(raw);}catch(e){return false;}
+  if(!Array.isArray(all))return false;
+  const used=new Set(all.map(x=>String(x?.id||'').trim()).filter(Boolean));let changed=false;
+  all.forEach((x,i)=>{
+    if(!x||typeof x!=='object'||String(x.id||'').trim())return;
+    let id=String(x.createdAt||'').trim()||legacyLiqId(x,i);const baseId=id;let n=2;
+    while(used.has(id))id=baseId+'#'+(n++);
+    x.id=id;used.add(id);changed=true;
+  });
+  if(changed){try{const next=JSON.stringify(all);localStorage.setItem(K,next);ensureLiquidationIds.checked=next;}catch(e){return false;}}
+  else ensureLiquidationIds.checked=raw;
+  return changed;
+}
+// Elimina solo la liquidación indicada, aunque existan otras parecidas.
+function deleteLiquidation(target){
+  ensureLiquidationIds();
+  const all=R(K,[]);if(!Array.isArray(all)||!target)return false;
+  const id=String(target.id||'');if(!id)return false;
+  const sig=JSON.stringify({...target,id:undefined});
+  let idx=all.findIndex(x=>x&&String(x.id||'')===id&&JSON.stringify({...x,id:undefined})===sig);
+  if(idx<0)idx=all.findIndex(x=>x&&String(x.id||'')===id);
+  if(idx<0)return false;
+  all.splice(idx,1);localStorage.setItem(K,JSON.stringify(all));return true;
+}
 function detailRecordKey(x){return String(x.id||x.createdAt||`${x.saleDate||''}|${x.driver||''}`);}
 function closeDetail(){
   const box=$('detail');
@@ -333,10 +387,10 @@ function showDetail(x){
   const t=recordTotals(x);
   box.dataset.recordKey=key;
   box.classList.remove('hidden');
-  box.innerHTML=`<b>${E(x.driver)} · ${E(x.saleDate)}</b>
+  box.innerHTML=`<b>${E(x.driver)} · ${E(liqDateOf(x))}</b>
   <h3 style="margin:12px 0 6px">VENTAS POR PRODUCTO</h3><div class="tablewrap"><table>
   <tr><th>CÓDIGO</th><th>CLIENTE</th><th>PRODUCTO</th><th>LLENOS SACADOS</th><th>VACÍOS RECIBIDOS</th><th>PENDIENTES</th><th>VENTA</th></tr>
-  ${(x.rows||[]).map(r=>`<tr><td>${E(r.code)}</td><td>${E(r.client)}</td><td>${E(r.product)}</td><td>${Number(r.sacados)||0?Number(r.sacados):'—'}</td><td>${Number(r.vacios)||0?Number(r.vacios):'—'}</td><td>${(Number(r.pendingCylinders??((+r.sacados||0)-(+r.vacios||0)))||0)===0?'—':(r.pendingCylinders??((+r.sacados||0)-(+r.vacios||0)))}</td><td>${M(r.total)}</td></tr>`).join('')}
+  ${(x.rows||[]).map(r=>{const pend=Number(r.pendingCylinders??(rowQty(r)-rowEmpty(r)))||0;return `<tr><td>${E(r.code)}</td><td>${E(r.client)}</td><td>${E(r.product)}</td><td>${rowQty(r)||'—'}</td><td>${rowEmpty(r)||'—'}</td><td>${pend===0?'—':pend}</td><td>${M(rowTotal(r))}</td></tr>`;}).join('')}
   <tr><th colspan="6">TOTAL VENTA</th><th>${M(t.sale)}</th></tr></table></div>
   <h3 style="margin:12px 0 6px">PAGOS Y AJUSTES POR CLIENTE</h3><div class="tablewrap"><table>
   <tr><th>CÓDIGO</th><th>RESPONSABLE</th><th>CLIENTE</th><th>VENTA</th><th>YAPE / PLIN</th><th>DEPÓSITO</th><th>FISE</th><th>CRÉDITO</th><th>COBRANZA</th><th>BONIFICACIÓN</th><th>PERCEPCIÓN</th><th>FLETE</th><th>EFECTIVO NETO DE VENTA</th></tr>
@@ -345,9 +399,9 @@ function showDetail(x){
   <div style="margin-top:10px;padding:12px;border:1px solid #9fb6d1;background:#dce8f5;border-radius:7px"><div style="font-weight:700;color:#193b60;margin-bottom:6px">RESUMEN DEL EFECTIVO</div><div class="small">Venta ${M(t.sale)} + cobranza de deuda pasada ${M(t.cobranza)} + percepción informativa ${M(t.percepcion)} − crédito nuevo ${M(t.credit)} − Yape/Plin ${M(t.yape)} − depósitos ${M(t.deposit)} − FISE ${M(t.fise)} − fierro general ${M(t.fierro)} − bonificaciones ${M(t.bonificacion)} − fletes ${M(t.flete)}.</div><div class="small">Las bonificaciones y los fletes reducen el efectivo a entregar y disminuyen la deuda anterior del cliente. La percepción se suma al efectivo y no modifica Créditos y cobranzas.</div><b style="display:block;text-align:right;font-size:20px;color:#173b60;margin-top:8px">EFECTIVO A ENTREGAR: ${M(t.cash)}</b></div>`;
 }
 function history(){
-  closeDetail();
+  closeDetail();ensureLiquidationIds();
   const from=$('from').value,to=$('to').value;
-  const list=R(K,[]).filter(x=>(!from||x.saleDate>=from)&&(!to||x.saleDate<=to)).sort((a,b)=>String(b.saleDate||'').localeCompare(String(a.saleDate||''))||String(b.createdAt||b.id||'').localeCompare(String(a.createdAt||a.id||'')));
+  const raw=R(K,[]),list=(Array.isArray(raw)?raw:[]).filter(x=>x&&(!from||liqDateOf(x)>=from)&&(!to||liqDateOf(x)<=to)).sort((a,b)=>liqDateOf(b).localeCompare(liqDateOf(a))||String(b.createdAt||b.id||'').localeCompare(String(a.createdAt||a.id||'')));
   const totalsBy=list.map(x=>({x,t:recordTotals(x)}));
   $('nDrivers').textContent=new Set(list.map(x=>x.driver)).size;
   $('hSales').textContent=M(moneySum(totalsBy.map(z=>z.t.sale)));
@@ -356,8 +410,8 @@ function history(){
   $('hCredit').textContent=M(moneySum(totalsBy.map(z=>z.t.credit)));
   $('hAdjust').textContent=M(moneySum(totalsBy.map(z=>z.t.bonificacion+z.t.flete)));$('hPercepcion').textContent=M(moneySum(totalsBy.map(z=>z.t.percepcion)));
   $('hCash').textContent=M(moneySum(totalsBy.map(z=>z.t.cash)));
-  const hFull=moneySum(list.flatMap(x=>(x.rows||[]).map(r=>+r.sacados||0))),hEmpty=moneySum(list.flatMap(x=>(x.rows||[]).map(r=>+r.vacios||0)));$('hCylinders').textContent=(hFull===0?'—':hFull)+' / '+(hEmpty===0?'—':hEmpty);
-  $('histRows').innerHTML=totalsBy.map(({x,t})=>`<tr><td>${E(x.saleDate)}</td><td>${E(x.driver)}</td><td>${M(t.sale)}</td><td>${M(t.cobranza)}</td><td>${M(t.yape)}</td><td>${M(t.deposit)}</td><td>${M(t.fise)}</td><td>${M(t.fierro)}</td><td>${M(t.credit)}</td><td>${M(t.bonificacion+t.flete)}</td><td>${M(t.percepcion)}</td><td><b>${M(t.cash)}</b></td><td><button class="det" type="button">Ver detalle</button></td><td><button class="danger del" type="button">Borrar</button></td></tr>`).join('')||'<tr><td colspan="14">No hay liquidaciones en el periodo.</td></tr>';
+  const hFull=moneySum(list.flatMap(x=>(x.rows||[]).map(rowQty))),hEmpty=moneySum(list.flatMap(x=>(x.rows||[]).map(rowEmpty)));$('hCylinders').textContent=(hFull===0?'—':hFull)+' / '+(hEmpty===0?'—':hEmpty);
+  $('histRows').innerHTML=totalsBy.map(({x,t})=>`<tr><td>${E(liqDateOf(x))}</td><td>${E(x.driver)}</td><td>${M(t.sale)}</td><td>${M(t.cobranza)}</td><td>${M(t.yape)}</td><td>${M(t.deposit)}</td><td>${M(t.fise)}</td><td>${M(t.fierro)}</td><td>${M(t.credit)}</td><td>${M(t.bonificacion+t.flete)}</td><td>${M(t.percepcion)}</td><td><b>${M(t.cash)}</b></td><td><button class="det" type="button">Ver detalle</button></td><td><button class="danger del" type="button">Borrar</button></td></tr>`).join('')||'<tr><td colspan="14">No hay liquidaciones en el periodo.</td></tr>';
   [...$('histRows').querySelectorAll('tr')].forEach((tr,i)=>{
     if(!list[i])return;
     const detailButton=tr.querySelector('.det');
@@ -373,13 +427,18 @@ function history(){
         if(!box.classList.contains('hidden'))detailButton.textContent='Ocultar detalle';
       }
     };
-    tr.querySelector('.del').onclick=()=>{if(confirm('¿Eliminar esta liquidación? Sus movimientos dejarán de contar en Créditos y cobranzas.')){if($('detail').dataset.recordKey===detailRecordKey(list[i]))closeDetail();localStorage.setItem(K,JSON.stringify(R(K,[]).filter(x=>x.id!==list[i].id)));history();try{parent.postMessage('glp-liquidation-updated','*')}catch(e){};}};
+    tr.querySelector('.del').onclick=()=>{if(confirm(`¿Eliminar la liquidación del ${liqDateOf(list[i])} de ${list[i].driver||'Sin responsable'}? Sus movimientos dejarán de contar en Créditos y cobranzas. Las demás liquidaciones no se modifican.`)){if($('detail').dataset.recordKey===detailRecordKey(list[i]))closeDetail();if(!deleteLiquidation(list[i]))alert('No se encontró la liquidación. Actualiza el historial e inténtalo de nuevo.');history();try{parent.postMessage('glp-liquidation-updated','*')}catch(e){};}};
   });
 }
-function tab(h){$('viewL').classList.toggle('hidden',h);$('viewH').classList.toggle('hidden',!h);$('tabL').classList.toggle('primary',!h);$('tabH').classList.toggle('primary',h);if(h)history();}
+function tab(which){
+  const v=which===true?'H':which===false?'L':which;
+  ['L','H','D'].forEach(k=>{$('view'+k).classList.toggle('hidden',k!==v);$('tab'+k).classList.toggle('primary',k===v);});
+  if(v==='H')history();
+  if(v==='D')detailOpen();
+}
 function csvExport(){
   const from=$('from').value,to=$('to').value;
-  const list=R(K,[]).filter(x=>(!from||x.saleDate>=from)&&(!to||x.saleDate<=to)).sort((a,b)=>String(a.saleDate||'').localeCompare(String(b.saleDate||'')));
+  const list=R(K,[]).filter(x=>x&&(!from||liqDateOf(x)>=from)&&(!to||liqDateOf(x)<=to)).sort((a,b)=>liqDateOf(a).localeCompare(liqDateOf(b)));
   const q=v=>{const shown=typeof v==='number'&&Math.abs(v)<0.0000001?'—':(v??'');return '"' + String(shown).replace(/"/g,'""') + '"' } ;
   const header=['FECHA','TIPO','RESPONSABLE','CODIGO','CLIENTE','PRODUCTO','CANTIDAD','VACIOS','VENTA','YAPE/PLIN','DEPOSITO','FISE','FIERRO_CANTIDAD','FIERRO_PRECIO_UNITARIO','FIERRO_TOTAL','CREDITO','COBRANZA','BONIFICACION','PERCEPCION','FLETE','EFECTIVO_NETO_VENTA','EFECTIVO_A_ENTREGAR_CHOFER'];
   const out=[header.map(q).join(';')];
@@ -387,23 +446,297 @@ function csvExport(){
     const ps=recordPayments(x),byCode=new Map(ps.map(p=>[normCode(p.code),p])),seen=new Set();
     (x.rows||[]).forEach(r=>{
       const key=normCode(r.code),p=byCode.get(key)||{};const first=!seen.has(key);seen.add(key);
-      const clientSale=first?(p.sale??(x.rows||[]).filter(z=>normCode(z.code)===key).reduce((s,z)=>s+(Number(z.total)||amount(z)),0)):0;
+      const clientSale=first?(p.sale??(x.rows||[]).filter(z=>normCode(z.code)===key).reduce((s,z)=>s+rowTotal(z),0)):0;
       const clientCash=first?(p.cash??(clientSale+(+p.cobranza||0)+(+p.percepcion||0)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0))):0;
-      out.push([x.saleDate,'VENTA',r.responsible,r.code,r.client,r.product,r.sacados,r.vacios,r.total,first?p.yape||0:0,first?p.deposit||0:0,first?(p.fise??fise(p)):0,0,0,0,first?p.credit||0:0,first?p.cobranza||0:0,first?p.bonificacion||0:0,first?p.percepcion||0:0,first?p.flete||0:0,clientCash,''].map(q).join(';'));
+      out.push([liqDateOf(x),'VENTA',r.responsible,r.code,r.client,r.product,rowQty(r),rowEmpty(r),rowTotal(r),first?p.yape||0:0,first?p.deposit||0:0,first?(p.fise??fise(p)):0,0,0,0,first?p.credit||0:0,first?p.cobranza||0:0,first?p.bonificacion||0:0,first?p.percepcion||0:0,first?p.flete||0:0,clientCash,''].map(q).join(';'));
     });
-    ps.filter(p=>!seen.has(normCode(p.code))).forEach(p=>{const sale=Number(p.sale)||0,cash=Number(p.cash??(sale+(+p.cobranza||0)+(+p.percepcion||0)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0)))||0;out.push([x.saleDate,'AJUSTE SIN VENTA',p.responsible,p.code,p.client,'',0,0,sale,p.yape||0,p.deposit||0,p.fise??fise(p),0,0,0,p.credit||0,p.cobranza||0,p.bonificacion||0,p.percepcion||0,p.flete||0,cash,''].map(q).join(';'));});
-    const g=x.global||{};if(+g.yape||+g.deposit||globalFise(g)||globalFierro(g))out.push([x.saleDate,'PAGO GENERAL DEL CHOFER','','','','','','','',g.yape||0,g.deposit||0,globalFise(g),g.fierroQty||0,g.fierroPrice||0,globalFierro(g),0,0,0,0,0,'',''].map(q).join(';'));
-    const t=recordTotals(x);out.push([x.saleDate,'RESUMEN EFECTIVO CHOFER',x.driver,'','','','','','','','','','','','','','','','','','',t.cash].map(q).join(';'));
+    ps.filter(p=>!seen.has(normCode(p.code))).forEach(p=>{const sale=Number(p.sale)||0,cash=Number(p.cash??(sale+(+p.cobranza||0)+(+p.percepcion||0)-(+p.yape||0)-(+p.deposit||0)-fise(p)-(+p.credit||0)))||0;out.push([liqDateOf(x),'AJUSTE SIN VENTA',p.responsible,p.code,p.client,'',0,0,sale,p.yape||0,p.deposit||0,p.fise??fise(p),0,0,0,p.credit||0,p.cobranza||0,p.bonificacion||0,p.percepcion||0,p.flete||0,cash,''].map(q).join(';'));});
+    const g=x.global||{};if(+g.yape||+g.deposit||globalFise(g)||globalFierro(g))out.push([liqDateOf(x),'PAGO GENERAL DEL CHOFER','','','','','','','',g.yape||0,g.deposit||0,globalFise(g),g.fierroQty||0,g.fierroPrice||0,globalFierro(g),0,0,0,0,0,'',''].map(q).join(';'));
+    const t=recordTotals(x);out.push([liqDateOf(x),'RESUMEN EFECTIVO CHOFER',x.driver,'','','','','','','','','','','','','','','','','','',t.cash].map(q).join(';'));
   });
   const blob=new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='historial_liquidaciones.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
-$('tabL').onclick=()=>tab(false);$('tabH').onclick=()=>tab(true);$('add').onclick=add;$('save').onclick=save;$('clear').onclick=()=>reset();$('query').onclick=history;$('from').onchange=history;$('to').onchange=history;$('delAll').onclick=()=>{if(confirm('¿Borrar todas las liquidaciones nuevas?')){localStorage.setItem(K,'[]');history();try{parent.postMessage('glp-liquidation-updated','*')}catch(e){};}};$('csv').onclick=csvExport;
+$('tabL').onclick=()=>tab('L');$('tabH').onclick=()=>tab('H');$('tabD').onclick=()=>tab('D');$('add').onclick=add;$('save').onclick=save;$('clear').onclick=()=>reset();$('query').onclick=history;$('from').onchange=history;$('to').onchange=history;$('delAll').onclick=()=>{if(confirm('¿Borrar todas las liquidaciones nuevas?')){localStorage.setItem(K,'[]');history();try{parent.postMessage('glp-liquidation-updated','*')}catch(e){};}};$('csv').onclick=csvExport;
 ['gYape','gDeposit','gFise20','gFise43','gFise63','gFierroQty','gFierroPrice'].forEach(id=>{const el=$(id);if(el){const update=()=>{const value=Number(el.value);if(el.value!==''&&(!Number.isFinite(value)||value<0)){el.value='0';}totals();};el.addEventListener('input',update);el.addEventListener('change',update);}});
+/* ===================== DETALLE: consulta de ventas, pagos y FISE ===================== */
+const DM=n=>'S/ '+(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const DQ=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const dDate=v=>{const s=String(v||'');return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.split('-').reverse().join('/'):s;};
+const cleanAlias=v=>{const a=String(v??'').trim(),n=norm(a);return (!n||['—','-','N/A','NA','NINGUNO'].includes(n))?'':a;};
+let dIndex=null,dSelected=null,dLastQuery=null,dOptions=[],dActive=-1,dToken=0;
+const dArchiveCache=new Map();
+
+// Historial en memoria: solo se vuelve a leer cuando cambia lo guardado.
+function dLiquidations(){
+  const raw=localStorage.getItem(K)||'[]';
+  if(dLiquidations.raw!==raw){let v;try{v=JSON.parse(raw);}catch(e){v=[];}dLiquidations.raw=raw;dLiquidations.val=Array.isArray(v)?v:[];}
+  return dLiquidations.val;
+}
+// Índice de clientes y cuentas. Usa la misma regla que Créditos y cobranzas:
+// mismo CONOCIDO COMO = una cuenta; si no tiene, el código; si no hay código, responsable + zona + nombre.
+function dBuildIndex(){
+  const saved=R('glp_clients_v3',[]),list=Array.isArray(saved)?saved:[];
+  const byCode=new Map(),byName=new Map();
+  list.forEach(c=>{const k=normCode(c.code);if(k&&!byCode.has(k))byCode.set(k,c);const n=norm(c.name);if(n){if(!byName.has(n))byName.set(n,[]);byName.get(n).push(c);}});
+  const aliasOf=c=>cleanAlias(c?.alias??c?.knownAs??c?.known_as);
+  const keyOfClient=c=>{const a=aliasOf(c);if(a)return 'alias:'+norm(a);const code=normCode(c?.code);return code?'code:'+code:'name:'+[norm(c?.responsible),norm(c?.zone),norm(c?.name)].join('|');};
+  const find=(code,responsible,name,zone)=>{
+    const k=normCode(code);if(k&&byCode.has(k))return byCode.get(k);
+    if(!name)return null;const cands=byName.get(norm(name))||[];let m=null,cnt=0;
+    for(const c of cands){if((!responsible||norm(c.responsible)===norm(responsible))&&(!zone||norm(c.zone)===norm(zone))){m=c;cnt++;if(cnt>1)break;}}
+    return cnt===1?m:null;
+  };
+  const memo=new Map();
+  const keyOf=(code,responsible,name,zone,accountAlias)=>{
+    const explicit=norm(cleanAlias(accountAlias));if(explicit)return 'alias:'+explicit;
+    const mk=normCode(code)+'|'+norm(responsible)+'|'+norm(name)+'|'+norm(zone);
+    let v=memo.get(mk);if(v!==undefined)return v;
+    const c=find(code,responsible,name,zone),k=normCode(code);
+    v=c?keyOfClient(c):(k?'code:'+k:'name:'+[norm(responsible),norm(zone),norm(name)].join('|'));
+    memo.set(mk,v);return v;
+  };
+  const accounts=new Map();
+  const addMember=(key,alias,m)=>{
+    if(!accounts.has(key))accounts.set(key,{key,alias:'',members:new Map(),codes:new Set()});
+    const a=accounts.get(key);if(alias&&!a.alias)a.alias=alias;
+    const mid=normCode(m.code)||('n:'+norm(m.name));if(!a.members.has(mid))a.members.set(mid,m);
+    if(m.code)a.codes.add(String(m.code));
+  };
+  list.forEach(c=>addMember(keyOfClient(c),aliasOf(c),{code:String(c.code||''),name:String(c.name||''),responsible:String(c.responsible||''),zone:String(c.zone||''),alias:aliasOf(c)}));
+  // Clientes que ya no están en la base, pero tienen movimientos guardados.
+  dLiquidations().forEach(x=>(x?.rows||[]).forEach(r=>{
+    const k=keyOf(r.code,r.responsible||x.driver,r.client,r.zone);
+    if(!accounts.has(k))addMember(k,'',{code:String(r.code||''),name:String(r.client||'Cliente'),responsible:String(r.responsible||''),zone:String(r.zone||''),alias:'',historic:true});
+  }));
+  const items=[...accounts.values()].map(a=>{
+    const members=[...a.members.values()].sort((x,y)=>x.name.localeCompare(y.name,'es',{sensitivity:'base'}));
+    const unified=!!a.alias&&members.length>1;
+    const label=a.alias?a.alias.toUpperCase()+(unified?' – CUENTA UNIFICADA':''):(members[0]?.name||'Cliente');
+    const codes=[...a.codes].sort((x,y)=>x.localeCompare(y,'es',{numeric:true}));
+    return {key:a.key,alias:a.alias,label,unified,members,codes,codeKeys:codes.map(normCode),
+      search:' '+norm([a.alias,...members.map(m=>m.name+' '+(m.alias||''))].join(' ')),
+      historic:members.length>0&&members.every(m=>m.historic)};
+  }).sort((x,y)=>x.label.localeCompare(y.label,'es',{sensitivity:'base'}));
+  dIndex={items,keyOf,raw:dLiquidations.raw};
+  return dIndex;
+}
+function dGetIndex(){if(!dIndex||dIndex.raw!==(localStorage.getItem(K)||'[]'))dBuildIndex();return dIndex;}
+function detailInvalidateClients(){dIndex=null;}
+function dMatches(q){
+  const qn=norm(q),qc=normCode(q);if(!qn)return [];
+  const out=[];
+  for(const it of dGetIndex().items){
+    let score=-1;
+    if(qc&&it.codeKeys.includes(qc))score=0;
+    else if(norm(it.label).startsWith(qn)||norm(it.alias).startsWith(qn))score=1;
+    else if(it.search.includes(' '+qn))score=2;
+    else if(it.search.includes(qn))score=3;
+    else if(qc&&it.codeKeys.some(k=>k.startsWith(qc)))score=4;
+    if(score>=0)out.push({it,score});
+  }
+  return out.sort((a,b)=>a.score-b.score||a.it.label.localeCompare(b.it.label,'es',{sensitivity:'base'})).slice(0,30).map(x=>x.it);
+}
+function dOptionText(it){
+  if(it.unified)return `${it.members.length} clientes · Códigos ${it.codes.join(', ')}`;
+  const m=it.members[0]||{};
+  const parts=[];if(it.alias&&m.name)parts.push(m.name);if(m.code)parts.push('Código '+m.code);if(m.responsible)parts.push(m.responsible);if(it.historic)parts.push('sin registro en la base');
+  return parts.join(' · ');
+}
+function dRenderOptions(){
+  const box=$('dClientOptions'),q=$('dClient').value.trim();
+  if(!q){box.hidden=true;dOptions=[];return;}
+  dOptions=dMatches(q);dActive=-1;
+  box.innerHTML=dOptions.map((it,i)=>`<button type="button" data-i="${i}"><b>${E(it.label)}</b><small>${E(dOptionText(it))}</small></button>`).join('')||'<div class="dnone">No hay clientes que coincidan con lo escrito.</div>';
+  box.hidden=false;
+}
+function dChoose(i){
+  const it=dOptions[i];if(!it)return;
+  dSelected=it;$('dClient').value=it.label;$('dClientOptions').hidden=true;
+  dHideResults('Cliente seleccionado. Presiona Buscar para ver los resultados.');
+}
+function dMessage(text,isError=false){const m=$('dMsg');m.textContent=text||'';m.classList.toggle('err',!!isError);}
+function dHideResults(msg=''){
+  dToken++;dLastQuery=null;
+  const r=$('dResult');r.classList.add('hidden');r.innerHTML='';
+  dMessage(msg);
+}
+function detailFillResponsibles(){
+  const sel=$('dResp');if(!sel)return;
+  const cur=sel.value,map=new Map();
+  const add=v=>{const t=String(v||'').trim(),n=norm(t);if(n&&n!=='SIN RESPONSABLE'&&!map.has(n))map.set(n,t);};
+  const drivers=R('glp_drivers_v1',[]);(Array.isArray(drivers)?drivers:[]).forEach(d=>add(typeof d==='string'?d:(d?.name||d?.driver)));
+  const cl=R('glp_clients_v3',[]);(Array.isArray(cl)?cl:[]).forEach(c=>add(c.responsible));
+  dLiquidations().forEach(x=>{(x?.rows||[]).forEach(r=>add(r.responsible));(x?.clientPayments||[]).forEach(p=>add(p.responsible));});
+  const opts=[...map.entries()].sort((a,b)=>a[1].localeCompare(b[1],'es',{sensitivity:'base'}));
+  sel.innerHTML='<option value="">Todos los responsables</option>'+opts.map(([n,t])=>`<option value="${E(n)}">${E(t)}</option>`).join('');
+  if(cur&&map.has(cur))sel.value=cur;
+}
+function detailOpen(){detailFillResponsibles();}
+// Liquidaciones de meses anteriores guardadas en el servidor al iniciar un nuevo mes.
+async function dFetchArchive(from,to){
+  let cfg=null;try{cfg=window.parent&&window.parent!==window?window.parent.GLP_CONFIG:null;}catch(e){cfg=null;}
+  if(!cfg||!cfg.archiveUrl)return {list:[],available:false};
+  const key=(from||'')+'|'+(to||''),hit=dArchiveCache.get(key);
+  if(hit&&Date.now()-hit.t<20000)return {list:hit.list,available:true};
+  const url=cfg.archiveUrl+'?'+new URLSearchParams({...(from?{desde:from}:{}),...(to?{hasta:to}:{})}).toString();
+  const res=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json','X-Requested-With':'XMLHttpRequest'}});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const json=await res.json(),list=Array.isArray(json.liquidations)?json.liquidations:[];
+  dArchiveCache.set(key,{t:Date.now(),list});
+  return {list,available:true};
+}
+function detailCompute(liqs,f){
+  const idx=dGetIndex(),keyOf=idx.keyOf,acc=f.account?.key||'';
+  const T={sale:0,qty:0,pricedSale:0,pricedQty:0,empty:0,yape:0,deposit:0,credit:0,cobranza:0,bonificacion:0,flete:0,percepcion:0,
+    gYape:0,gDeposit:0,fierro:0,fc:{n20:0,n43:0,n63:0,legacy:0},fg:{n20:0,n43:0,n63:0,legacy:0},liqs:0,shared:0,products:new Map()};
+  const seen=new Set();
+  for(const x of liqs){
+    if(!x||typeof x!=='object')continue;
+    const d=liqDateOf(x);if(f.from&&d<f.from)continue;if(f.to&&d>f.to)continue;
+    const id=String(x.id||x.createdAt||'');if(id){if(seen.has(id))continue;seen.add(id);}
+    let touched=false;
+    for(const r of (Array.isArray(x.rows)?x.rows:[])){
+      if(f.resp&&norm(r.responsible||x.driver)!==f.resp)continue;
+      if(acc&&keyOf(r.code,r.responsible||x.driver,r.client,r.zone)!==acc)continue;
+      touched=true;
+      const q=rowQty(r),e=rowEmpty(r),t=rowTotal(r),name=String(r.product||'').trim()||'Sin producto',pk=norm(name);
+      let P=T.products.get(pk);if(!P){P={name,qty:0,empty:0,total:0,pricedQty:0,pricedTotal:0};T.products.set(pk,P);}
+      P.qty+=q;P.empty+=e;P.total=round2(P.total+t);
+      const priced=(Number(r.price)||0)>0||t>0;
+      if(priced){P.pricedQty+=q;P.pricedTotal=round2(P.pricedTotal+t);}
+      T.sale=round2(T.sale+t);
+      if(!isFierro(r)){T.qty+=q;T.empty+=e;if(priced){T.pricedQty+=q;T.pricedSale=round2(T.pricedSale+t);}}
+    }
+    for(const p of recordPayments(x)){
+      if(f.resp&&norm(p.responsible||x.driver)!==f.resp)continue;
+      if(acc&&keyOf(p.code,p.responsible||x.driver,p.client||p.name,p.zone,p.accountAlias)!==acc)continue;
+      const c20=+p.fise20||0,c43=+p.fise43||0,c63=+p.fise63||0;
+      if(c20+c43+c63>0){T.fc.n20+=c20;T.fc.n43+=c43;T.fc.n63+=c63;}else T.fc.legacy=round2(T.fc.legacy+Math.max(0,Number(p.fise)||Number(p.fiseTotal)||0));
+      ['yape','deposit','credit','cobranza','bonificacion','flete','percepcion'].forEach(k=>T[k]=round2(T[k]+(Number(p[k])||0)));
+      if(['yape','deposit','credit','cobranza','bonificacion','flete','percepcion'].some(k=>(Number(p[k])||0)>0)||fise(p)>0)touched=true;
+    }
+    // Pagos generales del chofer: solo sin filtro de cliente, y se mantienen separados de los de clientes.
+    if(!acc){
+      const g=x.global||{},drivers=String(x.driver||'').split(',').map(norm).filter(Boolean);
+      const hasGlobal=(+g.yape||0)>0||(+g.deposit||0)>0||globalFise(g)>0||globalFierro(g)>0;
+      if(hasGlobal&&(!f.resp||drivers.includes(f.resp))){
+        touched=true;if(f.resp&&drivers.length>1)T.shared++;
+        T.gYape=round2(T.gYape+(+g.yape||0));T.gDeposit=round2(T.gDeposit+(+g.deposit||0));T.fierro=round2(T.fierro+globalFierro(g));
+        const g20=+g.fise20||0,g43=+g.fise43||0,g63=+g.fise63||0;
+        if(g20+g43+g63>0){T.fg.n20+=g20;T.fg.n43+=g43;T.fg.n63+=g63;}else T.fg.legacy=round2(T.fg.legacy+Math.max(0,Number(g.fise)||Number(g.fiseTotal)||0));
+      }
+    }
+    if(touched)T.liqs++;
+  }
+  const fAmt=o=>round2(o.n20*20+o.n43*43+o.n63*63+o.legacy);
+  T.fiseClient=fAmt(T.fc);T.fiseGeneral=fAmt(T.fg);T.fiseTotal=round2(T.fiseClient+T.fiseGeneral);
+  T.yapeAll=round2(T.yape+T.gYape);T.depositAll=round2(T.deposit+T.gDeposit);
+  T.avg=T.pricedQty>0?T.pricedSale/T.pricedQty:0;
+  T.cash=round2(T.sale+T.cobranza+T.percepcion-T.credit-T.yapeAll-T.depositAll-T.fiseTotal-T.bonificacion-T.flete-T.fierro);
+  return T;
+}
+function detailRender(T,f,archive){
+  const box=$('dResult'),acc=f.account;
+  const respLabel=f.resp?($('dResp').selectedOptions[0]?.textContent||f.resp):'Todos los responsables';
+  const clientLabel=acc?acc.label+(acc.unified?` (códigos ${acc.codes.join(', ')})`:(acc.codes.length?` (código ${acc.codes.join(', ')})`:'')):'Todos los clientes';
+  const head=`<div class="dhead"><span>Periodo: <b>${E(f.from?dDate(f.from):'desde el inicio')} – ${E(f.to?dDate(f.to):'hoy')}</b></span><span>Responsable: <b>${E(respLabel)}</b></span><span>Cliente: <b>${E(clientLabel)}</b></span><span>Liquidaciones: <b>${T.liqs}</b></span></div>`;
+  const notes=[];
+  if(archive.error)notes.push('No se pudo consultar el archivo de meses anteriores; se muestran solo los movimientos del mes actual.');
+  else if(archive.count)notes.push(`Incluye ${archive.count} liquidación(es) de meses anteriores ya cerrados.`);
+  if(!T.liqs){
+    box.innerHTML=head+'<div class="dempty">No hay movimientos para los filtros seleccionados. Prueba con otro rango de fechas, responsable o cliente.</div>'+(notes.length?`<div class="dnote">${notes.map(E).join(' ')}</div>`:'');
+    box.classList.remove('hidden');return;
+  }
+  const kpis=`<div class="dkpis">
+    <div class="card"><span>TOTAL VENDIDO</span><b>${DM(T.sale)}</b><small>${T.liqs} liquidación(es)</small></div>
+    <div class="card"><span>BALONES SACADOS</span><b>${DQ(T.qty)}</b><small>Vacíos recibidos: ${DQ(T.empty)}</small></div>
+    <div class="card"><span>PRECIO PROMEDIO</span><b>${T.avg>0?DM(T.avg):'—'}</b><small>Ponderado por balón vendido</small></div>
+    <div class="card"><span>FISE TOTAL</span><b>${DM(T.fiseTotal)}</b><small>${acc?'De este cliente':'Clientes '+DM(T.fiseClient)+' · Chofer '+DM(T.fiseGeneral)}</small></div>
+    <div class="card"><span>EFECTIVO ESTIMADO</span><b>${DM(T.cash)}</b><small>Según pagos y ajustes</small></div></div>`;
+  const line=(label,val,cls='')=>`<div class="${cls}"><span>${label}</span><b>${DM(val)}</b></div>`;
+  const pays=`<div class="dbox"><h3>PAGOS Y AJUSTES</h3><div class="dpay">
+    ${line('Venta',T.sale,'pos')}${line('Yape / Plin',T.yapeAll,'neg')}${line('Depósito',T.depositAll,'neg')}${line('FISE',T.fiseTotal,'neg')}${line('Crédito',T.credit,'neg')}${line('Cobranza',T.cobranza,'pos')}${line('Bonificación',T.bonificacion,'neg')}${line('Flete',T.flete,'neg')}${line('Percepción',T.percepcion,'pos')}${!acc&&T.fierro>0?line('Fierro general del chofer',T.fierro,'neg'):''}
+    </div><div class="dnote">Efectivo estimado = venta + cobranza + percepción − crédito − Yape/Plin − depósito − FISE − bonificación − flete${!acc?' − fierro general':''}.${!acc&&(T.gYape||T.gDeposit)?` Incluye pagos generales del chofer: Yape/Plin ${DM(T.gYape)} y depósitos ${DM(T.gDeposit)}.`:''}</div></div>`;
+  const fr=(label,n,cl,gl,mult)=>{const cn=cl,gn=gl;return `<tr><td>${label}</td><td>${DQ(cn)}</td><td>${DM(cn*mult)}</td>${acc?'':`<td>${DQ(gn)}</td><td>${DM(gn*mult)}</td>`}<td>${DQ(cn+gn)}</td><td>${DM((cn+gn)*mult)}</td></tr>`;};
+  const legacyRow=(T.fc.legacy||T.fg.legacy)?`<tr><td>Sin tipo (registros antiguos)</td><td>—</td><td>${DM(T.fc.legacy)}</td>${acc?'':`<td>—</td><td>${DM(T.fg.legacy)}</td>`}<td>—</td><td>${DM(T.fc.legacy+T.fg.legacy)}</td></tr>`:'';
+  const fiseBox=`<div class="dbox"><h3>FISE POR TIPO</h3><div class="tablewrap"><table class="dtable"><thead><tr><th>TIPO</th><th>CANT. CLIENTES</th><th>MONTO CLIENTES</th>${acc?'':'<th>CANT. CHOFER</th><th>MONTO CHOFER</th>'}<th>CANT. TOTAL</th><th>MONTO TOTAL</th></tr></thead><tbody>
+    ${fr('FISE S/ 20',0,T.fc.n20,T.fg.n20,20)}${fr('FISE S/ 43',0,T.fc.n43,T.fg.n43,43)}${fr('FISE S/ 63',0,T.fc.n63,T.fg.n63,63)}${legacyRow}</tbody>
+    <tfoot><tr><td>TOTAL FISE</td><td>${DQ(T.fc.n20+T.fc.n43+T.fc.n63)}</td><td>${DM(T.fiseClient)}</td>${acc?'':`<td>${DQ(T.fg.n20+T.fg.n43+T.fg.n63)}</td><td>${DM(T.fiseGeneral)}</td>`}<td>${DQ(T.fc.n20+T.fc.n43+T.fc.n63+T.fg.n20+T.fg.n43+T.fg.n63)}</td><td>${DM(T.fiseTotal)}</td></tr></tfoot></table></div>
+    <div class="dnote">${acc?'Con un cliente seleccionado solo se cuentan sus FISE; los FISE generales del chofer no se asignan a clientes.':'Los FISE generales del chofer se muestran aparte y no se mezclan con los de clientes.'}</div></div>`;
+  const prods=[...T.products.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'es'));
+  const pq=prods.reduce((s,p)=>s+p.qty,0),pe=prods.reduce((s,p)=>s+p.empty,0);
+  const prodBox=`<div class="dbox"><h3>VENTAS POR PRODUCTO</h3>${prods.length?`<div class="tablewrap"><table class="dtable"><thead><tr><th>PRODUCTO</th><th>BALONES SACADOS</th><th>VACÍOS RECIBIDOS</th><th>VENTA TOTAL</th><th>PRECIO PROMEDIO POR BALÓN</th></tr></thead><tbody>
+    ${prods.map(p=>`<tr><td>${E(p.name)}</td><td>${DQ(p.qty)}</td><td>${DQ(p.empty)}</td><td>${DM(p.total)}</td><td>${p.pricedQty>0?DM(p.pricedTotal/p.pricedQty):'—'}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>TOTAL</td><td>${DQ(pq)}</td><td>${DQ(pe)}</td><td>${DM(T.sale)}</td><td>${T.avg>0?DM(T.avg):'—'}</td></tr></tfoot></table></div>
+    <div class="dnote">Precio promedio = venta total del producto ÷ balones vendidos (promedio ponderado). Las entregas de almacén con precio S/ 0.00 no bajan el promedio.</div>`:'<div class="dempty">No hay ventas de productos en esta consulta; solo pagos o ajustes.</div>'}</div>`;
+  if(T.shared)notes.push(`${T.shared} liquidación(es) tienen varios responsables: sus pagos generales del chofer se incluyen completos.`);
+  box.innerHTML=head+kpis+`<div class="dcols">${pays}${fiseBox}</div>`+prodBox+(notes.length?`<div class="dnote">${notes.map(E).join(' ')}</div>`:'');
+  box.classList.remove('hidden');
+}
+async function detailSearch(silent=false){
+  const from=$('dFrom').value,to=$('dTo').value,resp=$('dResp').value;
+  if(from&&to&&from>to){dHideResults();return dMessage('La fecha desde no puede ser posterior a la fecha hasta.',true);}
+  let account=dSelected;const typed=$('dClient').value.trim();
+  if(!account&&typed){
+    const m=dMatches(typed);
+    const exact=m.filter(x=>norm(x.label)===norm(typed)||norm(x.alias)===norm(typed)||x.members.some(y=>norm(y.name)===norm(typed))||x.codeKeys.includes(normCode(typed)));
+    if(m.length===1)account=m[0];else if(exact.length===1)account=exact[0];
+    else if(!m.length){dHideResults();return dMessage(`No se encontró ningún cliente con «${typed}». Revisa el nombre, el alias o el código.`,true);}
+    else{dHideResults();dRenderOptions();return dMessage('Hay varios clientes que coinciden. Elige uno de la lista de sugerencias.',true);}
+    dSelected=account;$('dClient').value=account.label;
+  }
+  const token=++dToken;
+  if(!silent)dMessage('Buscando…');$('dSearch').disabled=true;
+  const archive={count:0,error:false};let archived=[];
+  try{const r=await dFetchArchive(from,to);archived=r.list;}catch(e){archive.error=true;}
+  finally{$('dSearch').disabled=false;}
+  if(token!==dToken)return; // los filtros cambiaron mientras se consultaba
+  ensureLiquidationIds();
+  const current=dLiquidations(),ids=new Set(current.map(x=>String(x?.id||x?.createdAt||'')).filter(Boolean));
+  const extra=archived.filter(x=>x&&!ids.has(String(x.id||x.createdAt||'')));
+  archive.count=extra.filter(x=>(!from||liqDateOf(x)>=from)&&(!to||liqDateOf(x)<=to)).length;
+  const f={from,to,resp,account};
+  const T=detailCompute(extra.length?current.concat(extra):current,f);
+  dLastQuery=f;
+  detailRender(T,f,archive);
+  dMessage('');
+}
+function detailDataChanged(){if(dLastQuery&&!$('viewD').classList.contains('hidden'))detailSearch(true);else if(dLastQuery)dHideResults('Los datos cambiaron. Presiona Buscar para actualizar los resultados.');}
+function detailClear(){
+  const n=new Date(),i=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+  $('dFrom').value=i(new Date(n.getFullYear(),n.getMonth(),1));$('dTo').value=i(n);$('dResp').value='';
+  $('dClient').value='';dSelected=null;$('dClientOptions').hidden=true;dHideResults('');
+}
+function detailBind(){
+  ['dFrom','dTo','dResp'].forEach(id=>{$(id).addEventListener('change',()=>dHideResults('Cambiaste un filtro. Presiona Buscar para ver los resultados.'));$(id).addEventListener('input',()=>dHideResults('Cambiaste un filtro. Presiona Buscar para ver los resultados.'));});
+  const input=$('dClient');
+  input.addEventListener('input',()=>{dSelected=null;dHideResults(input.value.trim()?'Elige un cliente de la lista y presiona Buscar.':'Cambiaste un filtro. Presiona Buscar para ver los resultados.');dRenderOptions();});
+  input.addEventListener('focus',()=>{if(input.value.trim()&&!dSelected)dRenderOptions();});
+  input.addEventListener('keydown',e=>{
+    const box=$('dClientOptions'),btns=[...box.querySelectorAll('button[data-i]')];
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(box.hidden)dRenderOptions();if(!btns.length)return;e.preventDefault();dActive=e.key==='ArrowDown'?Math.min(btns.length-1,dActive+1):Math.max(0,dActive-1);btns.forEach((b,i)=>b.classList.toggle('on',i===dActive));btns[dActive].scrollIntoView({block:'nearest'});}
+    else if(e.key==='Enter'){e.preventDefault();if(!box.hidden&&dActive>=0)dChoose(dActive);else if(!box.hidden&&dOptions.length===1)dChoose(0);else{box.hidden=true;detailSearch();}}
+    else if(e.key==='Escape'){box.hidden=true;}
+  });
+  $('dClientOptions').addEventListener('mousedown',e=>e.preventDefault());
+  $('dClientOptions').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)dChoose(Number(b.dataset.i));});
+  $('dClientClear').onclick=()=>{input.value='';dSelected=null;$('dClientOptions').hidden=true;dHideResults('Cambiaste un filtro. Presiona Buscar para ver los resultados.');input.focus();};
+  document.addEventListener('click',e=>{if(!e.target.closest('.dclient'))$('dClientOptions').hidden=true;});
+  $('dSearch').onclick=()=>{$('dClientOptions').hidden=true;detailSearch();};
+  $('dClear').onclick=detailClear;
+  detailFillResponsibles();
+}
+
 const now=new Date();
 const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
 $('date').value=iso(now);$('from').value=iso(new Date(now.getFullYear(),now.getMonth(),1));$('to').value=iso(now);
-base();add();history();
-window.addEventListener('storage',e=>{if(!e.key||e.key==='glp_clients_v3')refreshClientRows();});
-window.addEventListener('message',e=>{if(e.data==='refresh-liquidation'||e.data==='glp-clients-updated'){refreshClientRows();renderExtraPaymentClientOptions();}});
+$('dFrom').value=iso(new Date(now.getFullYear(),now.getMonth(),1));$('dTo').value=iso(now);detailBind();
+base();ensureLiquidationIds();add();history();
+window.addEventListener('storage',e=>{
+  if(!e.key||e.key==='glp_clients_v3'){refreshClientRows();detailInvalidateClients();}
+  if(!e.key||e.key===K){if(!$('viewH').classList.contains('hidden'))history();detailDataChanged();}
+  if(!e.key||e.key==='glp_drivers_v1')detailFillResponsibles();
+});
+window.addEventListener('message',e=>{if(e.data==='refresh-liquidation'||e.data==='glp-clients-updated'||e.data==='glp-backup-restored'){refreshClientRows();renderExtraPaymentClientOptions();detailInvalidateClients();detailFillResponsibles();if(!$('viewH').classList.contains('hidden'))history();detailDataChanged();}});
 
 </script></body></html>

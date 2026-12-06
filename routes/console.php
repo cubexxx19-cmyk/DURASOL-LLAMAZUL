@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\GlpArchive;
 use App\Support\GlpStore;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,7 @@ Artisan::command('glp:respaldo {--ruta=}', function () {
         'backupVersion' => 2,
         'createdAt' => now()->toIso8601String(),
         'storage' => (object) GlpStore::all(),
+        'archive' => GlpArchive::between(null, null),
     ];
     $path = $this->option('ruta') ?: storage_path('app/respaldos/respaldo_GLP_'.now()->format('Ymd_Hi').'.json');
     File::ensureDirectoryExists(dirname($path));
@@ -65,6 +67,10 @@ Artisan::command('glp:restaurar {archivo} {--reemplazar : Borra las claves que n
         }
     }
     GlpStore::write($changes);
+    if (is_array($json) && is_array($json['archive'] ?? null)) {
+        $r = GlpArchive::store($json['archive']);
+        $this->info("Archivo histórico: {$r['nuevas']} liquidaciones nuevas, {$r['existentes']} ya existían.");
+    }
     $this->info('Restauradas '.count(array_filter($changes, fn ($v) => $v !== null)).' colecciones.');
 
     return 0;
